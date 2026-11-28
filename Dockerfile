@@ -35,7 +35,10 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 
-RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
+# Poppler renders PDF pages to PNG and extracts their text (for Claude and the
+# in-app viewer); DejaVu covers PDFs that don't embed their fonts.
+RUN apk add --no-cache poppler-utils font-dejavu \
+  && addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static

@@ -37,6 +37,8 @@ function routes(): Compiled[] {
       const { regex, keys } = compile(op.http.path);
       return [{ op, method: op.http.method, regex, keys }];
     });
+    // Static paths win over parameters: /api/files/usage before /api/files/:id.
+    table.sort((a, b) => a.keys.length - b.keys.length);
   }
   return table;
 }

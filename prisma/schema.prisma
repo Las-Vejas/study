@@ -38,6 +38,9 @@ model User {
   studyBlocks         StudyBlock[]
   revisionPlans       RevisionPlan[]
   availabilityWindows AvailabilityWindow[]
+  files               File[]
+  /// Overrides the app-wide storage quota for this user (bytes).
+  storageQuotaBytes   BigInt?
 }
 
 model Session {
@@ -225,6 +228,11 @@ model QuestionLog {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
+  /// The uploaded file (and page) this question was marked from.
+  fileId   String?
+  file     File?   @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  filePage Int?
+
   @@unique([subjectId, clientId])
   @@index([subjectId, createdAt])
   @@index([topicId])
@@ -357,6 +365,7 @@ model Test {
   questions          QuestionLog[]
   studyBlocks        StudyBlock[]
   plans              RevisionPlan[]
+  files              File[]
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
 
@@ -418,4 +427,50 @@ model AvailabilityWindow {
   endMinute   Int
 
   @@index([userId])
+}
+
+// ---------- Files ----------
+
+enum FileStatus {
+  /// Upload URL handed out; waiting for the browser to finish and confirm.
+  PENDING
+  READY
+}
+
+enum FileRole {
+  QUESTION_PAPER
+  MARK_SCHEME
+  MY_ANSWER
+  OTHER
+}
+
+/// Metadata of an object in the S3-compatible bucket. The bytes live only in the bucket.
+model File {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Object key in the bucket: u/<userId>/<fileId>/<name>
+  key          String        @unique
+  name         String
+  mimeType     String
+  size         Int
+  /// Page count for PDFs (images have 1).
+  pages        Int?
+  status       FileStatus    @default(PENDING)
+  role         FileRole      @default(OTHER)
+  testId       String?
+  test         Test?         @relation(fields: [testId], references: [id], onDelete: SetNull)
+  questionLogs QuestionLog[]
+  createdAt    DateTime      @default(now())
+  confirmedAt  DateTime?
+
+  @@index([userId, createdAt])
+  @@index([testId])
+}
+
+/// App-wide settings changed by a superadmin (e.g. storage limits).
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
 }

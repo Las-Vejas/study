@@ -203,7 +203,7 @@ export default async function TestPage({ params }: PageProps<"/tests/[id]">) {
         </Card>
       </div>
 
-      <TestFiles testId={test.id} />
+      <TestFiles testId={test.id} userId={user.id} timeZone={user.timeZone} />
     </>
   );
 }

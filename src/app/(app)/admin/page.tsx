@@ -8,6 +8,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { dayKey, formatDateTime, startOfWeek } from "@/lib/timezone";
 import { listUsersWithCounts, questionCountsByUser } from "@/server/admin";
 import { requireSuperadmin } from "@/server/auth";
+import { adminStorageOverview } from "@/server/services/admin-storage";
+import { StorageAdmin } from "@/components/admin/storage-admin";
+import { AdminExtras } from "@/components/admin/admin-extras";
 import { db } from "@/server/db";
 
 export const metadata: Metadata = { title: "Superadmin" };
@@ -48,7 +51,7 @@ export default async function AdminPage() {
   const since = new Date(now.getTime() - 30 * 86_400_000);
   const dayAgo = new Date(now.getTime() - 86_400_000);
 
-  const [users, counts, totals, recentQuestions, activeSessions, tokens, clients, failedLogins, audit, dbSize] = await Promise.all([
+  const [users, counts, totals, recentQuestions, activeSessions, tokens, clients, failedLogins, audit, dbSize, storage] = await Promise.all([
     listUsersWithCounts(),
     questionCountsByUser(),
     Promise.all([db.subject.count(), db.topic.count(), db.questionLog.count()]),
@@ -63,6 +66,7 @@ export default async function AdminPage() {
     db.auditLog.count({ where: { action: "auth.login_failed", createdAt: { gte: dayAgo } } }),
     db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 40 }),
     db.$queryRaw<{ size: bigint }[]>`SELECT pg_database_size(current_database()) AS size`,
+    adminStorageOverview(),
   ]);
   const [subjectCount, topicCount, questionCount] = totals;
 
@@ -210,6 +214,10 @@ export default async function AdminPage() {
             )}
           </CardContent>
         </Card>
+      </div>
+      <div className="mt-6 grid gap-6">
+        <StorageAdmin data={JSON.parse(JSON.stringify(storage))} />
+        <AdminExtras />
       </div>
     </>
   );
