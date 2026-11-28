@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshIfOnline } from "@/lib/safe-refresh";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -103,7 +104,7 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
       const r = await api<Attempt>(`/api/attempts/${attempt.id}/submit`, { method: "POST" });
       setAttempt(r);
       setIndex(0);
-      router.refresh();
+      refreshIfOnline(router);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not submit");
     } finally {

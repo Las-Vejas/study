@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshIfOnline } from "@/lib/safe-refresh";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -21,6 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { TopicCombobox } from "@/components/topic-combobox";
 import { api, ClientApiError } from "@/lib/client-api";
+import { newClientId, submitOrQueue } from "@/lib/offline-client";
 import { COMMAND_WORDS, MISTAKE_LABELS, MISTAKE_TYPES, type MistakeTypeValue } from "@/lib/constants";
 import type { CatalogSubject, QuestionRow } from "@/lib/types";
 import { questionSchema, type QuestionInput } from "@/lib/validation";
@@ -195,17 +197,16 @@ function QuestionForm({
 
   async function onSubmit(data: QuestionInput) {
     try {
-      await api(questionId ? `/api/questions/${questionId}` : "/api/questions", {
-        method: questionId ? "PUT" : "POST",
-        body: data,
-      });
+      let queued = false;
+      if (questionId) await api(`/api/questions/${questionId}`, { method: "PUT", body: data });
+      else queued = (await submitOrQueue("/api/questions", { ...data, clientId: newClientId() }, "Logged question")).queued;
       localStorage.setItem(
         LAST_USED_KEY,
         JSON.stringify({ subjectId: data.subjectId, paperId: data.paperId ?? "", session: data.session }),
       );
-      toast.success(questionId ? "Question updated" : "Question logged");
+      toast.success(questionId ? "Question updated" : queued ? "Saved offline. It will sync when you're back online." : "Question logged");
       onDone();
-      router.refresh();
+      refreshIfOnline(router);
     } catch (err) {
       if (err instanceof ClientApiError && err.fields) {
         for (const [field, message] of Object.entries(err.fields)) {

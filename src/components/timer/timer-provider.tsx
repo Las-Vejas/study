@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshIfOnline } from "@/lib/safe-refresh";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -11,7 +12,10 @@ import { notify, playChime, unlockAudio } from "@/lib/alerts";
 import { api, ClientApiError } from "@/lib/client-api";
 import { computeTimerState, formatDuration, PHASE_LABELS, type TimerEventType, type TimerState } from "@/lib/timer";
 import type { TimerView } from "@/server/services/timer";
-import { offlineAware, type OfflineTimerAction } from "./offline-timer";
+import { useCatalog } from "@/components/catalog-context";
+import { SyncManager } from "@/components/sync-manager";
+import { queueStore } from "@/lib/idb-queue";
+import { offlineAware, type OfflineContext, type OfflineTimerAction } from "./offline-timer";
 
 export interface StartInput {
   mode: "POMODORO" | "STOPWATCH" | "COUNTDOWN";
@@ -52,8 +56,18 @@ function alertText(prev: TimerState, next: TimerState): [string, string] | null 
   return null;
 }
 
-export function TimerProvider({ initial, soundEnabled, children }: { initial: TimerView | null; soundEnabled: boolean; children: React.ReactNode }) {
+export function TimerProvider({
+  initial,
+  settings,
+  children,
+}: {
+  initial: TimerView | null;
+  settings: OfflineContext["settings"] & { soundEnabled: boolean };
+  children: React.ReactNode;
+}) {
   const router = useRouter();
+  const catalog = useCatalog();
+  const soundEnabled = settings.soundEnabled;
   // The view plus the server clock minus the local clock, so every device computes the same phase.
   const [{ view, offset }, setTimerState] = useState(() => ({
     view: initial,
@@ -74,6 +88,8 @@ export function TimerProvider({ initial, soundEnabled, children }: { initial: Ti
 
   const refresh = useCallback(async () => {
     try {
+      // Queued offline changes are newer than the server's copy until they sync.
+      if ((await queueStore().all().catch(() => [])).some((w) => w.kind === "timer")) return;
       setView(await api<TimerView | null>("/api/timer"));
     } catch {
       // Offline: keep the local copy running.
@@ -142,12 +158,15 @@ export function TimerProvider({ initial, soundEnabled, children }: { initial: Ti
       unlockAudio();
       setBusy(true);
       try {
-        const result = await offlineAware(action, view, offset);
-        if (result.kind === "view") setView(result.view);
+        const result = await offlineAware(action, view, offset, { settings, catalog });
+        if (result.kind === "view") {
+          setView(result.view);
+          if (result.queued) toast.info("Offline: the timer runs on this device and syncs when you're back online.");
+        }
         if (result.kind === "stopped") {
           setView(null);
           if (result.message) toast.success(result.message);
-          router.refresh();
+          refreshIfOnline(router);
         }
       } catch (err) {
         handleError(err);
@@ -155,7 +174,7 @@ export function TimerProvider({ initial, soundEnabled, children }: { initial: Ti
         setBusy(false);
       }
     },
-    [view, offset, setView, handleError, router],
+    [view, offset, settings, catalog, setView, handleError, router],
   );
 
   const apiValue: TimerApi = {
@@ -181,6 +200,7 @@ export function TimerProvider({ initial, soundEnabled, children }: { initial: Ti
   return (
     <TimerContext.Provider value={apiValue}>
       {children}
+      <SyncManager onSynced={refresh} onTimerConflict={refresh} />
       <Dialog open={stopOpen} onOpenChange={setStopOpen}>
         <DialogContent>
           <DialogHeader>

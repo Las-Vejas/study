@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshIfOnline } from "@/lib/safe-refresh";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -91,7 +92,7 @@ export function SessionDialog({
         toast.success(r.queued ? "Saved offline. It will sync when you're back online." : "Session added");
       }
       onOpenChange(false);
-      router.refresh();
+      refreshIfOnline(router);
     } catch (err) {
       if (err instanceof ClientApiError && err.fields) setErrors(err.fields);
       else toast.error(err instanceof Error ? err.message : "Could not save");

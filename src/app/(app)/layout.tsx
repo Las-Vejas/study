@@ -25,7 +25,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <UserProvider user={{ id: user.id, name: user.name, email: user.email, role: user.role, timeZone: user.timeZone }}>
       <CatalogProvider catalog={catalog}>
         <QuestionDialogProvider catalog={catalog}>
-          <TimerProvider initial={timer} soundEnabled={settings.soundEnabled}>
+          <TimerProvider initial={timer} settings={settings}>
             <ClaudeStatusProvider connected={features.claudeConnected}>
               <AppShell features={features}>{children}</AppShell>
             </ClaudeStatusProvider>

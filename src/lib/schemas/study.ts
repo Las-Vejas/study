@@ -27,8 +27,8 @@ const eventAt = optionalDateTime("at").describe(
 export const timerStartSchema = z.object({
   mode: z.enum(TIMER_MODES).default("POMODORO").describe("POMODORO (work/break cycles), STOPWATCH (counts up) or COUNTDOWN"),
   subjectId: subjectRef,
-  topicId: topicRef.optional(),
-  studyBlockId: id("Study block").optional().describe("The calendar study block this session fulfils"),
+  topicId: topicRef.nullish(),
+  studyBlockId: id("Study block").nullish().describe("The calendar study block this session fulfils"),
   countdownMinutes: z.number().int().min(1).max(600).optional().describe("COUNTDOWN only; defaults to the user's setting"),
   note: optionalText(500),
   at: eventAt,
