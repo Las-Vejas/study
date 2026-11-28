@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { InsightsSection } from "@/components/progress/insights-section";
 import { MasterySection } from "@/components/progress/mastery-section";
 import { StudyTimeSection } from "@/components/progress/study-time-section";
+import { TestsSection } from "@/components/progress/tests-section";
 import { SubjectSwitcher } from "@/components/subject-switcher";
 import { QUESTION_SOURCE_LABELS, QUESTION_SOURCES, type QuestionSourceValue } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "Progress" };
 
 const VIEWS = [
   { key: "overview", label: "Topic mastery" },
+  { key: "tests", label: "Tests" },
   { key: "insights", label: "Insights" },
   { key: "time", label: "Study time" },
 ] as const;
@@ -52,7 +54,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
             </Link>
           ))}
         </nav>
-        {view !== "time" && (
+        {(view === "overview" || view === "insights") && (
           <nav className="flex flex-wrap gap-1 text-xs" aria-label="Question source">
             {[null, ...QUESTION_SOURCES].map((s) => (
               <Link
@@ -69,6 +71,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
       {view === "overview" && <MasterySection user={user} subjects={subjects} subjectId={subjectId} source={source} />}
       {view === "insights" && <InsightsSection user={user} subjectId={subjectId} source={source} />}
       {view === "time" && <StudyTimeSection user={user} subjectId={subjectId} />}
+      {view === "tests" && <TestsSection user={user} subjects={subjects} subjectId={subjectId} />}
     </>
   );
 }

@@ -5,7 +5,7 @@ import type { timerEventSchema, timerStartSchema, timerStopSchema, timerTagsSche
 import { allowedEvents, computeTimerState, type TimerConfig, type TimerEvent, type TimerMode } from "@/lib/timer";
 import { ApiError } from "../api";
 import { db } from "../db";
-import { assertSubjectTopic, isUniqueViolation } from "./common";
+import { assertStudyBlock, assertSubjectTopic, isUniqueViolation } from "./common";
 import { getSettings, timerConfigFrom } from "./settings";
 
 /** How far in the future a client may date an event (clock drift). */
@@ -80,6 +80,7 @@ export async function getTimer(userId: string): Promise<TimerView | null> {
 
 export async function startTimer(userId: string, input: z.output<typeof timerStartSchema>): Promise<TimerView> {
   await assertSubjectTopic(userId, input.subjectId, input.topicId);
+  await assertStudyBlock(userId, input.studyBlockId);
   const settings = await getSettings(userId);
   const now = new Date();
   const at = input.at ? new Date(Math.min(new Date(input.at).getTime(), now.getTime() + MAX_CLOCK_SKEW_MS)) : now;
@@ -141,6 +142,7 @@ export async function updateTimerTags(userId: string, input: z.output<typeof tim
   const topicId = input.topicId !== undefined ? input.topicId : subjectChanged ? null : row.topicId;
   await assertSubjectTopic(userId, subjectId, topicId);
   const studyBlockId = input.studyBlockId !== undefined ? input.studyBlockId : row.studyBlockId;
+  await assertStudyBlock(userId, studyBlockId);
   const { count } = await db.activeTimer.updateMany({
     where: { userId, version: row.version },
     data: {

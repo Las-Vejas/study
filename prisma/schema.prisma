@@ -15,25 +15,29 @@ enum Role {
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  name          String
+  id                  String               @id @default(cuid())
+  email               String               @unique
+  name                String
   /// scrypt hash; empty string means "cannot sign in yet" (see the users migration).
-  passwordHash  String
-  role          Role           @default(USER)
+  passwordHash        String
+  role                Role                 @default(USER)
   /// IANA time zone, e.g. "Europe/London". Null until first set (from the browser on login).
-  timezone      String?
-  disabledAt    DateTime?
-  lastLoginAt   DateTime?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  subjects      Subject[]
-  sessions      Session[]
-  tokens        AccessToken[]
-  auditLogs     AuditLog[]
-  settings      UserSettings?
-  activeTimer   ActiveTimer?
-  studySessions StudySession[]
+  timezone            String?
+  disabledAt          DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  subjects            Subject[]
+  sessions            Session[]
+  tokens              AccessToken[]
+  auditLogs           AuditLog[]
+  settings            UserSettings?
+  activeTimer         ActiveTimer?
+  studySessions       StudySession[]
+  tests               Test[]
+  studyBlocks         StudyBlock[]
+  revisionPlans       RevisionPlan[]
+  availabilityWindows AvailabilityWindow[]
 }
 
 model Session {
@@ -123,12 +127,17 @@ model Subject {
   code          String?
   level         String?
   colour        String?
+  /// Optional target shown on the progress chart, e.g. "A" at 80%.
+  targetGrade   String?
+  targetPercent Int?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   topics        Topic[]
   papers        Paper[]
   questions     QuestionLog[]
   studySessions StudySession[]
+  tests         Test[]
+  studyBlocks   StudyBlock[]
 
   @@unique([userId, name])
 }
@@ -143,6 +152,8 @@ model Topic {
   subtopics     Subtopic[]
   questions     QuestionLog[]
   studySessions StudySession[]
+  tests         Test[]         @relation("TestTopics")
+  studyBlocks   StudyBlock[]
 
   @@unique([subjectId, number])
   // Lets QuestionLog reference (topicId, subjectId) so the database also
@@ -164,6 +175,7 @@ model Paper {
   code      String
   name      String
   questions QuestionLog[]
+  tests     Test[]        @relation("TestPapers")
 
   @@unique([subjectId, code])
 }
@@ -191,6 +203,9 @@ model QuestionLog {
   source         QuestionSource @default(PAST_PAPER)
   /// Client-generated id for idempotent offline replays.
   clientId       String?
+  /// The test this question was part of; the test's total can be added up from these.
+  testId         String?
+  test           Test?          @relation(fields: [testId], references: [id], onDelete: SetNull)
   subjectId      String
   subject        Subject        @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   paperId        String?
@@ -240,6 +255,8 @@ model UserSettings {
   countdownMinutes           Int      @default(30)
   soundEnabled               Boolean  @default(true)
   dailyGoalMinutes           Int      @default(120)
+  /// SHA-256 of the private iCal feed token; the token is shown once.
+  calendarFeedTokenHash      String?  @unique
   updatedAt                  DateTime @updatedAt
 }
 
@@ -272,6 +289,7 @@ model StudySession {
   topicId        String?
   topic          Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
   studyBlockId   String?
+  studyBlock     StudyBlock?   @relation(fields: [studyBlockId], references: [id], onDelete: SetNull)
   mode           TimerMode?
   origin         SessionOrigin @default(TIMER)
   startedAt      DateTime
@@ -287,4 +305,117 @@ model StudySession {
 
   @@unique([userId, clientId])
   @@index([userId, startedAt])
+}
+
+// ---------- Calendar, plans and tests ----------
+
+enum TestKind {
+  SCHOOL_TEST
+  MOCK
+  EXAM
+  PAST_PAPER
+}
+
+/// Set by hand; otherwise a block's status is worked out from its sessions.
+enum BlockStatus {
+  PLANNED
+  DONE
+  PARTLY_DONE
+  SKIPPED
+}
+
+enum PlanStatus {
+  DRAFT
+  ACCEPTED
+  REJECTED
+}
+
+model Test {
+  id                 String         @id @default(cuid())
+  userId             String
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjectId          String
+  subject            Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  title              String
+  kind               TestKind       @default(SCHOOL_TEST)
+  startsAt           DateTime
+  durationMinutes    Int?
+  location           String?
+  notes              String?
+  papers             Paper[]        @relation("TestPapers")
+  topics             Topic[]        @relation("TestTopics")
+  maxMarks           Int?
+  score              Int?
+  /// Add the total up from the linked question logs instead of `score`/`maxMarks`.
+  scoreFromQuestions Boolean        @default(false)
+  /// Overrides the grade worked out from the boundaries.
+  grade              String?
+  /// [{ grade: "A", minMarks: 60 }], highest first.
+  gradeBoundaries    Json?
+  /// When the result was added; the test counts as completed from then on.
+  resultAt           DateTime?
+  questions          QuestionLog[]
+  studyBlocks        StudyBlock[]
+  plans              RevisionPlan[]
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  @@index([userId, startsAt])
+}
+
+model StudyBlock {
+  id              String         @id @default(cuid())
+  userId          String
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjectId       String
+  subject         Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topicId         String?
+  topic           Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  testId          String?
+  test            Test?          @relation(fields: [testId], references: [id], onDelete: SetNull)
+  startsAt        DateTime
+  durationMinutes Int
+  notes           String?
+  /// Weekly repeats are stored as one row per week sharing a seriesId.
+  seriesId        String?
+  /// Suggested by Claude in a revision plan the user has not accepted yet.
+  proposed        Boolean        @default(false)
+  planId          String?
+  plan            RevisionPlan?  @relation(fields: [planId], references: [id], onDelete: SetNull)
+  manualStatus    BlockStatus?
+  sessions        StudySession[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([userId, startsAt])
+  @@index([seriesId])
+}
+
+model RevisionPlan {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  testId    String?
+  test      Test?        @relation(fields: [testId], references: [id], onDelete: SetNull)
+  title     String
+  rationale String?
+  status    PlanStatus   @default(DRAFT)
+  blocks    StudyBlock[]
+  createdAt DateTime     @default(now())
+  decidedAt DateTime?
+
+  @@index([userId, status])
+}
+
+/// Weekly free time, read by Claude when drafting a revision plan.
+model AvailabilityWindow {
+  id          String @id @default(cuid())
+  userId      String
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// 0 = Sunday … 6 = Saturday
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+
+  @@index([userId])
 }

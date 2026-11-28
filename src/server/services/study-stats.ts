@@ -71,3 +71,25 @@ export async function getStudyStats(user: StatsUser, opts: { days?: number; subj
     weekly: weeklySeries(sessions, user.timeZone, 12),
   };
 }
+
+/**
+ * For each completed test: minutes studied on its subject in the 14 days
+ * before it, next to the result. Shows whether more study went with better results.
+ */
+export async function getStudyVsResults(user: StatsUser, subjectId?: string | null) {
+  const { listTests } = await import("./tests");
+  const tests = (await listTests(user.id, { status: "completed", subjectId: subjectId ?? undefined })).filter((t) => t.totals.percent !== null);
+  if (!tests.length) return [];
+  const earliest = Math.min(...tests.map((t) => t.startsAt.getTime())) - 14 * 86400_000;
+  const sessions = await db.studySession.findMany({
+    where: { userId: user.id, startedAt: { gte: new Date(earliest) } },
+    select: { subjectId: true, startedAt: true, focusedSeconds: true },
+  });
+  return tests.map((t) => {
+    const start = t.startsAt.getTime() - 14 * 86400_000;
+    const seconds = sessions
+      .filter((s) => s.subjectId === t.subjectId && s.startedAt.getTime() >= start && s.startedAt < t.startsAt)
+      .reduce((a, s) => a + s.focusedSeconds, 0);
+    return { testId: t.id, title: t.title, subject: t.subject.name, date: t.startsAt.toISOString(), minutesBefore: Math.round(seconds / 60), percent: t.totals.percent, grade: t.totals.grade };
+  });
+}

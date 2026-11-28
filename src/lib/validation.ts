@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MISTAKE_TYPES } from "./constants";
+import { MISTAKE_TYPES, QUESTION_SOURCES } from "./constants";
 
 // Empty strings from forms/CSV become null for optional text columns.
 const optionalText = (max = 200) =>
@@ -28,6 +28,11 @@ export const subjectSchema = z.object({
   code: optionalText(50),
   level: optionalText(50),
   colour,
+  targetGrade: optionalText(10).optional(),
+  targetPercent: z.preprocess(
+    (v) => (v === "" ? null : v),
+    z.coerce.number().int("Target must be a whole number").min(0).max(100, "Target is a percentage (0-100)").nullish(),
+  ),
 });
 export type SubjectInput = z.infer<typeof subjectSchema>;
 
@@ -84,6 +89,14 @@ export const questionBaseSchema = z.object({
   commandWord: optionalText(50),
   mistakeType: z.enum(MISTAKE_TYPES).default("NONE"),
   notes: optionalText(2000),
+  /** Test this question was part of (same subject). */
+  testId: z.string().nullish(),
+  source: z.enum(QUESTION_SOURCES).optional(),
+  clientId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{8,64}$/)
+    .nullish()
+    .transform((v) => v ?? null),
 });
 
 /** Rule: the score gained can never be higher than the marks available. */

@@ -15,6 +15,12 @@ export async function assertSubjectTopic(userId: string, subjectId: string, topi
   }
 }
 
+export async function assertStudyBlock(userId: string, studyBlockId?: string | null) {
+  if (!studyBlockId) return;
+  const block = await db.studyBlock.findFirst({ where: { id: studyBlockId, userId }, select: { id: true } });
+  if (!block) throw new ApiError(400, "Validation failed", { studyBlockId: "Study block not found" });
+}
+
 /** True when the error is a unique violation, used for idempotent creates. */
 export function isUniqueViolation(err: unknown): boolean {
   return typeof err === "object" && err !== null && (err as { code?: string }).code === "P2002";

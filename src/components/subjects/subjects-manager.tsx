@@ -38,6 +38,8 @@ export interface SubjectListItem {
   code: string | null;
   level: string | null;
   colour: string | null;
+  targetGrade?: string | null;
+  targetPercent?: number | null;
   _count: { topics: number; papers: number; questions: number };
 }
 
@@ -46,6 +48,8 @@ interface FormValues {
   code: string;
   level: string;
   colour: string;
+  targetGrade: string;
+  targetPercent: string;
 }
 
 export function SubjectsManager({ subjects }: { subjects: SubjectListItem[] }) {
@@ -190,6 +194,8 @@ function SubjectForm({
       code: subject?.code ?? "",
       level: subject?.level ?? "",
       colour: subject?.colour ?? "#2563eb",
+      targetGrade: subject?.targetGrade ?? "",
+      targetPercent: subject?.targetPercent != null ? String(subject.targetPercent) : "",
     },
   });
 
@@ -275,6 +281,35 @@ function SubjectForm({
             </FormItem>
           )}
         />
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="targetGrade"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Target grade</FormLabel>
+                <FormControl>
+                  <Input placeholder="A" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="targetPercent"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Target %</FormLabel>
+                <FormControl>
+                  <Input placeholder="80" inputMode="numeric" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <p className="-mt-2 text-xs text-muted-foreground">The target is shown as a line on the Progress → Tests chart.</p>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel}>
             Cancel

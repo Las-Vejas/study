@@ -190,6 +190,17 @@ export const studyOps = [
     run: (ctx, input) => stats.getStudyStats(ctx.user, input),
   }),
   defineOp({
+    name: "stats_study_vs_results",
+    title: "Study time against results",
+    description: "For each completed test: minutes studied on its subject in the 14 days before it, next to the percentage and grade.",
+    scope: "read",
+    input: z.object({ subjectId: subjectRef.optional() }),
+    http: { method: "GET", path: "/api/stats/study-vs-results" },
+    readOnly: true,
+    uses: [stats.getStudyVsResults],
+    run: (ctx, input) => stats.getStudyVsResults(ctx.user, input.subjectId),
+  }),
+  defineOp({
     name: "stats_today",
     title: "Today's study progress",
     description: "Seconds studied today and this week, the daily goal, percentages and the streak.",

@@ -42,11 +42,14 @@ interface FormValues {
   commandWord: string;
   mistakeType: MistakeTypeValue;
   notes: string;
+  testId?: string;
 }
 
 interface Defaults {
   subjectId?: string;
   topicId?: string;
+  /** Link the new question to this test (not shown in the form). */
+  testId?: string;
 }
 
 interface QuestionDialogApi {
@@ -80,6 +83,7 @@ function emptyValues(catalog: CatalogSubject[], defaults: Defaults = {}): FormVa
     subjectId,
     paperId,
     topicId: defaults.topicId ?? "",
+    ...(defaults.testId ? { testId: defaults.testId } : {}),
     session: last.subjectId === subjectId ? (last.session ?? "") : "",
     variant: "",
     questionNumber: "",

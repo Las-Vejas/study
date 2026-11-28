@@ -4,7 +4,7 @@ import type { z } from "zod";
 import type { sessionCreateSchema, sessionListSchema, sessionUpdateSchema } from "@/lib/schemas/study";
 import { ApiError } from "../api";
 import { db } from "../db";
-import { assertSubjectTopic, isUniqueViolation } from "./common";
+import { assertStudyBlock, assertSubjectTopic, isUniqueViolation } from "./common";
 
 export const sessionInclude = {
   subject: { select: { id: true, name: true, colour: true } },
@@ -44,7 +44,7 @@ export async function createSession(userId: string, input: z.output<typeof sessi
     if (existing) return existing;
   }
   await assertSubjectTopic(userId, input.subjectId, input.topicId);
-  if (input.studyBlockId) await assertOwnBlock(userId, input.studyBlockId);
+  if (input.studyBlockId) await assertStudyBlock(userId, input.studyBlockId);
   const startedAt = new Date(input.startedAt);
   const endedAt = new Date(input.endedAt);
   try {
@@ -83,7 +83,7 @@ export async function updateSession(userId: string, input: z.output<typeof sessi
   const topicId = input.topicId !== undefined ? input.topicId : subjectId !== s.subjectId ? null : s.topicId;
   await assertSubjectTopic(userId, subjectId, topicId);
   const studyBlockId = input.studyBlockId !== undefined ? input.studyBlockId : s.studyBlockId;
-  if (studyBlockId) await assertOwnBlock(userId, studyBlockId);
+  if (studyBlockId) await assertStudyBlock(userId, studyBlockId);
   const startedAt = input.startedAt ? new Date(input.startedAt) : s.startedAt;
   const endedAt = input.endedAt ? new Date(input.endedAt) : s.endedAt;
   if (endedAt <= startedAt) throw new ApiError(400, "Validation failed", { endedAt: "End must be after start" });
@@ -111,9 +111,4 @@ export async function deleteSession(userId: string, id: string) {
   await getSession(userId, id);
   await db.studySession.delete({ where: { id } });
   return { deleted: id };
-}
-
-async function assertOwnBlock(userId: string, studyBlockId: string) {
-  void userId;
-  void studyBlockId;
 }

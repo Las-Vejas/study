@@ -46,7 +46,7 @@ export const timerTagsSchema = z.object({
   subjectId: subjectRef.optional(),
   topicId: topicRef.nullish(),
   studyBlockId: z.string().nullish(),
-  note: optionalText(500),
+  note: optionalText(500).optional(),
   expectedVersion,
 });
 
@@ -81,7 +81,7 @@ export const sessionUpdateSchema = z.object({
   startedAt: optionalDateTime("startedAt"),
   endedAt: optionalDateTime("endedAt"),
   focusedMinutes: z.number().min(0).max(1440).optional(),
-  note: optionalText(500),
+  note: optionalText(500).optional(),
 });
 
 export const sessionListSchema = z.object({

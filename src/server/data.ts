@@ -222,15 +222,36 @@ export async function getQuestion(userId: string, id: string) {
   return q;
 }
 
+/** A question's test must be the user's and in the same subject. */
+async function assertQuestionTest(userId: string, data: Pick<QuestionInput, "testId" | "subjectId">) {
+  if (!data.testId) return;
+  const test = await db.test.findFirst({ where: { id: data.testId, userId }, select: { subjectId: true } });
+  if (!test) throw new ApiError(400, "Validation failed", { testId: "Test not found" });
+  if (test.subjectId !== data.subjectId) throw new ApiError(400, "Validation failed", { testId: "The test is in another subject" });
+}
+
+/** Logs a question. With a clientId, replaying the same request returns the first one. */
 export async function createQuestion(userId: string, data: QuestionInput) {
+  if (data.clientId) {
+    const existing = await db.questionLog.findFirst({ where: { clientId: data.clientId, subject: { userId } }, include: questionInclude });
+    if (existing) return existing;
+  }
   await assertQuestionRelations(userId, data);
-  return db.questionLog.create({ data, include: questionInclude });
+  await assertQuestionTest(userId, data);
+  const source = data.source ?? (data.testId ? "TEST" : "PAST_PAPER");
+  return db.questionLog.create({ data: { ...data, testId: data.testId || null, source }, include: questionInclude });
 }
 
 export async function updateQuestion(userId: string, id: string, data: QuestionInput) {
-  await getQuestion(userId, id);
+  const current = await getQuestion(userId, id);
+  // Forms that don't know about tests leave testId out; that keeps the link.
+  const testId = data.testId === undefined ? current.testId : data.testId || null;
   await assertQuestionRelations(userId, data);
-  return db.questionLog.update({ where: { id }, data, include: questionInclude });
+  await assertQuestionTest(userId, { ...data, testId });
+  const { clientId, ...rest } = data;
+  void clientId;
+  const source = data.source ?? (testId ? "TEST" : current.source === "TEST" ? "PAST_PAPER" : current.source);
+  return db.questionLog.update({ where: { id }, data: { ...rest, testId, source }, include: questionInclude });
 }
 
 export async function deleteQuestion(userId: string, id: string) {

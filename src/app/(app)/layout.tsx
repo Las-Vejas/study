@@ -1,5 +1,6 @@
 import { AppShell } from "@/components/app-shell";
 import { CatalogProvider } from "@/components/catalog-context";
+import { ClaudeStatusProvider } from "@/components/claude/claude-status";
 import { QuestionDialogProvider } from "@/components/question-dialog";
 import { TimerProvider } from "@/components/timer/timer-provider";
 import { UserProvider } from "@/components/user-context";
@@ -25,7 +26,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <CatalogProvider catalog={catalog}>
         <QuestionDialogProvider catalog={catalog}>
           <TimerProvider initial={timer} soundEnabled={settings.soundEnabled}>
-            <AppShell features={features}>{children}</AppShell>
+            <ClaudeStatusProvider connected={features.claudeConnected}>
+              <AppShell features={features}>{children}</AppShell>
+            </ClaudeStatusProvider>
           </TimerProvider>
         </QuestionDialogProvider>
       </CatalogProvider>
