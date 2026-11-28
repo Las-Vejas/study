@@ -107,13 +107,13 @@ export function ProfileMenu({ variant }: { variant: "card" | "icon" }) {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link href="/insights">
+            <Link href="/progress?view=insights">
               <LightbulbIcon /> Insights
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href="/settings">
-              <SettingsIcon /> Profile settings
+              <SettingsIcon /> Settings
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>

@@ -4,6 +4,7 @@ import "server-only";
 // for the API routes, the pages and the MCP tools alike.
 import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
+import type { QuestionSourceValue } from "@/lib/constants";
 import { computeInsights } from "@/lib/insights";
 import { checkQuestionRelations } from "@/lib/question-rules";
 import { computeStats } from "@/lib/stats";
@@ -255,12 +256,16 @@ export async function loadCatalog(userId: string): Promise<CatalogSubject[]> {
   });
 }
 
-export async function loadStats(user: { id: string; timeZone: string }, subjectId: string | null) {
+export async function loadStats(
+  user: { id: string; timeZone: string },
+  subjectId: string | null,
+  source: QuestionSourceValue | null = null,
+) {
   if (subjectId) await getSubject(user.id, subjectId);
   const where = subjectId ? { subjectId } : { subject: { userId: user.id } };
   const [questions, topics, subjects] = await Promise.all([
     db.questionLog.findMany({
-      where,
+      where: { ...where, ...(source ? { source } : {}) },
       select: { subjectId: true, topicId: true, marks: true, scoreGained: true, mistakeType: true, createdAt: true },
     }),
     db.topic.findMany({ where, select: { id: true, subjectId: true, number: true, name: true, level: true } }),
@@ -269,12 +274,16 @@ export async function loadStats(user: { id: string; timeZone: string }, subjectI
   return computeStats({ questions, topics, subjects, subjectId, timeZone: user.timeZone });
 }
 
-export async function loadInsights(user: { id: string; timeZone: string }, subjectId: string | null) {
+export async function loadInsights(
+  user: { id: string; timeZone: string },
+  subjectId: string | null,
+  source: QuestionSourceValue | null = null,
+) {
   if (subjectId) await getSubject(user.id, subjectId);
   const where = subjectId ? { subjectId } : { subject: { userId: user.id } };
   const [questions, topics, papers] = await Promise.all([
     db.questionLog.findMany({
-      where,
+      where: { ...where, ...(source ? { source } : {}) },
       select: {
         topicId: true,
         paperId: true,

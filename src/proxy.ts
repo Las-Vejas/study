@@ -17,8 +17,14 @@ const PUBLIC_PATHS = new Set([
   "/docs",
   "/llms.txt",
   "/llms-full.txt",
+  "/api/openapi.json",
+  // PWA files must load before sign-in.
+  "/manifest.webmanifest",
+  "/sw.js",
+  "/offline",
 ]);
-const PUBLIC_PREFIXES = ["/.well-known/", "/docs/", "/api/docs/"];
+// The calendar feed is protected by the secret token in its URL.
+const PUBLIC_PREFIXES = ["/.well-known/", "/docs/", "/api/docs/", "/api/calendar/feed/"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.has(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
@@ -32,6 +38,10 @@ function isPublic(pathname: string) {
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (isPublic(pathname)) return NextResponse.next();
+  // API calls with a bearer token are authenticated inside the route.
+  if (pathname.startsWith("/api/") && /^Bearer\s/i.test(request.headers.get("authorization") ?? "")) {
+    return NextResponse.next();
+  }
 
   const secret = process.env.SESSION_SECRET ?? "";
   const token = request.cookies.get(SESSION_COOKIE)?.value;

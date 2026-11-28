@@ -43,3 +43,12 @@ export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
 /** Minimum logged questions before a topic can be called one of the "weakest". */
 export const WEAK_TOPIC_MIN_QUESTIONS = 3;
 export const WEAK_TOPIC_COUNT = 5;
+
+/** Where a logged question came from. Stats can be filtered by it. */
+export const QUESTION_SOURCES = ["PAST_PAPER", "TEST", "QUIZ"] as const;
+export type QuestionSourceValue = (typeof QUESTION_SOURCES)[number];
+export const QUESTION_SOURCE_LABELS: Record<QuestionSourceValue, string> = {
+  PAST_PAPER: "Past paper",
+  TEST: "Test",
+  QUIZ: "Quiz",
+};

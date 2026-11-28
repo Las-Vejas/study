@@ -1,4 +1,5 @@
 import "server-only";
+import { DEFAULT_SCOPES, effectiveScopes, type Scope } from "@/lib/scopes";
 import { hashToken } from "@/lib/tokens";
 import { resolveTimeZone } from "@/lib/timezone";
 import { db } from "./db";
@@ -10,6 +11,7 @@ export interface BearerUser {
   role: "USER" | "SUPERADMIN";
   timeZone: string;
   tokenId: string;
+  scopes: Scope[];
 }
 
 const LAST_USED_INTERVAL_MS = 5 * 60 * 1000;
@@ -35,5 +37,6 @@ export async function authenticateBearer(req: Request): Promise<BearerUser | nul
     role: token.user.role,
     timeZone: resolveTimeZone(token.user.timezone),
     tokenId: token.id,
+    scopes: effectiveScopes(DEFAULT_SCOPES, token.user.role),
   };
 }

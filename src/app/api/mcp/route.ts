@@ -25,7 +25,7 @@ async function handle(req: Request): Promise<Response> {
       },
     );
   }
-  const server = buildMcpServer(user);
+  const server = buildMcpServer(user, getBaseUrl(req));
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   try {

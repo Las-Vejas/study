@@ -15,22 +15,25 @@ enum Role {
 }
 
 model User {
-  id           String        @id @default(cuid())
-  email        String        @unique
-  name         String
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String
   /// scrypt hash; empty string means "cannot sign in yet" (see the users migration).
-  passwordHash String
-  role         Role          @default(USER)
+  passwordHash  String
+  role          Role           @default(USER)
   /// IANA time zone, e.g. "Europe/London". Null until first set (from the browser on login).
-  timezone     String?
-  disabledAt   DateTime?
-  lastLoginAt  DateTime?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  subjects     Subject[]
-  sessions     Session[]
-  tokens       AccessToken[]
-  auditLogs    AuditLog[]
+  timezone      String?
+  disabledAt    DateTime?
+  lastLoginAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  subjects      Subject[]
+  sessions      Session[]
+  tokens        AccessToken[]
+  auditLogs     AuditLog[]
+  settings      UserSettings?
+  activeTimer   ActiveTimer?
+  studySessions StudySession[]
 }
 
 model Session {
@@ -53,23 +56,23 @@ enum TokenKind {
 
 /// Bearer tokens for the MCP server: personal access tokens and OAuth access tokens.
 model AccessToken {
-  id                String       @id @default(cuid())
-  userId            String
-  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind              TokenKind
-  name              String
-  clientId          String?
-  client            OAuthClient? @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  id               String       @id @default(cuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind             TokenKind
+  name             String
+  clientId         String?
+  client           OAuthClient? @relation(fields: [clientId], references: [id], onDelete: Cascade)
   /// SHA-256 of the token; the token itself is never stored.
-  tokenHash         String       @unique
+  tokenHash        String       @unique
   /// First characters of the token, shown in the UI so you can recognise it.
-  prefix            String
-  refreshTokenHash  String?      @unique
-  expiresAt         DateTime?
-  refreshExpiresAt  DateTime?
-  lastUsedAt        DateTime?
-  revokedAt         DateTime?
-  createdAt         DateTime     @default(now())
+  prefix           String
+  refreshTokenHash String?      @unique
+  expiresAt        DateTime?
+  refreshExpiresAt DateTime?
+  lastUsedAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime     @default(now())
 
   @@index([userId])
 }
@@ -113,31 +116,33 @@ model AuditLog {
 }
 
 model Subject {
-  id        String        @id @default(cuid())
-  userId    String
-  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name      String
-  code      String?
-  level     String?
-  colour    String?
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
-  topics    Topic[]
-  papers    Paper[]
-  questions QuestionLog[]
+  id            String         @id @default(cuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  code          String?
+  level         String?
+  colour        String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  topics        Topic[]
+  papers        Paper[]
+  questions     QuestionLog[]
+  studySessions StudySession[]
 
   @@unique([userId, name])
 }
 
 model Topic {
-  id        String        @id @default(cuid())
-  subjectId String
-  subject   Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  number    Int
-  name      String
-  level     String?
-  subtopics Subtopic[]
-  questions QuestionLog[]
+  id            String         @id @default(cuid())
+  subjectId     String
+  subject       Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  number        Int
+  name          String
+  level         String?
+  subtopics     Subtopic[]
+  questions     QuestionLog[]
+  studySessions StudySession[]
 
   @@unique([subjectId, number])
   // Lets QuestionLog reference (topicId, subjectId) so the database also
@@ -174,27 +179,112 @@ enum MistakeType {
   OTHER
 }
 
+enum QuestionSource {
+  PAST_PAPER
+  TEST
+  QUIZ
+}
+
 model QuestionLog {
-  id             String      @id @default(cuid())
+  id             String         @id @default(cuid())
+  /// PAST_PAPER for questions logged by hand (all data before this column existed).
+  source         QuestionSource @default(PAST_PAPER)
+  /// Client-generated id for idempotent offline replays.
+  clientId       String?
   subjectId      String
-  subject        Subject     @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  subject        Subject        @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   paperId        String?
-  paper          Paper?      @relation(fields: [paperId], references: [id], onDelete: SetNull)
+  paper          Paper?         @relation(fields: [paperId], references: [id], onDelete: SetNull)
   topicId        String
   // Composite relation: topic must exist with the same subjectId.
-  topic          Topic       @relation(fields: [topicId, subjectId], references: [id, subjectId], onDelete: Restrict)
+  topic          Topic          @relation(fields: [topicId, subjectId], references: [id, subjectId], onDelete: Restrict)
   session        String
-  variant        String      @default("")
+  variant        String         @default("")
   questionNumber String
   subtopic       String?
   marks          Int
   scoreGained    Int
   commandWord    String?
-  mistakeType    MistakeType @default(NONE)
+  mistakeType    MistakeType    @default(NONE)
   notes          String?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
+  @@unique([subjectId, clientId])
   @@index([subjectId, createdAt])
   @@index([topicId])
+}
+
+// ---------- Study timer ----------
+
+enum TimerMode {
+  POMODORO
+  STOPWATCH
+  COUNTDOWN
+}
+
+enum SessionOrigin {
+  TIMER
+  MANUAL
+}
+
+/// Per-user preferences. Created lazily with the defaults below.
+model UserSettings {
+  userId                     String   @id
+  user                       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workMinutes                Int      @default(25)
+  shortBreakMinutes          Int      @default(5)
+  longBreakMinutes           Int      @default(15)
+  workPeriodsBeforeLongBreak Int      @default(4)
+  autoStartNext              Boolean  @default(false)
+  countdownMinutes           Int      @default(30)
+  soundEnabled               Boolean  @default(true)
+  dailyGoalMinutes           Int      @default(120)
+  updatedAt                  DateTime @updatedAt
+}
+
+/// At most one running timer per user. Nothing ticks on the server: the phase and
+/// remaining time are computed from `events` (see src/lib/timer.ts).
+model ActiveTimer {
+  userId       String    @id
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mode         TimerMode
+  /// { workSec, shortSec, longSec, longEvery, autoStart, countdownSec }, copied from settings at start.
+  config       Json
+  /// [{ type: "start" | "pause" | "resume" | "skip" | "next", at: ISO string }]
+  events       Json
+  subjectId    String?
+  topicId      String?
+  studyBlockId String?
+  note         String?
+  /// Bumped on every change; clients send the version they saw so a stale device gets a 409.
+  version      Int       @default(1)
+  startedAt    DateTime
+  updatedAt    DateTime  @updatedAt
+}
+
+model StudySession {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjectId      String
+  subject        Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topicId        String?
+  topic          Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  studyBlockId   String?
+  mode           TimerMode?
+  origin         SessionOrigin @default(TIMER)
+  startedAt      DateTime
+  endedAt        DateTime
+  /// Time actually studied: breaks and pauses are excluded.
+  focusedSeconds Int
+  pomodoros      Int           @default(0)
+  note           String?
+  /// Client-generated id, so a replayed offline request does not create a duplicate.
+  clientId       String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([userId, clientId])
+  @@index([userId, startedAt])
 }

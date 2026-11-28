@@ -11,6 +11,11 @@ import type { BearerUser } from "./bearer";
 import * as data from "./data";
 import { db } from "./db";
 import { readDoc } from "./docs";
+import { ALL_OPS } from "./ops";
+import { runOp } from "./ops/run";
+import { McpContentResult, type OpContext } from "./ops/types";
+import { resolvePaper, resolveSubject, resolveTopic } from "./refs";
+import { hasScope } from "@/lib/scopes";
 
 export const MCP_INSTRUCTIONS = `Study Tracker is the user's log of past paper exam questions: for each question they record the subject, topic, paper, session, marks available and the score they got, plus the command word and the kind of mistake they made.
 
@@ -23,7 +28,10 @@ export const MCP_INSTRUCTIONS = `Study Tracker is the user's log of past paper e
 
 const MISTAKE_DESCRIPTION = `One of: ${MISTAKE_TYPES.join(", ")}`;
 
-type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
+type ToolResult = {
+  content: ({ type: "text"; text: string } | { type: "image"; data: string; mimeType: string })[];
+  isError?: boolean;
+};
 
 function ok(value: unknown): ToolResult {
   return { content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] };
@@ -32,7 +40,9 @@ function ok(value: unknown): ToolResult {
 /** Turns thrown errors into tool errors the model can read and fix. */
 async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
   try {
-    return ok(await fn());
+    const value = await fn();
+    if (value instanceof McpContentResult) return { content: value.content } as ToolResult;
+    return ok(value);
   } catch (err) {
     let text = "Something went wrong";
     if (err instanceof ApiError) {
@@ -44,52 +54,6 @@ async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
     }
     return { content: [{ type: "text", text }], isError: true };
   }
-}
-
-// ---------- Resolving names to ids ----------
-
-async function resolveSubject(userId: string, ref: string) {
-  const needle = ref.trim().toLowerCase();
-  const subjects = await db.subject.findMany({ where: { userId } });
-  const match =
-    subjects.find((s) => s.id === ref) ??
-    subjects.find((s) => s.name.toLowerCase() === needle) ??
-    subjects.find((s) => s.code?.toLowerCase() === needle) ??
-    (() => {
-      const partial = subjects.filter((s) => s.name.toLowerCase().includes(needle));
-      return partial.length === 1 ? partial[0] : undefined;
-    })();
-  if (!match) {
-    throw new ApiError(404, `No subject matches "${ref}". Subjects: ${subjects.map((s) => s.name).join(", ") || "none"}`);
-  }
-  return match;
-}
-
-async function resolveTopic(subjectId: string, ref: string | number) {
-  const topics = await db.topic.findMany({ where: { subjectId }, orderBy: { number: "asc" } });
-  const asNumber = typeof ref === "number" ? ref : /^\d+$/.test(ref.trim()) ? Number(ref) : null;
-  const needle = String(ref).trim().toLowerCase();
-  const match =
-    (asNumber !== null ? topics.find((t) => t.number === asNumber) : undefined) ??
-    topics.find((t) => t.id === ref) ??
-    topics.find((t) => t.name.toLowerCase() === needle) ??
-    (() => {
-      const partial = topics.filter((t) => t.name.toLowerCase().includes(needle));
-      return partial.length === 1 ? partial[0] : undefined;
-    })();
-  if (!match) {
-    throw new ApiError(
-      404,
-      `No topic matches "${ref}" in this subject. Use get_subject to list topics.${topics.length ? "" : " This subject has no topics yet; add one with add_topic."}`,
-    );
-  }
-  return match;
-}
-
-async function resolvePaper(subjectId: string, code: string) {
-  const paper = await db.paper.findFirst({ where: { subjectId, code: { equals: code.trim(), mode: "insensitive" } } });
-  if (!paper) throw new ApiError(404, `No paper "${code}" in this subject. Use get_subject to list papers.`);
-  return paper;
 }
 
 type QuestionWithRefs = Awaited<ReturnType<typeof data.getQuestion>>;
@@ -126,7 +90,7 @@ const questionFields = {
 };
 
 /** Builds an MCP server whose tools act as `user`. A new one is made per request (stateless). */
-export function buildMcpServer(user: BearerUser): McpServer {
+export function buildMcpServer(user: BearerUser, baseUrl = ""): McpServer {
   const server = new McpServer(
     { name: "study-tracker", title: "Study Tracker", version: "1.0.0" },
     { instructions: MCP_INSTRUCTIONS },
@@ -459,6 +423,34 @@ export function buildMcpServer(user: BearerUser): McpServer {
         return doc.markdown;
       }),
   );
+
+  // Tools generated from the op registry (same functions as the REST API).
+  const ctx: OpContext = { user, scopes: user.scopes, baseUrl, via: "mcp" };
+  for (const op of ALL_OPS) {
+    if (op.mcp && "none" in op.mcp) continue;
+    if (!hasScope(user.scopes, op.scope)) continue;
+    if (op.scope === "admin" && user.role !== "SUPERADMIN") continue;
+    server.registerTool(
+      op.name,
+      {
+        title: op.title,
+        description: op.description,
+        inputSchema: op.input,
+        annotations: {
+          title: op.title,
+          readOnlyHint: op.readOnly ?? false,
+          destructiveHint: op.destructive ?? false,
+          idempotentHint: op.idempotent ?? op.readOnly ?? false,
+          openWorldHint: false,
+        },
+      },
+      (args: unknown) =>
+        run(async () => {
+          const result = await runOp(op, ctx, args);
+          return op.toMcp ? op.toMcp(result, ctx, op.input.parse(args ?? {})) : result;
+        }),
+    );
+  }
 
   for (const d of DOCS) {
     server.registerResource(

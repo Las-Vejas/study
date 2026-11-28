@@ -4,6 +4,9 @@ import { ConnectionsPanel, type ConnectionItem } from "@/components/settings/con
 import { ProfileForm } from "@/components/settings/profile-form";
 import { SecurityPanel } from "@/components/settings/security-panel";
 import { SettingsTabs } from "@/components/settings/settings-tabs";
+import { StudyExtras } from "@/components/settings/study-extras";
+import { StudySettingsForm } from "@/components/settings/study-settings-form";
+import { getSettings } from "@/server/services/settings";
 import { requireUser } from "@/server/auth";
 import { getBaseUrlFromHeaders } from "@/server/base-url";
 import { db } from "@/server/db";
@@ -14,7 +17,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const user = await requireUser();
   const { tab } = await searchParams;
   const now = new Date();
-  const [row, sessions, tokens, oauthTokens, baseUrl] = await Promise.all([
+  const [row, sessions, tokens, oauthTokens, baseUrl, studySettings] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, email: true, timezone: true } }),
     db.session.findMany({ where: { userId: user.id, expiresAt: { gt: now } }, orderBy: { lastSeenAt: "desc" } }),
     db.accessToken.findMany({
@@ -28,6 +31,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       orderBy: { createdAt: "asc" },
     }),
     getBaseUrlFromHeaders(),
+    getSettings(user.id),
   ]);
 
   const connections = new Map<string, ConnectionItem>();
@@ -42,39 +46,58 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
     }
   }
 
+  const tabs = [
+    { key: "profile", label: "Profile", content: <ProfileForm initial={{ name: row.name, email: row.email, timeZone: user.timeZone }} /> },
+    {
+      key: "study",
+      label: "Study",
+      content: (
+        <div className="grid gap-6">
+          <StudySettingsForm initial={studySettings} />
+          <StudyExtras user={user} baseUrl={baseUrl} />
+        </div>
+      ),
+    },
+    {
+      key: "security",
+      label: "Security",
+      content: (
+        <SecurityPanel
+          sessions={sessions.map((s) => ({
+            id: s.id,
+            userAgent: s.userAgent,
+            ip: s.ip,
+            createdAt: s.createdAt.toISOString(),
+            lastSeenAt: s.lastSeenAt.toISOString(),
+            current: s.id === user.sessionId,
+          }))}
+        />
+      ),
+    },
+    {
+      key: "connections",
+      label: "AI connections",
+      content: (
+        <ConnectionsPanel
+          mcpUrl={`${baseUrl}/api/mcp`}
+          tokens={tokens.map((t) => ({
+            id: t.id,
+            name: t.name,
+            prefix: t.prefix,
+            createdAt: t.createdAt.toISOString(),
+            lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
+            expiresAt: t.expiresAt?.toISOString() ?? null,
+          }))}
+          connections={[...connections.values()]}
+        />
+      ),
+    },
+  ];
+
   return (
     <>
-      <PageHeader title="Settings" description="Your profile, security and AI connections." />
-      <SettingsTabs
-        initialTab={typeof tab === "string" ? tab : "profile"}
-        profile={<ProfileForm initial={{ name: row.name, email: row.email, timeZone: user.timeZone }} />}
-        security={
-          <SecurityPanel
-            sessions={sessions.map((s) => ({
-              id: s.id,
-              userAgent: s.userAgent,
-              ip: s.ip,
-              createdAt: s.createdAt.toISOString(),
-              lastSeenAt: s.lastSeenAt.toISOString(),
-              current: s.id === user.sessionId,
-            }))}
-          />
-        }
-        connections={
-          <ConnectionsPanel
-            mcpUrl={`${baseUrl}/api/mcp`}
-            tokens={tokens.map((t) => ({
-              id: t.id,
-              name: t.name,
-              prefix: t.prefix,
-              createdAt: t.createdAt.toISOString(),
-              lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
-              expiresAt: t.expiresAt?.toISOString() ?? null,
-            }))}
-            connections={[...connections.values()]}
-          />
-        }
-      />
+      <PageHeader title="Settings" description="Your profile, study preferences, security and AI connections." />
+      <SettingsTabs initialTab={typeof tab === "string" ? tab : "profile"} tabs={tabs} />
     </>
   );
 }

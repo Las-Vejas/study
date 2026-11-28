@@ -6,6 +6,8 @@ export class ClientApiError extends Error {
     public status: number,
     message: string,
     public fields?: Record<string, string>,
+    /** The whole error body, e.g. `current` on a timer conflict. */
+    public body?: Record<string, unknown>,
   ) {
     super(message);
   }
@@ -23,7 +25,7 @@ export async function api<T = unknown>(url: string, init: { method?: string; bod
       // Session expired: reloading lets the proxy send us to the login page.
       window.location.reload();
     }
-    throw new ClientApiError(res.status, data.error ?? `Request failed (${res.status})`, data.fields);
+    throw new ClientApiError(res.status, data.error ?? `Request failed (${res.status})`, data.fields, data);
   }
   return data as T;
 }
