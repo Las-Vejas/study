@@ -39,6 +39,8 @@ model User {
   revisionPlans       RevisionPlan[]
   availabilityWindows AvailabilityWindow[]
   files               File[]
+  aiTasks             AiTask[]
+  markingDrafts       MarkingDraft[]
   /// Overrides the app-wide storage quota for this user (bytes).
   storageQuotaBytes   BigInt?
 }
@@ -141,6 +143,7 @@ model Subject {
   studySessions StudySession[]
   tests         Test[]
   studyBlocks   StudyBlock[]
+  aiTasks       AiTask[]
 
   @@unique([userId, name])
 }
@@ -368,6 +371,7 @@ model Test {
   files              File[]
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
+  aiTasks            AiTask[]
 
   @@index([userId, startsAt])
 }
@@ -446,22 +450,24 @@ enum FileRole {
 
 /// Metadata of an object in the S3-compatible bucket. The bytes live only in the bucket.
 model File {
-  id           String        @id @default(cuid())
+  id           String             @id @default(cuid())
   userId       String
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Object key in the bucket: u/<userId>/<fileId>/<name>
-  key          String        @unique
+  key          String             @unique
   name         String
   mimeType     String
   size         Int
   /// Page count for PDFs (images have 1).
   pages        Int?
-  status       FileStatus    @default(PENDING)
-  role         FileRole      @default(OTHER)
+  status       FileStatus         @default(PENDING)
+  role         FileRole           @default(OTHER)
   testId       String?
-  test         Test?         @relation(fields: [testId], references: [id], onDelete: SetNull)
+  test         Test?              @relation(fields: [testId], references: [id], onDelete: SetNull)
   questionLogs QuestionLog[]
-  createdAt    DateTime      @default(now())
+  tasks        AiTask[]           @relation("TaskFiles")
+  draftItems   MarkingDraftItem[]
+  createdAt    DateTime           @default(now())
   confirmedAt  DateTime?
 
   @@index([userId, createdAt])
@@ -473,4 +479,110 @@ model AppSetting {
   key       String   @id
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+// ---------- Claude inbox ----------
+
+enum AiTaskKind {
+  /// One question and the user's answer (mark scheme optional).
+  MARK_ANSWER
+  /// Turn a past paper into quiz questions.
+  EXTRACT_QUESTIONS
+  /// A whole test: several pages, split into questions.
+  MARK_TEST
+  /// Long quiz answers waiting to be marked against their mark schemes.
+  MARK_QUIZ
+}
+
+enum AiTaskStatus {
+  WAITING
+  IN_PROGRESS
+  NEEDS_REVIEW
+  DONE
+  FAILED
+  CANCELLED
+}
+
+/// Work for Claude. The app never calls a model: Claude picks tasks up over MCP.
+model AiTask {
+  id             String         @id @default(cuid())
+  /// Shown to people as T-<number>.
+  number         Int            @unique @default(autoincrement())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind           AiTaskKind
+  status         AiTaskStatus   @default(WAITING)
+  subjectId      String?
+  subject        Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  testId         String?
+  test           Test?          @relation(fields: [testId], references: [id], onDelete: SetNull)
+  quizAttemptId  String?
+  instructions   String?
+  /// Mark scheme typed in by the user (a mark scheme can also be an attached file).
+  markSchemeText String?
+  files          File[]         @relation("TaskFiles")
+  drafts         MarkingDraft[]
+  /// Why Claude could not do the task, or other notes.
+  error          String?
+  claimedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([userId, status])
+}
+
+enum DraftStatus {
+  PENDING_REVIEW
+  ACCEPTED
+  REJECTED
+}
+
+/// Marks Claude submitted; they become question logs only once the user accepts them.
+model MarkingDraft {
+  id         String             @id @default(cuid())
+  userId     String
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId     String
+  task       AiTask             @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  status     DraftStatus        @default(PENDING_REVIEW)
+  summary    String?
+  items      MarkingDraftItem[]
+  createdAt  DateTime           @default(now())
+  reviewedAt DateTime?
+
+  @@index([userId, status])
+}
+
+model MarkingDraftItem {
+  id             String       @id @default(cuid())
+  draftId        String
+  draft          MarkingDraft @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  position       Int
+  questionNumber String
+  subjectId      String
+  topicId        String?
+  /// A new topic Claude suggests when none of the subject's topics fits.
+  suggestedTopic String?
+  paperId        String?
+  session        String?
+  marks          Int
+  score          Int
+  commandWord    String?
+  mistakeType    MistakeType  @default(NONE)
+  feedback       String
+  fullMarkAnswer String?
+  /// 0-1: how sure Claude is of the mark.
+  confidence     Float
+  usedMarkScheme Boolean
+  fileId         String?
+  file           File?        @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  page           Int?
+  quizAnswerId   String?
+  /// Unticked items are skipped when the draft is accepted.
+  include        Boolean      @default(true)
+  /// The question log created on accept.
+  questionLogId  String?
+
+  @@index([draftId])
 }

@@ -1,10 +1,11 @@
 import "server-only";
 import { db } from "../db";
+import { inboxCounts } from "./tasks";
 
 /** Small counts the navigation shows (badges), and whether Claude is connected. */
 export async function shellFeatures(userId: string) {
   const now = new Date();
-  const [tokens, drafts] = await Promise.all([
+  const [tokens, inbox] = await Promise.all([
     db.accessToken.count({
       where: {
         userId,
@@ -15,7 +16,7 @@ export async function shellFeatures(userId: string) {
         ],
       },
     }),
-    db.revisionPlan.count({ where: { userId, status: "DRAFT" } }),
+    inboxCounts(userId),
   ]);
-  return { inboxCount: drafts, claudeConnected: tokens > 0 };
+  return { inboxCount: inbox.total, claudeConnected: tokens > 0 };
 }

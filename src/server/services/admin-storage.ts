@@ -56,3 +56,33 @@ export async function adminSetUserQuota(input: z.output<typeof userQuotaSchema>)
   });
   return { userId: input.userId, quotaMb: input.quotaMb };
 }
+
+/** App-wide Claude inbox activity and study time (counts only, never content). */
+export async function adminActivityOverview() {
+  const since30 = new Date(Date.now() - 30 * 86400_000);
+  const since7 = new Date(Date.now() - 7 * 86400_000);
+  const [byStatus, created30, study30, study7, activeStudents] = await Promise.all([
+    db.aiTask.groupBy({ by: ["status"], _count: true }),
+    db.aiTask.count({ where: { createdAt: { gte: since30 } } }),
+    db.studySession.aggregate({ where: { startedAt: { gte: since30 } }, _sum: { focusedSeconds: true }, _count: true }),
+    db.studySession.aggregate({ where: { startedAt: { gte: since7 } }, _sum: { focusedSeconds: true } }),
+    db.studySession.groupBy({ by: ["userId"], where: { startedAt: { gte: since7 } } }),
+  ]);
+  const tasks = Object.fromEntries(byStatus.map((r) => [r.status, r._count])) as Record<string, number>;
+  return {
+    tasks: {
+      waiting: (tasks.WAITING ?? 0) + (tasks.IN_PROGRESS ?? 0),
+      needsReview: tasks.NEEDS_REVIEW ?? 0,
+      done: tasks.DONE ?? 0,
+      failed: tasks.FAILED ?? 0,
+      cancelled: tasks.CANCELLED ?? 0,
+      createdLast30Days: created30,
+    },
+    study: {
+      secondsLast7Days: study7._sum.focusedSeconds ?? 0,
+      secondsLast30Days: study30._sum.focusedSeconds ?? 0,
+      sessionsLast30Days: study30._count,
+      usersStudyingLast7Days: activeStudents.length,
+    },
+  };
+}

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, Trash2Icon } from "lucide-react";
+import Link from "next/link";
+import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -64,6 +65,11 @@ export function FileViewer({ file }: { file: ViewerFile }) {
           <a href={`/api/files/${file.id}/content?download=1`}>
             <DownloadIcon /> Download
           </a>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href={`/inbox/new?fileId=${file.id}${file.role === "QUESTION_PAPER" ? "&kind=EXTRACT_QUESTIONS" : ""}`}>
+            <SparklesIcon /> Send to Claude
+          </Link>
         </Button>
         <Button variant="ghost" className="text-destructive" onClick={() => setDeleting(true)}>
           <Trash2Icon /> Delete

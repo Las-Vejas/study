@@ -211,6 +211,17 @@ export const fileOps = [
     run: () => adminStorage.adminStorageOverview(),
   }),
   defineOp({
+    name: "admin_activity",
+    title: "App activity",
+    description: "Superadmin: Claude inbox tasks by status and study time across the app (counts only).",
+    scope: "admin",
+    input: empty,
+    http: { method: "GET", path: "/api/admin/activity" },
+    readOnly: true,
+    uses: [adminStorage.adminActivityOverview],
+    run: () => adminStorage.adminActivityOverview(),
+  }),
+  defineOp({
     name: "admin_storage_limits",
     title: "Set storage limits",
     description: "Superadmin: set the per-file size limit and the default per-user quota (MB).",

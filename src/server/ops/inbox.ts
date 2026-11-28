@@ -1,0 +1,192 @@
+import "server-only";
+import { z } from "zod";
+import { id } from "@/lib/schemas/common";
+import {
+  draftAcceptSchema,
+  draftItemUpdateSchema,
+  draftListSchema,
+  draftRejectSchema,
+  markingSubmitSchema,
+  taskCreateSchema,
+  taskFailSchema,
+  taskListSchema,
+  taskRef,
+} from "@/lib/schemas/inbox";
+import * as marking from "../services/marking";
+import * as tasks from "../services/tasks";
+import { resolveTask } from "../refs";
+import { defineOp } from "./types";
+
+const taskId = z.object({ taskId: taskRef });
+
+/** Short task list for assistants. */
+function brief(list: Awaited<ReturnType<typeof tasks.listTasks>>) {
+  return list.map((t) => ({
+    task: t.label,
+    kind: t.kind,
+    status: t.status,
+    subject: t.subject?.name ?? null,
+    test: t.test?.title ?? null,
+    files: t.files.map((f) => `${f.name} (${f.role}${f.pages ? `, ${f.pages} pages` : ""})`),
+    instructions: t.instructions,
+    created: t.createdAt,
+  }));
+}
+
+export const inboxOps = [
+  defineOp({
+    name: "task_list",
+    title: "List Claude inbox tasks",
+    description: 'Tasks the user has put in their Claude inbox. Default "open": waiting or in progress, oldest first. Each task has a number like T-12.',
+    scope: "read",
+    input: taskListSchema,
+    http: { method: "GET", path: "/api/tasks" },
+    readOnly: true,
+    uses: [tasks.listTasks],
+    run: (ctx, input) => tasks.listTasks(ctx.user.id, input),
+    toMcp: (r) => brief(r as Awaited<ReturnType<typeof tasks.listTasks>>),
+  }),
+  defineOp({
+    name: "task_counts",
+    title: "Inbox counts",
+    description: "How many tasks are waiting for Claude or ready for review, and how many revision plans are drafts.",
+    scope: "read",
+    input: z.object({}),
+    http: { method: "GET", path: "/api/tasks/counts" },
+    readOnly: true,
+    uses: [tasks.inboxCounts],
+    run: (ctx) => tasks.inboxCounts(ctx.user.id),
+  }),
+  defineOp({
+    name: "task_get",
+    title: "Get a task",
+    description: "A task with its files, drafts and the prompt to paste into Claude.",
+    scope: "read",
+    input: taskId,
+    http: { method: "GET", path: "/api/tasks/:taskId" },
+    mcp: { none: "Assistants use task_read, which also gives instructions and marks the task as in progress." },
+    readOnly: true,
+    uses: [tasks.getTask, tasks.getTaskRow, tasks.taskPrompt],
+    run: (ctx, input) => tasks.getTask(ctx.user.id, input.taskId),
+  }),
+  defineOp({
+    name: "task_read",
+    title: "Read a task",
+    description:
+      "Start here when the user asks you to process a task (e.g. \"T-12\"). Returns what to do (howTo), the subject's topics, the test, the files (look at them with file_get_pages) and any typed mark scheme. Marks the task as in progress.",
+    scope: "read",
+    input: taskId,
+    http: { method: "GET", path: "/api/tasks/:taskId/claude" },
+    uses: [tasks.readTaskForClaude],
+    run: (ctx, input) => tasks.readTaskForClaude(ctx.user, input.taskId),
+  }),
+  defineOp({
+    name: "task_create",
+    title: "Create a task",
+    description: "Put uploaded files in the Claude inbox: MARK_ANSWER, MARK_TEST (with testId) or EXTRACT_QUESTIONS. The files must already be uploaded.",
+    scope: "write",
+    input: taskCreateSchema,
+    http: { method: "POST", path: "/api/tasks", status: 201 },
+    uses: [tasks.createTask],
+    run: (ctx, input) => tasks.createTask(ctx.user.id, input),
+  }),
+  defineOp({
+    name: "task_fail",
+    title: "Report a task can't be done",
+    description: "Use when you cannot do a task (unreadable photo, wrong file, missing pages). The reason is shown to the user.",
+    scope: "write",
+    input: taskFailSchema,
+    http: { method: "POST", path: "/api/tasks/:taskId/fail" },
+    uses: [tasks.failTask],
+    run: (ctx, input) => tasks.failTask(ctx.user.id, input),
+  }),
+  defineOp({
+    name: "task_cancel",
+    title: "Cancel a task",
+    description: "Take a task out of the inbox.",
+    scope: "write",
+    input: taskId,
+    http: { method: "POST", path: "/api/tasks/:taskId/cancel" },
+    destructive: true,
+    uses: [tasks.cancelTask],
+    run: (ctx, input) => tasks.cancelTask(ctx.user.id, input.taskId),
+  }),
+  defineOp({
+    name: "task_retry",
+    title: "Retry a task",
+    description: "Put a failed, cancelled or reviewed task back in the inbox.",
+    scope: "write",
+    input: taskId,
+    http: { method: "POST", path: "/api/tasks/:taskId/retry" },
+    uses: [tasks.retryTask],
+    run: (ctx, input) => tasks.retryTask(ctx.user.id, input.taskId),
+  }),
+
+  defineOp({
+    name: "marking_submit",
+    title: "Submit marks",
+    description:
+      "Submit your marking of a task, one item per question: number, topic (or suggestedTopic if none fits), marks available, score, command word, mistake type, feedback, what a full-mark answer needed, confidence 0-1 and whether you used a mark scheme the user gave. Never invent a mark scheme: without one set usedMarkScheme false and say so in the feedback. The result is a draft the user reviews before it is saved.",
+    scope: "write",
+    input: markingSubmitSchema,
+    http: { method: "POST", path: "/api/tasks/:taskId/marking", status: 201 },
+    uses: [marking.submitMarking],
+    refSubject: async (ctx, input) => (await tasks.getTaskRow(ctx.user.id, await resolveTask(ctx.user.id, input.taskId))).subjectId,
+    run: (ctx, input) => marking.submitMarking(ctx.user.id, input),
+  }),
+  defineOp({
+    name: "marking_list_drafts",
+    title: "List marking drafts",
+    description: "Marking drafts, newest first: pending review, accepted or rejected.",
+    scope: "read",
+    input: draftListSchema,
+    http: { method: "GET", path: "/api/drafts" },
+    readOnly: true,
+    uses: [marking.listDrafts],
+    run: (ctx, input) => marking.listDrafts(ctx.user.id, input),
+  }),
+  defineOp({
+    name: "marking_get_draft",
+    title: "Get a marking draft",
+    description: "One marking draft with its items and totals.",
+    scope: "read",
+    input: z.object({ id: id("Draft") }),
+    http: { method: "GET", path: "/api/drafts/:id" },
+    readOnly: true,
+    uses: [marking.getDraft],
+    run: (ctx, input) => marking.getDraft(ctx.user.id, input.id),
+  }),
+  defineOp({
+    name: "marking_update_item",
+    title: "Correct a draft item",
+    description: "Change one item of a draft that is waiting for review (topic, marks, score, mistake, feedback, or leave it out).",
+    scope: "write",
+    input: draftItemUpdateSchema,
+    http: { method: "PATCH", path: "/api/drafts/items/:itemId" },
+    idempotent: true,
+    uses: [marking.updateDraftItem],
+    refSubject: async (ctx, input) => marking.draftItemSubject(ctx.user.id, input.itemId),
+    run: (ctx, input) => marking.updateDraftItem(ctx.user.id, input),
+  }),
+  defineOp({
+    name: "marking_accept",
+    title: "Accept a marking draft",
+    description: "Save the draft's items as question logs (linked to the test and file). Only do this when the user tells you to; normally they review it in the app.",
+    scope: "write",
+    input: draftAcceptSchema,
+    http: { method: "POST", path: "/api/drafts/:id/accept" },
+    uses: [marking.acceptDraft],
+    run: (ctx, input) => marking.acceptDraft(ctx.user.id, input),
+  }),
+  defineOp({
+    name: "marking_reject",
+    title: "Reject a marking draft",
+    description: "Throw a draft away; retry: true puts the task back in the inbox.",
+    scope: "write",
+    input: draftRejectSchema,
+    http: { method: "POST", path: "/api/drafts/:id/reject" },
+    destructive: true,
+    uses: [marking.rejectDraft],
+    run: (ctx, input) => marking.rejectDraft(ctx.user.id, input),
+  }),
+];

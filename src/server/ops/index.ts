@@ -1,8 +1,9 @@
 import "server-only";
 import { calendarOps } from "./calendar";
 import { fileOps } from "./files";
+import { inboxOps } from "./inbox";
 import { studyOps } from "./study";
 import type { OpDef } from "./types";
 
 /** Every op of the app. REST, MCP and the OpenAPI document are generated from this list. */
-export const ALL_OPS: OpDef[] = [...studyOps, ...calendarOps, ...fileOps] as unknown as OpDef[];
+export const ALL_OPS: OpDef[] = [...studyOps, ...calendarOps, ...fileOps, ...inboxOps] as unknown as OpDef[];

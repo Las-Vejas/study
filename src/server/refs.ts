@@ -83,6 +83,7 @@ export async function resolveRefs(userId: string, input: unknown, parentSubjectI
       obj[key] = (await resolveTopic(subjectId, v)).id;
     }
   }
+  if (typeof obj.taskId === "string" && obj.taskId) obj.taskId = await resolveTask(userId, obj.taskId);
   if (Array.isArray(obj.topicIds) && subjectId) {
     const out: string[] = [];
     for (const t of obj.topicIds as (string | number)[]) {
@@ -94,4 +95,15 @@ export async function resolveRefs(userId: string, input: unknown, parentSubjectI
   for (const [k, v] of Object.entries(obj)) {
     if (k !== "topicIds" && v && typeof v === "object") await resolveRefs(userId, v, subjectId || undefined);
   }
+}
+
+/** "T-12", "t12", "12" or an id → the task's id. */
+export async function resolveTask(userId: string, ref: string): Promise<string> {
+  const m = /^(?:t-?)?(\d+)$/i.exec(ref.trim());
+  const task = await db.aiTask.findFirst({
+    where: { userId, ...(m ? { number: Number(m[1]) } : { id: ref }) },
+    select: { id: true },
+  });
+  if (!task) throw new ApiError(404, `No task "${ref}". Use task_list to see waiting tasks.`);
+  return task.id;
 }

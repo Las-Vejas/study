@@ -11,6 +11,7 @@ import type { BearerUser } from "./bearer";
 import * as data from "./data";
 import { db } from "./db";
 import { readDoc } from "./docs";
+import { registerPrompts } from "./mcp-prompts";
 import { ALL_OPS } from "./ops";
 import { runOp } from "./ops/run";
 import { McpContentResult, type OpContext } from "./ops/types";
@@ -451,6 +452,8 @@ export function buildMcpServer(user: BearerUser, baseUrl = ""): McpServer {
         }),
     );
   }
+
+  registerPrompts(server);
 
   for (const d of DOCS) {
     server.registerResource(

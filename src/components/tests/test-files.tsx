@@ -1,4 +1,7 @@
+import Link from "next/link";
+import { SparklesIcon } from "lucide-react";
 import { FileList } from "@/components/files/file-list";
+import { Button } from "@/components/ui/button";
 import { UploadButton } from "@/components/files/upload-button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { listFiles } from "@/server/services/files";
@@ -14,7 +17,14 @@ export async function TestFiles({ testId, userId, timeZone }: { testId: string; 
         <CardTitle>Files</CardTitle>
         <CardDescription>The question paper, mark scheme and your answers, kept for revision.</CardDescription>
         <CardAction>
-          <UploadButton testId={testId} size="sm" variant="outline" />
+          <div className="flex gap-2">
+            <Button asChild size="sm">
+              <Link href={`/inbox/new?testId=${testId}&kind=MARK_TEST`}>
+                <SparklesIcon /> Mark with Claude
+              </Link>
+            </Button>
+            <UploadButton testId={testId} size="sm" variant="outline" />
+          </div>
         </CardAction>
       </CardHeader>
       <CardContent>
