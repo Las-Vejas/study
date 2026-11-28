@@ -40,7 +40,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
     const existing = connections.get(t.client.id);
     const lastUsed = t.lastUsedAt?.toISOString() ?? null;
     if (!existing) {
-      connections.set(t.client.id, { clientId: t.client.id, name: t.client.name, connectedAt: t.createdAt.toISOString(), lastUsedAt: lastUsed });
+      connections.set(t.client.id, { clientId: t.client.id, name: t.client.name, connectedAt: t.createdAt.toISOString(), lastUsedAt: lastUsed, scopes: t.scopes });
     } else if (lastUsed && (!existing.lastUsedAt || lastUsed > existing.lastUsedAt)) {
       existing.lastUsedAt = lastUsed;
     }
@@ -87,6 +87,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
             createdAt: t.createdAt.toISOString(),
             lastUsedAt: t.lastUsedAt?.toISOString() ?? null,
             expiresAt: t.expiresAt?.toISOString() ?? null,
+            scopes: t.scopes,
           }))}
           connections={[...connections.values()]}
         />

@@ -38,7 +38,7 @@ test("superadmin adds a user who only sees their own data", async ({ page, brows
   // No Superadmin item in a normal user's menu.
   await userPage.goto("/");
   await userPage.getByRole("button", { name: "Open profile menu" }).filter({ visible: true }).click();
-  await expect(userPage.getByRole("menuitem", { name: "Insights" })).toBeVisible();
+  await expect(userPage.getByRole("menuitem", { name: "Settings", exact: true })).toBeVisible();
   await expect(userPage.getByRole("menuitem", { name: "Superadmin" })).toHaveCount(0);
   await userPage.keyboard.press("Escape");
 

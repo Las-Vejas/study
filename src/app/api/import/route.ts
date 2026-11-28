@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { importRows, parseCsv } from "@/lib/csv";
 import { ApiError, route } from "@/server/api";
-import { audit } from "@/server/audit";
-import { prismaImportStore } from "@/server/import-store";
+import { importQuestionsCsv } from "@/server/services/backup";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
-// Accepts multipart form data with a "file" field, or a raw text/csv body.
+// Accepts multipart form data with a "file" field, JSON { "csv": "..." }, or a raw text/csv body.
 export const POST = route(async (req, _ctx, user) => {
   let text: string;
   const type = req.headers.get("content-type") ?? "";
@@ -15,17 +13,13 @@ export const POST = route(async (req, _ctx, user) => {
     if (!(file instanceof File)) throw new ApiError(400, "Choose a CSV file to import", { file: "Required" });
     if (file.size > MAX_BYTES) throw new ApiError(400, "File is larger than 5 MB", { file: "Too large" });
     text = await file.text();
+  } else if (type.includes("application/json")) {
+    const body = (await req.json().catch(() => ({}))) as { csv?: unknown };
+    if (typeof body.csv !== "string") throw new ApiError(400, "Send { \"csv\": \"...\" }", { csv: "Required" });
+    text = body.csv;
   } else {
     text = await req.text();
-    if (text.length > MAX_BYTES) throw new ApiError(400, "File is larger than 5 MB");
   }
-  const { rows, error } = parseCsv(text);
-  if (error) throw new ApiError(400, error, { file: error });
-  const result = await importRows(rows, prismaImportStore(user.id));
-  await audit("data.import", {
-    userId: user.id,
-    email: user.email,
-    detail: `${rows.length} rows, ${result.errors.length} errors`,
-  });
-  return NextResponse.json({ rows: rows.length, ...result });
+  if (text.length > MAX_BYTES) throw new ApiError(400, "File is larger than 5 MB");
+  return NextResponse.json(await importQuestionsCsv(user, text));
 });

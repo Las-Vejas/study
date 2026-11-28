@@ -1,6 +1,8 @@
-# Dashboard and insights
+# Progress and insights
 
-All numbers use **your own time zone** (Settings → Profile).
+**Progress** has four views: **Topic mastery**, **Tests**, **Insights** and **Study time**. All numbers use **your own time zone** (Settings → Profile).
+
+Topic mastery and Insights can be filtered by **source**: past papers, tests or quizzes (or all). Question logs from the [question log](/docs/logging-questions) are past papers; questions of a test (logged by hand or marked by Claude) are tests; finished quiz questions are quizzes.
 
 ## How averages are calculated
 
@@ -8,9 +10,9 @@ The average score is **marks gained divided by marks available**, across all the
 
 Colours: red below 50%, amber from 50% to 69%, green from 70%.
 
-## Dashboard
+## Topic mastery
 
-Choose **All subjects** or one subject with the switcher at the top.
+Choose **All subjects** or one subject with the switcher at the top. (This was the dashboard before Today existed.)
 
 | Item | Meaning |
 | --- | --- |
@@ -23,7 +25,7 @@ Choose **All subjects** or one subject with the switcher at the top.
 
 ## Insights
 
-Open the profile card, then **Insights**. It can also be filtered by subject.
+**Progress → Insights** (the old `/insights` link still works). It can be filtered by subject and source. Today's study streak (sessions or questions) is on Today and the Timer page; the streak here counts logged questions only.
 
 | Section | How it is worked out |
 | --- | --- |
@@ -40,3 +42,11 @@ Open the profile card, then **Insights**. It can also be filtered by subject.
 ## Topic page
 
 Click any topic to see its average, question count, **most common mistake** (ignoring "None"; on a tie the one seen first wins) and all its questions.
+
+## Tests
+
+Test percentage over time, one line per subject; choose a subject to see your target (set on the Subjects page) as a dashed line. Below it, the time you studied each subject in the 14 days before each test, next to the result. See [Tests and results](/docs/tests).
+
+## Study time
+
+Minutes per day (30 days) and per week (12 weeks), time per subject and per topic, and planned vs actual time for study blocks. See [Study timer](/docs/timer).

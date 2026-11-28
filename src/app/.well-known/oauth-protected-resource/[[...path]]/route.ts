@@ -1,5 +1,5 @@
 import { getBaseUrl } from "@/server/base-url";
-import { CORS_HEADERS, OAUTH_SCOPE } from "@/server/oauth";
+import { CORS_HEADERS, OAUTH_SCOPES_SUPPORTED } from "@/server/oauth";
 
 // RFC 9728: tells MCP clients which authorization server protects /api/mcp.
 export function GET(req: Request) {
@@ -8,7 +8,7 @@ export function GET(req: Request) {
     {
       resource: `${base}/api/mcp`,
       authorization_servers: [base],
-      scopes_supported: [OAUTH_SCOPE],
+      scopes_supported: OAUTH_SCOPES_SUPPORTED,
       bearer_methods_supported: ["header"],
       resource_name: "Study Tracker",
       resource_documentation: `${base}/docs/mcp`,

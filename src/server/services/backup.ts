@@ -89,3 +89,16 @@ export async function buildBackup(userId: string): Promise<ReadableStream<Uint8A
     },
   });
 }
+
+/** Imports question-log CSV text (same format as the export). Bad rows are skipped and reported. */
+export async function importQuestionsCsv(user: { id: string; email: string }, text: string) {
+  const { importRows, parseCsv } = await import("@/lib/csv");
+  const { prismaImportStore } = await import("../import-store");
+  const { audit } = await import("../audit");
+  const { ApiError } = await import("../api");
+  const { rows, error } = parseCsv(text);
+  if (error) throw new ApiError(400, error, { file: error });
+  const result = await importRows(rows, prismaImportStore(user.id));
+  await audit("data.import", { userId: user.id, email: user.email, detail: `${rows.length} rows, ${result.errors.length} errors` });
+  return { rows: rows.length, ...result };
+}

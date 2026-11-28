@@ -1,33 +1,26 @@
 import "server-only";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { MISTAKE_LABELS, MISTAKE_TYPES } from "@/lib/constants";
 import { DOCS } from "@/lib/docs-manifest";
-import { formatDate } from "@/lib/timezone";
-import { mostCommonMistake, aggregate } from "@/lib/stats";
-import { paperSchema, questionSchema, subjectSchema, topicSchema, fieldErrors } from "@/lib/validation";
+import { hasScope } from "@/lib/scopes";
+import { fieldErrors } from "@/lib/validation";
 import { ApiError } from "./api";
 import type { BearerUser } from "./bearer";
-import * as data from "./data";
-import { db } from "./db";
 import { readDoc } from "./docs";
 import { registerPrompts } from "./mcp-prompts";
 import { ALL_OPS } from "./ops";
 import { runOp } from "./ops/run";
 import { McpContentResult, type OpContext } from "./ops/types";
-import { resolvePaper, resolveSubject, resolveTopic } from "./refs";
-import { hasScope } from "@/lib/scopes";
 
-export const MCP_INSTRUCTIONS = `Study Tracker is the user's log of past paper exam questions: for each question they record the subject, topic, paper, session, marks available and the score they got, plus the command word and the kind of mistake they made.
+export const MCP_INSTRUCTIONS = `Study Tracker is the user's study companion: a study timer and sessions, a calendar of tests and study blocks, test results, uploaded past papers and answers, quizzes, and a log of past paper questions with scores per topic.
 
-- Subjects are referred to by name, code or id (e.g. "Physics" or "9702"). Topics by number or name within a subject (e.g. 3 or "Dynamics"). Papers by code (e.g. "P4").
-- Call list_subjects first if you do not know the user's subjects. Call get_subject to see a subject's topic numbers and paper codes before logging.
-- To log a question use log_question. The score can never be higher than the marks, and the topic must belong to the subject.
-- To help the user decide what to practise, use get_stats (weakest topics) and get_insights (trends, mistakes, command words, stale topics).
-- "This week" and all dates use the user's own time zone.
-- Read the docs with read_docs for details on any feature.`;
-
-const MISTAKE_DESCRIPTION = `One of: ${MISTAKE_TYPES.join(", ")}`;
+- Refer to subjects by name, code or id ("Physics", "9702"), topics by number or name within the subject (3, "Dynamics"), papers by code ("P4"), and Claude inbox tasks by number ("T-12").
+- Call subject_list first if you do not know the user's subjects, and subject_get for a subject's topics and papers.
+- Claude inbox: when the user asks you to process a task, call task_read, look at every file with file_get_pages, then submit with marking_submit (or quiz_save_extracted for extraction tasks). Results are drafts the user reviews in the app. Never invent a mark scheme: if none was given, set usedMarkScheme false and say so in the feedback.
+- Revision plans: call plan_get_context, then plan_propose. Quizzes: quiz_generation_context, then quiz_create.
+- Ask before anything destructive (delete tools). Don't accept drafts or plans for the user unless they ask.
+- Dates and "today"/"this week" use the user's own time zone; send times with an offset.
+- Read the docs with docs_read for details on any feature.`;
 
 type ToolResult = {
   content: ({ type: "text"; text: string } | { type: "image"; data: string; mimeType: string })[];
@@ -43,7 +36,7 @@ async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
   try {
     const value = await fn();
     if (value instanceof McpContentResult) return { content: value.content } as ToolResult;
-    return ok(value);
+    return ok(value ?? null);
   } catch (err) {
     let text = "Something went wrong";
     if (err instanceof ApiError) {
@@ -57,376 +50,15 @@ async function run(fn: () => Promise<unknown>): Promise<ToolResult> {
   }
 }
 
-type QuestionWithRefs = Awaited<ReturnType<typeof data.getQuestion>>;
-
-function describeQuestion(q: QuestionWithRefs, timeZone: string) {
-  return {
-    id: q.id,
-    subject: q.subject.name,
-    paper: q.paper?.code ?? null,
-    session: q.session,
-    variant: q.variant || null,
-    question: q.questionNumber,
-    topic: `${q.topic.number}. ${q.topic.name}`,
-    subtopic: q.subtopic,
-    score: `${q.scoreGained}/${q.marks}`,
-    percent: Math.round((q.scoreGained / q.marks) * 100),
-    commandWord: q.commandWord,
-    mistake: q.mistakeType === "NONE" ? null : MISTAKE_LABELS[q.mistakeType],
-    notes: q.notes,
-    logged: formatDate(q.createdAt, timeZone),
-  };
-}
-
-const questionFields = {
-  session: z.string().describe('Exam session, e.g. "June 2023"'),
-  variant: z.string().optional().describe('e.g. "Variant 2"; leave out if none'),
-  question_number: z.string().describe('Question number as printed, e.g. "3(b)"'),
-  subtopic: z.string().optional(),
-  marks: z.number().int().min(1).describe("Marks available"),
-  score: z.number().int().min(0).describe("Marks gained; cannot exceed marks"),
-  command_word: z.string().optional().describe('e.g. "Explain", "Calculate"'),
-  mistake_type: z.enum(MISTAKE_TYPES).optional().describe(MISTAKE_DESCRIPTION),
-  notes: z.string().optional(),
-};
-
-/** Builds an MCP server whose tools act as `user`. A new one is made per request (stateless). */
+/**
+ * Builds an MCP server whose tools act as `user`. A new one is made per
+ * request (stateless). Tools come from the op registry, the same definitions
+ * the REST API uses; a token only sees the tools its scopes allow.
+ */
 export function buildMcpServer(user: BearerUser, baseUrl = ""): McpServer {
-  const server = new McpServer(
-    { name: "study-tracker", title: "Study Tracker", version: "1.0.0" },
-    { instructions: MCP_INSTRUCTIONS },
-  );
-  const tz = user.timeZone;
-
-  server.registerTool(
-    "list_subjects",
-    {
-      title: "List subjects",
-      description: "List the user's subjects with how many topics, papers and questions each has.",
-      annotations: { readOnlyHint: true },
-    },
-    () =>
-      run(async () =>
-        (await data.listSubjects(user.id)).map((s) => ({
-          id: s.id,
-          name: s.name,
-          code: s.code,
-          level: s.level,
-          topics: s._count.topics,
-          papers: s._count.papers,
-          questions: s._count.questions,
-        })),
-      ),
-  );
-
-  server.registerTool(
-    "get_subject",
-    {
-      title: "Get a subject",
-      description: "A subject's topics (with numbers) and papers (with codes).",
-      inputSchema: { subject: z.string().describe("Subject name, code or id") },
-      annotations: { readOnlyHint: true },
-    },
-    ({ subject }) =>
-      run(async () => {
-        const s = await resolveSubject(user.id, subject);
-        const [topics, papers] = await Promise.all([data.listTopics(user.id, s.id), data.listPapers(user.id, s.id)]);
-        return {
-          id: s.id,
-          name: s.name,
-          code: s.code,
-          level: s.level,
-          topics: topics.map((t) => ({ number: t.number, name: t.name, level: t.level, questions: t._count.questions })),
-          papers: papers.map((p) => ({ code: p.code, name: p.name })),
-        };
-      }),
-  );
-
-  server.registerTool(
-    "log_question",
-    {
-      title: "Log a question",
-      description: "Record a past paper question and the score the user got on it.",
-      inputSchema: {
-        subject: z.string().describe("Subject name, code or id"),
-        topic: z.union([z.number().int(), z.string()]).describe("Topic number or name within the subject"),
-        paper: z.string().optional().describe('Paper code, e.g. "P2"'),
-        ...questionFields,
-      },
-    },
-    (args) =>
-      run(async () => {
-        const s = await resolveSubject(user.id, args.subject);
-        const t = await resolveTopic(s.id, args.topic);
-        const p = args.paper ? await resolvePaper(s.id, args.paper) : null;
-        const input = questionSchema.parse({
-          subjectId: s.id,
-          topicId: t.id,
-          paperId: p?.id ?? null,
-          session: args.session,
-          variant: args.variant,
-          questionNumber: args.question_number,
-          subtopic: args.subtopic,
-          marks: args.marks,
-          scoreGained: args.score,
-          commandWord: args.command_word,
-          mistakeType: args.mistake_type ?? "NONE",
-          notes: args.notes,
-        });
-        const q = await data.createQuestion(user.id, input);
-        return { logged: describeQuestion(q, tz) };
-      }),
-  );
-
-  server.registerTool(
-    "list_questions",
-    {
-      title: "List questions",
-      description: "Logged questions, newest first, with optional filters.",
-      inputSchema: {
-        subject: z.string().optional().describe("Subject name, code or id"),
-        topic: z.union([z.number().int(), z.string()]).optional().describe("Topic number or name (needs subject)"),
-        paper: z.string().optional().describe("Paper code (needs subject)"),
-        mistake_type: z.enum(MISTAKE_TYPES).optional(),
-        min_percent: z.number().min(0).max(100).optional(),
-        max_percent: z.number().min(0).max(100).optional(),
-        oldest_first: z.boolean().optional(),
-        limit: z.number().int().min(1).max(200).optional().describe("Default 20"),
-      },
-      annotations: { readOnlyHint: true },
-    },
-    (args) =>
-      run(async () => {
-        const s = args.subject ? await resolveSubject(user.id, args.subject) : null;
-        if ((args.topic !== undefined || args.paper) && !s) throw new ApiError(400, "Give a subject when filtering by topic or paper");
-        const t = s && args.topic !== undefined ? await resolveTopic(s.id, args.topic) : null;
-        const p = s && args.paper ? await resolvePaper(s.id, args.paper) : null;
-        const rows = await data.findQuestions(
-          user.id,
-          {
-            subjectId: s?.id,
-            topicId: t?.id,
-            paperId: p?.id,
-            mistakeType: args.mistake_type,
-            minScore: args.min_percent,
-            maxScore: args.max_percent,
-          },
-          args.oldest_first ? "oldest" : "newest",
-          args.limit ?? 20,
-        );
-        return { count: rows.length, questions: rows.map((q) => describeQuestion(q, tz)) };
-      }),
-  );
-
-  server.registerTool(
-    "update_question",
-    {
-      title: "Update a question",
-      description: "Change fields of a logged question. Only the fields you pass are changed.",
-      inputSchema: {
-        id: z.string().describe("Question id from list_questions"),
-        topic: z.union([z.number().int(), z.string()]).optional().describe("New topic number or name (same subject)"),
-        paper: z.string().optional().describe('Paper code, or "" to clear'),
-        ...Object.fromEntries(Object.entries(questionFields).map(([k, v]) => [k, v.optional()])),
-      } as Record<string, z.ZodType>,
-    },
-    (args: Record<string, unknown>) =>
-      run(async () => {
-        const q = await data.getQuestion(user.id, String(args.id));
-        const t = args.topic !== undefined ? await resolveTopic(q.subjectId, args.topic as string | number) : null;
-        const paperId =
-          args.paper === undefined ? q.paperId : args.paper === "" ? null : (await resolvePaper(q.subjectId, String(args.paper))).id;
-        const pick = <T,>(key: string, current: T) => (args[key] !== undefined ? args[key] : current);
-        const input = questionSchema.parse({
-          subjectId: q.subjectId,
-          topicId: t?.id ?? q.topicId,
-          paperId,
-          session: pick("session", q.session),
-          variant: pick("variant", q.variant),
-          questionNumber: pick("question_number", q.questionNumber),
-          subtopic: pick("subtopic", q.subtopic),
-          marks: pick("marks", q.marks),
-          scoreGained: pick("score", q.scoreGained),
-          commandWord: pick("command_word", q.commandWord),
-          mistakeType: pick("mistake_type", q.mistakeType),
-          notes: pick("notes", q.notes),
-        });
-        const updated = await data.updateQuestion(user.id, q.id, input);
-        return { updated: describeQuestion(updated, tz) };
-      }),
-  );
-
-  server.registerTool(
-    "delete_question",
-    {
-      title: "Delete a question",
-      description: "Permanently delete a logged question. Confirm with the user first.",
-      inputSchema: { id: z.string() },
-      annotations: { destructiveHint: true },
-    },
-    ({ id }) =>
-      run(async () => {
-        await data.deleteQuestion(user.id, id);
-        return { deleted: id };
-      }),
-  );
-
-  server.registerTool(
-    "get_stats",
-    {
-      title: "Dashboard stats",
-      description:
-        "Average score (marks gained / marks available), questions this week (since Monday in the user's time zone), per-topic or per-subject averages and the 5 weakest topics with at least 3 questions.",
-      inputSchema: { subject: z.string().optional().describe("Leave out for all subjects") },
-      annotations: { readOnlyHint: true },
-    },
-    ({ subject }) =>
-      run(async () => {
-        const s = subject ? await resolveSubject(user.id, subject) : null;
-        const stats = await data.loadStats(user, s?.id ?? null);
-        return {
-          view: s?.name ?? "All subjects",
-          timeZone: tz,
-          averagePercent: stats.overall.averagePercent,
-          marks: `${stats.overall.gained}/${stats.overall.marks}`,
-          questions: stats.overall.questions,
-          questionsThisWeek: stats.questionsThisWeek,
-          weakestTopics: stats.weakestTopics.map((t) => ({ topic: `${t.number}. ${t.name}`, averagePercent: t.averagePercent, questions: t.questions })),
-          ...(s
-            ? { topics: stats.topics.filter((t) => t.questions > 0).map((t) => ({ topic: `${t.number}. ${t.name}`, averagePercent: t.averagePercent, questions: t.questions })) }
-            : { subjects: stats.subjects.map((x) => ({ subject: x.name, averagePercent: x.averagePercent, questions: x.questions })) }),
-        };
-      }),
-  );
-
-  server.registerTool(
-    "get_insights",
-    {
-      title: "Insights",
-      description:
-        "Deeper analysis: weekly score trend (12 weeks), mistake breakdown, scores by command word and by paper, practice streak, topics not practised for 3+ weeks, and topics improving or slipping (last 4 weeks vs before).",
-      inputSchema: { subject: z.string().optional().describe("Leave out for all subjects") },
-      annotations: { readOnlyHint: true },
-    },
-    ({ subject }) =>
-      run(async () => {
-        const s = subject ? await resolveSubject(user.id, subject) : null;
-        const i = await data.loadInsights(user, s?.id ?? null);
-        return {
-          view: s?.name ?? "All subjects",
-          ...i,
-          mistakes: i.mistakes.map((m) => ({ ...m, label: MISTAKE_LABELS[m.type] })),
-          staleTopics: i.staleTopics.map((t) => ({ topic: `${t.number}. ${t.name}`, daysAgo: t.daysAgo })),
-        };
-      }),
-  );
-
-  server.registerTool(
-    "get_topic",
-    {
-      title: "Topic detail",
-      description: "One topic's average score, most common mistake and its most recent questions.",
-      inputSchema: {
-        subject: z.string().describe("Subject name, code or id"),
-        topic: z.union([z.number().int(), z.string()]).describe("Topic number or name"),
-      },
-      annotations: { readOnlyHint: true },
-    },
-    ({ subject, topic }) =>
-      run(async () => {
-        const s = await resolveSubject(user.id, subject);
-        const t = await resolveTopic(s.id, topic);
-        const qs = await data.findQuestions(user.id, { topicId: t.id });
-        const a = aggregate(qs);
-        const m = mostCommonMistake(qs);
-        return {
-          topic: `${t.number}. ${t.name}`,
-          subject: s.name,
-          averagePercent: a.averagePercent,
-          questions: a.questions,
-          mostCommonMistake: m ? { type: MISTAKE_LABELS[m.type], count: m.count } : null,
-          recent: qs.slice(0, 10).map((q) => describeQuestion(q, tz)),
-        };
-      }),
-  );
-
-  server.registerTool(
-    "add_subject",
-    {
-      title: "Add a subject",
-      description: "Create a new subject.",
-      inputSchema: {
-        name: z.string(),
-        code: z.string().optional().describe('Syllabus code, e.g. "9701"'),
-        level: z.string().optional().describe('e.g. "A Level"'),
-        colour: z.string().optional().describe("Hex colour like #7c3aed"),
-      },
-    },
-    (args) =>
-      run(async () => {
-        const s = await data.createSubject(user.id, subjectSchema.parse(args));
-        return { created: { id: s.id, name: s.name } };
-      }),
-  );
-
-  server.registerTool(
-    "add_topic",
-    {
-      title: "Add a topic",
-      description: "Add a topic to a subject. The number defaults to the next free number.",
-      inputSchema: {
-        subject: z.string(),
-        name: z.string(),
-        number: z.number().int().min(1).optional(),
-        level: z.string().optional().describe('e.g. "AS" or "A2"'),
-      },
-    },
-    (args) =>
-      run(async () => {
-        const s = await resolveSubject(user.id, args.subject);
-        const last = await db.topic.findFirst({ where: { subjectId: s.id }, orderBy: { number: "desc" } });
-        const t = await data.createTopic(
-          user.id,
-          topicSchema.parse({ subjectId: s.id, number: args.number ?? (last?.number ?? 0) + 1, name: args.name, level: args.level }),
-        );
-        return { created: { subject: s.name, number: t.number, name: t.name } };
-      }),
-  );
-
-  server.registerTool(
-    "add_paper",
-    {
-      title: "Add a paper",
-      description: "Add a paper (e.g. P1) to a subject.",
-      inputSchema: { subject: z.string(), code: z.string(), name: z.string() },
-    },
-    (args) =>
-      run(async () => {
-        const s = await resolveSubject(user.id, args.subject);
-        const p = await data.createPaper(user.id, paperSchema.parse({ subjectId: s.id, code: args.code, name: args.name }));
-        return { created: { subject: s.name, code: p.code, name: p.name } };
-      }),
-  );
-
-  server.registerTool(
-    "read_docs",
-    {
-      title: "Read the docs",
-      description: `Read a Study Tracker docs page. Pages: ${DOCS.map((d) => d.slug).join(", ")}. Leave out page for the list.`,
-      inputSchema: { page: z.string().optional() },
-      annotations: { readOnlyHint: true },
-    },
-    ({ page }) =>
-      run(async () => {
-        if (!page) return DOCS.map((d) => `${d.slug}: ${d.title}. ${d.description}`).join("\n");
-        const doc = await readDoc(page);
-        if (!doc) throw new ApiError(404, `No docs page "${page}". Pages: ${DOCS.map((d) => d.slug).join(", ")}`);
-        return doc.markdown;
-      }),
-  );
-
-  // Tools generated from the op registry (same functions as the REST API).
+  const server = new McpServer({ name: "study-tracker", title: "Study Tracker", version: "2.0.0" }, { instructions: MCP_INSTRUCTIONS });
   const ctx: OpContext = { user, scopes: user.scopes, baseUrl, via: "mcp" };
+
   for (const op of ALL_OPS) {
     if (op.mcp && "none" in op.mcp) continue;
     if (!hasScope(user.scopes, op.scope)) continue;

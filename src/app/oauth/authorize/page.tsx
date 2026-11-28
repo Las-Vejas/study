@@ -3,6 +3,7 @@ import { ShieldCheckIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { SCOPE_LABELS } from "@/lib/scopes";
 import { requireUser } from "@/server/auth";
 import { validateAuthorizeParams } from "@/server/oauth";
 
@@ -30,11 +31,22 @@ export default async function AuthorizePage({ searchParams }: PageProps<"/oauth/
                 Signed in as {user.name} ({user.email}).
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <p>It will be able to:</p>
-              <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-                <li>read your subjects, topics, papers, questions, stats and insights</li>
-                <li>log, edit and delete questions, and add subjects, topics and papers</li>
+            <CardContent className="space-y-3 text-sm">
+              <p>It asks to:</p>
+              <ul className="space-y-2">
+                {result.request.scopes
+                  .filter((s) => s !== "admin" || user.role === "SUPERADMIN")
+                  .map((s) => (
+                    <li key={s}>
+                      <label className="flex items-start gap-2">
+                        <input type="checkbox" name="scope_choice" value={s} defaultChecked className="mt-1" />
+                        <span>
+                          <span className="font-medium">{SCOPE_LABELS[s].title}</span>
+                          <span className="block text-muted-foreground">{SCOPE_LABELS[s].description}</span>
+                        </span>
+                      </label>
+                    </li>
+                  ))}
               </ul>
               <p className="text-muted-foreground">
                 It cannot see other users or change your password. You can disconnect it any time in Settings → AI

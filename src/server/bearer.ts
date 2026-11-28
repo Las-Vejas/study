@@ -1,5 +1,5 @@
 import "server-only";
-import { DEFAULT_SCOPES, effectiveScopes, type Scope } from "@/lib/scopes";
+import { effectiveScopes, type Scope } from "@/lib/scopes";
 import { hashToken } from "@/lib/tokens";
 import { resolveTimeZone } from "@/lib/timezone";
 import { db } from "./db";
@@ -37,6 +37,6 @@ export async function authenticateBearer(req: Request): Promise<BearerUser | nul
     role: token.user.role,
     timeZone: resolveTimeZone(token.user.timezone),
     tokenId: token.id,
-    scopes: effectiveScopes(DEFAULT_SCOPES, token.user.role),
+    scopes: effectiveScopes(token.scopes, token.user.role),
   };
 }

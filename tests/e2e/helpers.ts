@@ -8,7 +8,7 @@ export async function login(page: Page, email = ADMIN_EMAIL, password = ADMIN_PA
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
 }
 
 export async function mcpCall(
@@ -22,4 +22,34 @@ export async function mcpCall(
     data: { jsonrpc: "2.0", id: 1, method, params },
   });
   return { status: res.status(), body: res.status() === 200 ? await res.json() : null };
+}
+
+export async function createToken(request: import("@playwright/test").APIRequestContext, scopes?: string[]) {
+  const res = await request.post("/api/me/tokens", { data: { name: `E2E token ${Date.now()}`, ...(scopes ? { scopes } : {}) } });
+  expect(res.status()).toBe(201);
+  return (await res.json()) as { id: string; token: string };
+}
+
+export function toolJson(body: { result: { content: { type: string; text: string }[]; isError?: boolean } }) {
+  if (body.result.isError) throw new Error(body.result.content[0].text);
+  return JSON.parse(body.result.content[0].text);
+}
+
+/** Uploads a file the way the browser does: presign, PUT to storage, confirm. */
+export async function uploadFile(request: import("@playwright/test").APIRequestContext, filePath: string, mimeType: string, extra: Record<string, unknown> = {}) {
+  const { readFileSync } = await import("node:fs");
+  const bytes = readFileSync(filePath);
+  const name = filePath.split("/").pop()!;
+  const created = await request.post("/api/files/uploads", { data: { name, mimeType, size: bytes.length, ...extra } });
+  expect(created.status(), await created.text()).toBe(201);
+  const { file, upload } = await created.json();
+  const put = await request.fetch(upload.url, { method: "PUT", headers: { "Content-Type": mimeType }, data: bytes });
+  expect(put.ok()).toBeTruthy();
+  const confirmed = await request.post(`/api/files/${file.id}/confirm`);
+  expect(confirmed.ok()).toBeTruthy();
+  return (await confirmed.json()) as { id: string; pages: number };
+}
+
+export async function storageAvailable(request: import("@playwright/test").APIRequestContext) {
+  return (await request.get("/api/files/usage")).status() === 200;
 }

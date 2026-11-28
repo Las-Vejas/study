@@ -2,39 +2,41 @@
 
 ## 1. Sign in
 
-Open the app and sign in with your email and password. A superadmin creates your account and gives you a temporary password. Change it in **Settings → Security** (see [Your account](/docs/account)).
+Sign in with the email and temporary password a superadmin gave you, then change the password in **Settings → Security**.
 
-On your first sign-in the app saves your device's **time zone**. It decides when "this week" starts (Monday 00:00 your time), how streaks are counted and how every date is shown. You can change it in **Settings → Profile**.
+On your first sign-in the app saves your device's **time zone**. It decides what "today" and "this week" (from Monday 00:00) mean, how streaks are counted and how every date and time is shown. Change it in **Settings → Profile**.
 
-## 2. Check your subjects
+## 2. Set up your study
 
-Go to **Subjects**. New accounts usually start with Physics (with all 26 syllabus topics and papers P1–P6), Computer Science and Biology. Computer Science and Biology have no topics yet: add yours on the **Topics** page.
+- **Subjects & topics** (under **More**): new accounts start with Physics (all 26 syllabus topics, papers P1–P6), Computer Science and Biology. Add your own topics; the timer, tests, quizzes and Claude all use them.
+- **Settings → Study**: timer lengths, your **daily goal**, and the times you're free each week (Claude plans revision inside them).
 
-## 3. Log your first question
+## 3. Study
 
-Click **New question** (in the sidebar on a laptop, or the **New** button at the top on a phone). Fill in:
+- **Timer**: pick a subject (and topic), press **Start**. Stop it when you finish to save the session. See [Study timer](/docs/timer).
+- **Calendar**: add your next test and a few study blocks. See [Calendar and plans](/docs/calendar-and-plans).
 
-- subject, paper and session (e.g. "June 2023")
-- question number (e.g. "3(b)") and topic
-- marks available and the marks you got
+## 4. Connect Claude
 
-Then click **Log question**. The form remembers the subject, paper and session you used last, so the next question is quicker.
+In Claude, add Study Tracker as a custom connector with the URL from **Settings → AI connections** (claude.ai and Claude Desktop), or create a token there for Claude Code. See [AI assistants (MCP)](/docs/mcp). Then try the [Claude inbox](/docs/claude-inbox): upload a photo of an answer and ask Claude to mark it.
 
-## 4. Look at the dashboard
+## 5. Install it on your phone
 
-The **Dashboard** shows your average score, how many questions you logged this week, a table of every topic, your weakest topics and a chart. Use the switcher at the top to see one subject or all of them.
-
-## 5. Optional: connect Claude
-
-Open the profile card at the bottom of the sidebar, then **AI connections (MCP)**. Follow the steps in [AI assistants (MCP)](/docs/mcp) to let Claude log questions and explain your stats.
+Add it to your home screen for a full-screen app that works offline. See [Offline and the app](/docs/offline).
 
 ## Navigation
 
 | Where | What it is for |
 | --- | --- |
-| Dashboard | Scores, this week's count, topics, weakest topics |
-| Questions | Every logged question, with filters |
-| Topics | Topics and papers for one subject |
-| Subjects | Add, edit and delete subjects |
-| Data | CSV export and import |
-| Profile card (bottom of the sidebar, or your initials on a phone) | Insights, settings, AI connections, docs, theme, superadmin, sign out |
+| **Today** | Today's blocks with start buttons, study time against your goal, next tests, the Claude inbox, weakest topics, recent results |
+| **Timer** | Pomodoro, stopwatch and countdown, and today's sessions |
+| **Calendar** | Tests and study blocks; Claude's revision plans |
+| **Tests** | Upcoming tests and results |
+| **Quiz** | Quizzes and the question bank |
+| **Progress** | Topic mastery, test results over time, insights, study time |
+| **Files** | Papers, mark schemes and answers |
+| **Claude inbox** | Work for Claude and results to review |
+| **More** | Question log, Subjects & topics, Data (CSV import/export) |
+| Profile card (bottom of the sidebar, or your initials on a phone) | Settings, AI connections, docs, superadmin, theme, sign out |
+
+On a phone the bottom bar has Today, Timer, Calendar, Quiz and **More** for everything else. While a timer runs, a small player with pause and stop sits above the bottom bar.

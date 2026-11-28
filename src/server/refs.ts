@@ -84,6 +84,10 @@ export async function resolveRefs(userId: string, input: unknown, parentSubjectI
     }
   }
   if (typeof obj.taskId === "string" && obj.taskId) obj.taskId = await resolveTask(userId, obj.taskId);
+  if (typeof obj.paperId === "string" && obj.paperId && subjectId) {
+    const own = await db.paper.findFirst({ where: { id: obj.paperId, subjectId }, select: { id: true } });
+    if (!own) obj.paperId = (await resolvePaper(subjectId, obj.paperId)).id;
+  }
   if (Array.isArray(obj.topicIds) && subjectId) {
     const out: string[] = [];
     for (const t of obj.topicIds as (string | number)[]) {

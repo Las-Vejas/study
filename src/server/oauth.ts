@@ -1,11 +1,13 @@
 import "server-only";
 import { generateToken, hashToken, tokenPreview } from "@/lib/tokens";
+import { parseScopeParam, type Scope } from "@/lib/scopes";
 import { db } from "./db";
 
 export const ACCESS_TOKEN_TTL_SECONDS = 60 * 60; // 1 hour
 export const REFRESH_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
 export const CODE_TTL_SECONDS = 5 * 60;
-export const OAUTH_SCOPE = "mcp";
+/** Scopes a client may ask for; "mcp" (used before scopes existed) means the defaults. */
+export const OAUTH_SCOPES_SUPPORTED = ["read", "write", "files", "admin"];
 
 export const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -19,7 +21,7 @@ export function oauthError(error: string, description: string, status = 400) {
 }
 
 /** Issues an access + refresh token pair for an OAuth client. */
-export async function issueTokens(userId: string, clientId: string, clientName: string) {
+export async function issueTokens(userId: string, clientId: string, clientName: string, scopes: string[]) {
   const accessToken = generateToken("sto");
   const refreshToken = generateToken("str");
   const now = Date.now();
@@ -34,6 +36,7 @@ export async function issueTokens(userId: string, clientId: string, clientName: 
       refreshTokenHash: hashToken(refreshToken),
       expiresAt: new Date(now + ACCESS_TOKEN_TTL_SECONDS * 1000),
       refreshExpiresAt: new Date(now + REFRESH_TOKEN_TTL_SECONDS * 1000),
+      scopes,
     },
   });
   return Response.json(
@@ -42,7 +45,7 @@ export async function issueTokens(userId: string, clientId: string, clientName: 
       token_type: "Bearer",
       expires_in: ACCESS_TOKEN_TTL_SECONDS,
       refresh_token: refreshToken,
-      scope: OAUTH_SCOPE,
+      scope: scopes.join(" "),
     },
     { headers: { ...CORS_HEADERS, "Cache-Control": "no-store" } },
   );
@@ -65,7 +68,8 @@ export interface AuthorizeRequest {
   redirectUri: string;
   state: string | null;
   codeChallenge: string;
-  scope: string;
+  /** Requested scopes (defaults when the client asks for none or for "mcp"). */
+  scopes: Scope[];
 }
 
 /**
@@ -105,7 +109,7 @@ export async function validateAuthorizeParams(
       redirectUri: uri,
       state: params.state ?? null,
       codeChallenge: params.code_challenge,
-      scope: OAUTH_SCOPE,
+      scopes: parseScopeParam(params.scope),
     },
   };
 }

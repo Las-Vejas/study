@@ -1,4 +1,5 @@
 import { hashToken, verifyPkce } from "@/lib/tokens";
+import { effectiveScopes } from "@/lib/scopes";
 import { db } from "@/server/db";
 import { CORS_HEADERS, issueTokens, oauthError, readParams } from "@/server/oauth";
 
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
     if (marked.count === 0) return oauthError("invalid_grant", "The code was already used");
     const user = await db.user.findUnique({ where: { id: code.userId } });
     if (!user || user.disabledAt) return oauthError("invalid_grant", "The account is not active");
-    return issueTokens(user.id, code.clientId, code.client.name);
+    return issueTokens(user.id, code.clientId, code.client.name, effectiveScopes(code.scope.split(" "), user.role));
   }
 
   if (p.grant_type === "refresh_token") {
@@ -43,7 +44,8 @@ export async function POST(req: Request) {
     }
     // Rotation: the old pair stops working once a new one is issued.
     await db.accessToken.update({ where: { id: token.id }, data: { revokedAt: new Date() } });
-    return issueTokens(token.userId, token.clientId, token.client.name);
+    // A refreshed token keeps the scopes the user granted.
+    return issueTokens(token.userId, token.clientId, token.client.name, effectiveScopes(token.scopes, token.user.role));
   }
 
   return oauthError("unsupported_grant_type", "Use authorization_code or refresh_token");

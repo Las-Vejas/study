@@ -80,6 +80,8 @@ model AccessToken {
   /// First characters of the token, shown in the UI so you can recognise it.
   prefix           String
   refreshTokenHash String?      @unique
+  /// read, write, files, admin. Tokens from before scopes existed get read, write and files.
+  scopes           String[]     @default(["read", "write", "files"])
   expiresAt        DateTime?
   refreshExpiresAt DateTime?
   lastUsedAt       DateTime?

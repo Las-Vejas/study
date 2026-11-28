@@ -1,4 +1,5 @@
 import { generateToken, hashToken } from "@/lib/tokens";
+import { effectiveScopes } from "@/lib/scopes";
 import { audit } from "@/server/audit";
 import { getCurrentUser } from "@/server/auth";
 import { getBaseUrl } from "@/server/base-url";
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
   }
 
   const form = await req.formData();
-  const params = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
+  const params = Object.fromEntries([...form.entries()].filter(([k]) => k !== "scope_choice").map(([k, v]) => [k, String(v)]));
   const result = await validateAuthorizeParams(params);
   if (!result.ok) {
     return result.redirect ? Response.redirect(result.redirect, 303) : new Response(result.message, { status: 400 });
@@ -34,6 +35,14 @@ export async function POST(req: Request) {
     return Response.redirect(target.toString(), 303);
   }
 
+  // The user may untick scopes on the consent screen; admin needs a superadmin.
+  const chosen = form.getAll("scope_choice").map(String);
+  const scopes = effectiveScopes(request.scopes.filter((s) => chosen.includes(s)), user.role);
+  if (!scopes.length) {
+    target.searchParams.set("error", "access_denied");
+    target.searchParams.set("error_description", "No permissions were granted");
+    return Response.redirect(target.toString(), 303);
+  }
   const code = generateToken("stc");
   await db.oAuthCode.create({
     data: {
@@ -42,7 +51,7 @@ export async function POST(req: Request) {
       userId: user.id,
       redirectUri: request.redirectUri,
       codeChallenge: request.codeChallenge,
-      scope: request.scope,
+      scope: scopes.join(" "),
       expiresAt: new Date(Date.now() + CODE_TTL_SECONDS * 1000),
     },
   });

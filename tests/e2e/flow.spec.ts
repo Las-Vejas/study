@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { login } from "./helpers";
 
-test("add a subject, a topic and a question, then see it on the dashboard", async ({ page }) => {
+test("add a subject, a topic and a question, then see it on Progress", async ({ page }) => {
   const name = `E2E Chemistry ${Date.now()}`;
   await login(page);
 
@@ -44,10 +44,10 @@ test("add a subject, a topic and a question, then see it on the dashboard", asyn
   await q.getByRole("button", { name: "Log question" }).click();
   await expect(page.getByText("Question logged")).toBeVisible();
 
-  // Dashboard for the new subject shows the data.
+  // Progress for the new subject shows the data.
   const subjects = await (await page.request.get("/api/subjects")).json();
   const subject = subjects.find((s: { name: string }) => s.name === name);
-  await page.goto(`/?subject=${subject.id}`);
+  await page.goto(`/progress?subject=${subject.id}`);
   await expect(page.getByText("75%").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Atomic structure" })).toBeVisible();
 

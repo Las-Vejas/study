@@ -320,3 +320,25 @@ export async function loadInsights(
   ]);
   return computeInsights({ questions, topics, papers, timeZone: user.timeZone });
 }
+
+/** Changes only the given fields of a logged question (rules are checked on the result). */
+export async function patchQuestion(userId: string, id: string, patch: Partial<QuestionInput>) {
+  const q = await getQuestion(userId, id);
+  const merged = {
+    subjectId: q.subjectId,
+    topicId: patch.topicId ?? q.topicId,
+    paperId: patch.paperId !== undefined ? patch.paperId : q.paperId,
+    session: patch.session ?? q.session,
+    variant: patch.variant ?? q.variant,
+    questionNumber: patch.questionNumber ?? q.questionNumber,
+    subtopic: patch.subtopic !== undefined ? patch.subtopic : q.subtopic,
+    marks: patch.marks ?? q.marks,
+    scoreGained: patch.scoreGained ?? q.scoreGained,
+    commandWord: patch.commandWord !== undefined ? patch.commandWord : q.commandWord,
+    mistakeType: patch.mistakeType ?? q.mistakeType,
+    notes: patch.notes !== undefined ? patch.notes : q.notes,
+    testId: patch.testId !== undefined ? patch.testId : q.testId,
+  };
+  const { questionSchema } = await import("@/lib/validation");
+  return updateQuestion(userId, id, questionSchema.parse(merged));
+}

@@ -1,6 +1,10 @@
-# Logging questions
+# Question log
 
-Open the form with **New question** on any page. To edit a question, click the pencil on its row in **Questions** or on a topic page.
+The question log records past paper questions one by one, with the marks you got. It lives under **More → Question log**. Open the form with **New question** there, on a topic page, or on a test (**Log a question**, which links it to the test). To edit a question, click the pencil on its row.
+
+Questions also arrive in the log from elsewhere: Claude's marking (after you accept it in the [Claude inbox](/docs/claude-inbox)) and finished quizzes. Each question has a **source** (past paper, test or quiz) so [Progress](/docs/dashboard-and-insights) can show them together or apart.
+
+Questions logged offline are saved on your device and synced when you're back online.
 
 ## Fields
 

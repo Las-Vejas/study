@@ -1,5 +1,5 @@
 import { getBaseUrl } from "@/server/base-url";
-import { CORS_HEADERS, OAUTH_SCOPE } from "@/server/oauth";
+import { CORS_HEADERS, OAUTH_SCOPES_SUPPORTED } from "@/server/oauth";
 
 // RFC 8414 authorization server metadata.
 export function GET(req: Request) {
@@ -15,7 +15,7 @@ export function GET(req: Request) {
       grant_types_supported: ["authorization_code", "refresh_token"],
       code_challenge_methods_supported: ["S256"],
       token_endpoint_auth_methods_supported: ["none"],
-      scopes_supported: [OAUTH_SCOPE],
+      scopes_supported: OAUTH_SCOPES_SUPPORTED,
       service_documentation: `${base}/docs/mcp`,
     },
     { headers: CORS_HEADERS },

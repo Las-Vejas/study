@@ -51,3 +51,7 @@ The result lists each skipped row as `line: problem`, where line 1 is the header
 - `Unknown subject "Chem". Add a subject row first.`
 
 Files over 5 MB are refused.
+
+## Full backup
+
+**Files → Full backup** (or `GET /api/backup`) downloads a ZIP with `questions.csv` (this format, ready to import again), `sessions.csv`, `tests.csv` and every uploaded file. Import only reads question-log CSVs.

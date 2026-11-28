@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MISTAKE_TYPES, QUESTION_SOURCES } from "./constants";
+import { DEFAULT_SCOPES, SCOPES } from "./scopes";
 
 // Empty strings from forms/CSV become null for optional text columns.
 const optionalText = (max = 200) =>
@@ -154,6 +155,8 @@ export const changePasswordSchema = z
 
 export const tokenCreateSchema = z.object({
   name: requiredText("Name", 100),
+  /** Defaults to read, write and files. admin only works for superadmins. */
+  scopes: z.array(z.enum(SCOPES)).min(1, "Choose at least one permission").default([...DEFAULT_SCOPES]),
   /** Days until the token expires; empty means it never expires. */
   expiresInDays: z.coerce.number().int().min(1).max(365).nullish().catch(null),
 });

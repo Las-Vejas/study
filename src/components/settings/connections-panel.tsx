@@ -13,7 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUser } from "@/components/user-context";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/client-api";
+import { DEFAULT_SCOPES, SCOPE_LABELS, SCOPES, type Scope } from "@/lib/scopes";
 import { formatDate, formatDateTime } from "@/lib/timezone";
 
 export interface TokenItem {
@@ -23,6 +26,7 @@ export interface TokenItem {
   createdAt: string;
   lastUsedAt: string | null;
   expiresAt: string | null;
+  scopes: string[];
 }
 
 export interface ConnectionItem {
@@ -30,6 +34,19 @@ export interface ConnectionItem {
   name: string;
   connectedAt: string;
   lastUsedAt: string | null;
+  scopes: string[];
+}
+
+function ScopeBadges({ scopes }: { scopes: string[] }) {
+  return (
+    <span className="mt-1 flex flex-wrap gap-1">
+      {scopes.map((s) => (
+        <Badge key={s} variant="outline" className="text-[10px]">
+          {SCOPE_LABELS[s as Scope]?.title ?? s}
+        </Badge>
+      ))}
+    </span>
+  );
 }
 
 function CopyField({ value, label }: { value: string; label: string }) {
@@ -68,6 +85,8 @@ export function ConnectionsPanel({
   const [createOpen, setCreateOpen] = useState(false);
   const [name, setName] = useState("Claude Code");
   const [expiry, setExpiry] = useState("90");
+  const user = useUser();
+  const [scopes, setScopes] = useState<string[]>([...DEFAULT_SCOPES]);
   const [created, setCreated] = useState<string | null>(null);
   const [revoking, setRevoking] = useState<TokenItem | null>(null);
   const [disconnecting, setDisconnecting] = useState<ConnectionItem | null>(null);
@@ -76,7 +95,7 @@ export function ConnectionsPanel({
     e.preventDefault();
     try {
       const res = await api<{ token: string }>("/api/me/tokens", {
-        body: { name, expiresInDays: expiry === "never" ? null : Number(expiry) },
+        body: { name, expiresInDays: expiry === "never" ? null : Number(expiry), scopes },
       });
       setCreated(res.token);
       router.refresh();
@@ -154,6 +173,7 @@ export function ConnectionsPanel({
                       {t.lastUsedAt ? `last used ${formatDateTime(t.lastUsedAt, timeZone)}` : "never used"} ·{" "}
                       {t.expiresAt ? `expires ${formatDate(t.expiresAt, timeZone)}` : "never expires"}
                     </p>
+                    <ScopeBadges scopes={t.scopes} />
                   </div>
                   <Button variant="outline" size="sm" onClick={() => setRevoking(t)}>
                     Revoke
@@ -183,6 +203,7 @@ export function ConnectionsPanel({
                       Connected {formatDate(c.connectedAt, timeZone)} ·{" "}
                       {c.lastUsedAt ? `last used ${formatDateTime(c.lastUsedAt, timeZone)}` : "not used yet"}
                     </p>
+                    <ScopeBadges scopes={c.scopes} />
                   </div>
                   <Button variant="outline" size="sm" onClick={() => setDisconnecting(c)}>
                     Disconnect
@@ -231,11 +252,27 @@ export function ConnectionsPanel({
                   </SelectContent>
                 </Select>
               </div>
+              <fieldset className="grid gap-2">
+                <legend className="mb-1 text-sm font-medium">Permissions</legend>
+                {SCOPES.filter((s) => s !== "admin" || user.role === "SUPERADMIN").map((s) => (
+                  <label key={s} className="flex items-start gap-2 text-sm">
+                    <Checkbox
+                      className="mt-0.5"
+                      checked={scopes.includes(s)}
+                      onCheckedChange={(c) => setScopes((x) => (c === true ? [...x, s] : x.filter((y) => y !== s)))}
+                    />
+                    <span>
+                      <span className="font-medium">{SCOPE_LABELS[s].title}</span>
+                      <span className="block text-xs text-muted-foreground">{SCOPE_LABELS[s].description}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={!name.trim()}>
+                <Button type="submit" disabled={!name.trim() || scopes.length === 0}>
                   Create token
                 </Button>
               </DialogFooter>

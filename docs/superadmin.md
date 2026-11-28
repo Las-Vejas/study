@@ -20,6 +20,13 @@ The password is only set when the account is first created. To get back in after
 | System | Database status and size, uptime, Node.js version, live token counts |
 | Recent activity | The last 40 events: sign-ins, failed sign-ins, password and email changes, tokens, connected apps, imports and user management |
 | MCP clients | Apps registered through OAuth |
+| Storage | Bytes and files per user and in total, whether the bucket is reachable (and how fast), the file size limit and quotas |
+| Claude inbox | Tasks waiting, to review, done and failed across the app |
+| Study time | Study time across the app in the last 7 and 30 days, and how many people studied |
+
+## Storage limits
+
+In the Storage section set the **largest file** (default 25 MB) and the **default quota per user** (default 1 GB), and override the quota for one user (leave it empty to go back to the default). Uploads over a limit are refused with a clear message.
 
 ## Managing users
 
@@ -31,10 +38,14 @@ Each user's menu (⋯) has:
 - **Set password**: also signs them out everywhere and revokes their tokens
 - **Sign out everywhere**: ends every session and revokes every token, including MCP connections
 - **Disable / Enable account**: a disabled user cannot sign in or use the MCP server; their data is kept
-- **Delete user**: deletes the account and all its data, permanently
+- **Delete user**: deletes the account and all its data and files, permanently
 
 Safety rules: you cannot disable or delete yourself, and the last active superadmin cannot be demoted, disabled or deleted.
 
+## API and MCP
+
+Every superadmin action is also an HTTP route under `/api/admin` and an `admin_*` MCP tool. They need a token with the **admin** permission, which only superadmins can grant.
+
 ## Privacy
 
-Superadmins see counts, never another user's questions or notes. To look at someone's data, ask them for a CSV export.
+Superadmins see counts, never another user's study data or files. To look at someone's data, ask them for a CSV export.

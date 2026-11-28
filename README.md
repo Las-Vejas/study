@@ -2,15 +2,20 @@
 
 # Study Tracker
 
-A web app for logging past paper questions, recording your score on each one and seeing which topics need practice. It works on a laptop and on a phone, supports several users, and has an MCP server so AI assistants such as Claude can read your stats and log questions for you.
+A study companion for exam students. It works on a laptop and a phone (installable, works offline), supports several users, and has an MCP server so Claude can plan revision, write quizzes and mark work from photos. **The app never calls an AI model itself**: Claude (claude.ai, Claude Desktop or Claude Code) does the AI work in the user's own account through MCP, so no Anthropic API key is needed.
 
-- **Dashboard**: average score, questions logged this week (in your own time zone), every topic with a progress bar, your 5 weakest topics (with at least 3 questions logged) and a chart per topic, or per subject in the "All subjects" view.
-- **Insights**: a 12-week trend, mistake breakdown, scores by command word and by paper, practice streaks, topics to revisit, and topics getting better or worse.
-- **Questions**, **Topics**, **Subjects** and **Data** (CSV import and export), as before.
-- **Accounts**: each user sees only their own data. A **superadmin** adds and manages users and has a dashboard with app-wide activity, sessions, failed sign-ins, an audit log and system health.
-- **Profile card** at the bottom of the sidebar (your initials on a phone). Its menu has Insights, Profile settings, AI connections, Docs, Theme, Superadmin and Sign out.
-- **MCP server** at `/api/mcp`. claude.ai and Claude Desktop connect through OAuth (like any custom connector); Claude Code and other CLI clients use personal access tokens.
-- **Docs** at `/docs`, for people and for agents: every page is also available as Markdown (`/docs/<page>.md`), and there are `/llms.txt`, `/llms-full.txt` and an MCP `read_docs` tool.
+- **Today**: today's study blocks with start buttons, study time against the daily goal, next tests with countdowns, the Claude inbox, weakest topics and recent results.
+- **Timer**: Pomodoro, stopwatch and countdown. The timer lives on the server as timestamps, so it survives reloads and can be started on one device and stopped on another. A mini-player stays on every page. Stopping saves a study session (focused time only).
+- **Calendar**: tests and study blocks (weekly repeats, planned vs actual), month/week/agenda views, revision plans drafted by Claude and accepted by the user, and a private iCal feed.
+- **Tests**: results entered or added up from question logs, grade boundaries, attached papers.
+- **Files**: PDFs and photos in an S3-compatible bucket (Cloudflare R2 in production, MinIO locally), presigned browser uploads, an in-app viewer, quotas and a full backup ZIP.
+- **Claude inbox**: upload work, copy one prompt into Claude, review Claude's marks, accept them into the question log.
+- **Quiz**: question bank, quizzes from Claude or from past papers, instant multiple-choice marking, long answers marked by Claude.
+- **Progress**: topic mastery, test results over time with a target line, study time, and the insights.
+- **More**: the original question log, subjects & topics, and CSV import/export.
+- **Accounts**: each user sees only their own data. A **superadmin** manages users, storage quotas, and sees app-wide activity, storage and S3 health.
+- **API and MCP**: every feature is a REST route under `/api` (OpenAPI at `/api/openapi.json`) and an MCP tool at `/api/mcp`, generated from one definition per operation. Tokens have scopes (`read`, `write`, `files`, `admin`).
+- **Docs** at `/docs`, for people and agents (`/llms.txt`, `.md` pages, MCP resources).
 
 The user documentation lives in [`docs/`](docs). This README covers development and deployment.
 
@@ -24,7 +29,9 @@ The user documentation lives in [`docs/`](docs). This README covers development 
 | ORM | Prisma 6 |
 | Validation | Zod 4, shared by forms, API routes, MCP tools and CSV import |
 | MCP | `@modelcontextprotocol/sdk` (Streamable HTTP, stateless), with OAuth 2.1 implemented in the app |
-| Docs | Markdown in `docs/`, rendered with react-markdown |
+| Files | S3-compatible storage through signed `fetch` ([aws4fetch](https://github.com/mhart/aws4fetch)); Poppler (`pdftoppm`, `pdftotext`) renders PDF pages; HEIC is converted in the browser ([heic2any](https://github.com/alexcorvi/heic2any)); backups zipped with [fflate](https://github.com/101arrowz/fflate) |
+| Offline | Hand-written service worker (`public/sw.js`), IndexedDB outbox with idempotent replays |
+| Docs | Markdown in `docs/`, rendered with react-markdown; tool and route tables generated from the code |
 | Tests | Vitest (logic), Playwright (end-to-end) |
 
 ### Why Prisma, not Drizzle
@@ -38,40 +45,48 @@ Drizzle would have given a smaller runtime with no query engine binary. For this
 ## Project structure
 
 ```
-docs/                      user docs (Markdown), served at /docs, /docs/*.md, /llms*.txt and over MCP
+docs/                      user docs (Markdown); tool/route tables generated by `npm run docs:gen`
 prisma/
   schema.prisma            data model
-  migrations/              init, then users/sessions/tokens/OAuth/audit (keeps old data)
+  migrations/              one folder per change, all additive (old data is kept)
   seed.ts                  start-up bootstrap: makes sure the superadmin exists
+public/sw.js               service worker (offline pages, data and files)
+scripts/
+  new-migration.sh         create + apply a migration without an interactive prompt
+  gen-docs.ts              regenerate the MCP tool and API route tables in docs/
 src/
-  proxy.ts                 first auth check (signed cookie); lists the public routes
+  proxy.ts                 first auth check (cookie signature or bearer header); lists the public routes
   app/
-    login/                 email + password sign-in
-    (app)/                 signed-in pages: dashboard, questions, topics, subjects, data,
-                           insights, settings, admin (superadmin only)
-    docs/                  public docs pages
-    oauth/                 OAuth: authorize (consent page), token, register, revoke
-    .well-known/           OAuth metadata for MCP clients
-    api/                   JSON API, /api/mcp, /api/admin/*, /api/me/*
-    llms.txt/, llms-full.txt/
-  components/              app shell, profile menu, question dialog, settings, admin, insights, docs
+    (app)/                 signed-in pages: Today, timer, calendar, tests, quiz, progress, files,
+                           inbox, questions, subjects, topics, data, settings, admin
+    api/[...path]/         every op's REST route (dispatcher)
+    api/openapi.json/      OpenAPI document generated from the ops
+    api/mcp/               MCP server
+    api/calendar/feed/     private iCal feed
+    oauth/, .well-known/   OAuth for MCP clients
+  components/              UI (shadcn/ui), one folder per feature
   lib/                     pure logic shared by server, client and tests
-    validation.ts          zod schemas (score <= marks, accounts, tokens)
-    question-rules.ts      topic/paper must belong to the question's subject
-    stats.ts, insights.ts  dashboard and insights calculations
-    timezone.ts            week start, days and dates in the user's time zone
-    csv.ts                 CSV export and import (skips bad rows)
-    session.ts             signed session cookies
-    password.ts, tokens.ts scrypt hashing, random tokens, PKCE
+    timer.ts               timer phase/remaining/focused time computed from timestamps
+    study.ts               goal progress, streaks, planned vs actual
+    grades.ts, quiz.ts     test totals and grades, seeded shuffles and MCQ marking
+    offline-queue.ts       outbox replay (idempotent, server wins for the timer)
+    schemas/               zod schemas per feature (REST, MCP and OpenAPI use the same ones)
+    scopes.ts              token scopes
   server/
-    data.ts                every read/write of study data, always scoped to one user
-    auth.ts, bearer.ts     session users (cookie) and token users (MCP)
-    mcp.ts                 MCP tools and resources
-    oauth.ts, admin.ts, audit.ts, docs.ts …
+    data.ts                question log, subjects, topics, papers, stats (user-scoped)
+    services/              timer, sessions, calendar, tests, files, tasks, marking, quiz, admin…
+                           every function takes the user's id
+    ops/                   one definition per operation: REST route + MCP tool + OpenAPI
+    mcp.ts, mcp-prompts.ts MCP server built from the ops, plus prompts
+    storage.ts, pdf.ts     S3 client, Poppler wrappers
 tests/
-  unit/                    Vitest
+  unit/                    Vitest (including the API/MCP parity test)
   e2e/                     Playwright
 ```
+
+### One definition per operation
+
+Every feature is a set of user-scoped service functions in `src/server/services` (and `data.ts`). Each one is exposed through an **op** in `src/server/ops/*.ts`, which names its zod input schema, scope, REST method and path, and MCP tool name. From that list the app builds the REST dispatcher (`/api/[...path]`), the MCP tools and the OpenAPI document, so the rules (validation, ownership, scopes) are the same everywhere. `tests/unit/parity.test.ts` fails if a service function has no op, unless it is on its allowlist with a reason, and if an MCP tool is missing from `docs/mcp.md` (run `npm run docs:gen`).
 
 ## Environment variables
 
@@ -82,18 +97,27 @@ tests/
 | `SUPERADMIN_EMAIL` | first start | Email of the first superadmin. Created on start-up if it does not exist |
 | `SUPERADMIN_PASSWORD` | first start | Their password (8+ characters). **Only used when the account is created.** `APP_PASSWORD` from the single-user version still works as a fallback |
 | `SUPERADMIN_RESET_PASSWORD` | no | `true` resets that account's password from `SUPERADMIN_PASSWORD` on the next start (if you are locked out). Remove it afterwards |
-| `APP_URL` | recommended in production | Public URL, e.g. `https://study.example.com`. Used in OAuth metadata, `llms.txt` and the MCP URL shown in Settings. Without it, the app works it out from `X-Forwarded-*` headers |
+| `APP_URL` | recommended in production | Public URL, e.g. `https://study.example.com`. Used in OAuth metadata, `llms.txt`, the OpenAPI server, the iCal feed URL and the MCP URL shown in Settings |
 | `COOKIE_SECURE` | no | In production the cookie is `Secure` (HTTPS only). Set `false` only when serving over plain HTTP, as the local docker-compose setup does |
+| `S3_ENDPOINT` | for files | S3-compatible endpoint. R2: `https://<account-id>.r2.cloudflarestorage.com`. docker-compose: `http://minio:9000` |
+| `S3_REGION` | for files | `auto` for R2; `us-east-1` for MinIO |
+| `S3_BUCKET` | for files | Bucket name |
+| `S3_ACCESS_KEY_ID` | for files | Access key (for MinIO in docker-compose this is also its root user) |
+| `S3_SECRET_ACCESS_KEY` | for files | Secret key |
+| `S3_PUBLIC_ENDPOINT` | no | Endpoint the **browser** uploads to, when it differs from `S3_ENDPOINT` (docker-compose: `http://localhost:9000`). Presigned URLs are signed for this host |
+| `NEXT_PUBLIC_SW_IN_DEV` | no | `true` registers the service worker in `next dev` too (normally production only) |
 | `NODE_ENV` | no | `development` locally, `production` in the image |
 
-docker-compose also reads `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`, plus the optional `APP_PORT` and `DB_PORT`, from `.env`.
+Without the `S3_*` variables the app still runs; uploads, the file viewer and the Claude inbox are unavailable and say so.
+
+docker-compose also reads `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`, plus the optional `APP_PORT`, `DB_PORT`, `MINIO_PORT` and `MINIO_CONSOLE_PORT`, from `.env`.
 
 ## Local setup with Docker
 
 ```bash
 cp .env.example .env
 # Edit .env: POSTGRES_PASSWORD (and the same one in DATABASE_URL), SESSION_SECRET,
-# SUPERADMIN_EMAIL and SUPERADMIN_PASSWORD.
+# SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD and the S3_* values (the MinIO keys).
 docker compose up --build
 ```
 
@@ -103,7 +127,9 @@ Open http://localhost:3000 and sign in as the superadmin. On every start the con
 2. runs the bootstrap script (`prisma/seed.ts`): it makes sure the superadmin exists, and gives a brand-new superadmin the starting subjects (Physics 9702 with 26 topics and papers P1–P6, Computer Science 9608, Biology 9700)
 3. starts the server on port 3000
 
-Nothing else is changed, so your data is never overwritten. The database lives in the named volume `pgdata`. `docker compose down -v` deletes it.
+Nothing else is changed, so your data is never overwritten. The database lives in the named volume `pgdata` and uploaded files in `miniodata`. `docker compose down -v` deletes both.
+
+**MinIO**: docker-compose runs MinIO for S3-compatible storage and a one-shot `minio-init` container that creates `S3_BUCKET`. MinIO no longer publishes free Docker images, so the compose file uses Chainguard's free build (`cgr.dev/chainguard/minio`), pinned by digest. The console is at http://localhost:9001 (sign in with `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY`). MinIO allows browser uploads from any origin by default, so no CORS setup is needed locally.
 
 If port 3000 or 5432 is already in use, set `APP_PORT` or `DB_PORT` in `.env`.
 
@@ -113,6 +139,7 @@ Needs Node.js 20.9+ (the image uses Node 24) and PostgreSQL. The easiest way to 
 
 ```bash
 cp .env.example .env              # DATABASE_URL should point at localhost
+docker compose up -d minio minio-init  # storage for uploads
 npm install                       # also runs `prisma generate`
 npm run db:migrate                # apply migrations
 npx tsx --env-file=.env prisma/seed.ts   # create the superadmin (same as on container start)
@@ -127,6 +154,10 @@ npm run dev                       # http://localhost:3000
 | `npm run test:e2e` | Playwright tests |
 | `npm run build` | Production build |
 | `npm run db:deploy` | `prisma migrate deploy` |
+| `npm run docs:gen` | Regenerate the MCP tool and API route tables in `docs/` |
+| `scripts/new-migration.sh <name>` | Create a migration from the schema change and apply it (works without a terminal prompt; needs a `<db>_shadow` database) |
+
+PDF rendering needs Poppler on your machine for local development (`brew install poppler`, `apt install poppler-utils`); the Docker image includes it.
 
 ## Upgrading from the single-user version
 
@@ -163,7 +194,11 @@ Each user has an IANA time zone, set from the browser on first sign-in and edita
 
 - **OAuth access tokens** (`sto_…`, 1 hour, refresh `str_…` 30 days, rotated on every use). These are for claude.ai / Claude Desktop custom connectors. The client discovers everything from the `401`'s `WWW-Authenticate` header: protected-resource metadata (RFC 9728), authorization-server metadata (RFC 8414), dynamic client registration (RFC 7591), authorization code + PKCE S256, refresh and revocation (RFC 7009). The consent page is `/oauth/authorize`.
 
-Only SHA-256 hashes of tokens and codes are stored. The tools (`list_subjects`, `get_subject`, `log_question`, `list_questions`, `update_question`, `delete_question`, `get_stats`, `get_insights`, `get_topic`, `add_subject`, `add_topic`, `add_paper`, `read_docs`) call the same `data.ts` functions as the web app. That means the same rules apply: score ≤ marks, the topic belongs to the subject, and users only see their own data. Details: [`docs/mcp.md`](docs/mcp.md).
+Only SHA-256 hashes of tokens and codes are stored. Tokens carry **scopes** (`read`, `write`, `files`, `admin`); the consent page and the token form let the user choose, `admin` only works for superadmins, and tokens from before scopes existed keep `read write files`. A token only sees the MCP tools its scopes allow. The same bearer tokens work on the REST API.
+
+The tools are generated from the op registry (about 110 tools in groups: `timer_*`, `session_*`, `calendar_*`, `plan_*`, `test_*`, `file_*`, `task_*`, `marking_*`, `quiz_*`, `question_*`, `subject_*`/`topic_*`/`paper_*`, `stats_*`, `settings_*`, `data_*`, `docs_read`, and `admin_*` for superadmin tokens), with read-only and destructive annotations. `file_get_pages` returns PDF pages as PNG image content (rendered with Poppler, 5 pages per call) plus their text layer. MCP prompts: `process_task`, `mark_latest_upload`, `plan_next_test`, `quiz_weakest_topic`. Details and the full tool list: [`docs/mcp.md`](docs/mcp.md).
+
+The tool names changed from the first version (`list_subjects` → `subject_list`, `log_question` → `question_create`, `get_stats` → `stats_questions`, `read_docs` → `docs_read`, and so on). Connected clients pick the new names up automatically.
 
 For claude.ai to connect, the app must be reachable over HTTPS, and `APP_URL` should be set.
 
@@ -258,6 +293,40 @@ Mark the secrets as **secret** so their values are write-only:
 | `NODE_ENV` | `production` (already the image default) | no |
 
 Don't hard-code any of these in the repository. Changing `SESSION_SECRET` signs everyone out. Changing `SUPERADMIN_PASSWORD` later does nothing unless you also set `SUPERADMIN_RESET_PASSWORD=true` for one start. Use Settings → Security instead.
+
+### 5b. File storage on Cloudflare R2
+
+1. In the Cloudflare dashboard open **R2 → Create bucket**, e.g. `study-tracker-files` (location: automatic). Keep it private (no public access).
+2. **R2 → Manage R2 API tokens → Create API token**: permission **Object Read & Write**, limited to that bucket. Copy the **Access Key ID**, **Secret Access Key** and the **S3 endpoint** (`https://<account-id>.r2.cloudflarestorage.com`).
+3. In the bucket's **Settings → CORS policy**, add this rule (browsers upload straight to the bucket with presigned URLs, and the viewer can download from it). Replace the origin with your `APP_URL`:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://study.example.com"],
+       "AllowedMethods": ["PUT", "GET", "HEAD"],
+       "AllowedHeaders": ["content-type"],
+       "ExposeHeaders": ["ETag"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+4. Add the keys to the deployment's environment in Orchard, marking the keys as **secret**:
+
+   | Key | Value | Secret |
+   | --- | --- | --- |
+   | `S3_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` | no |
+   | `S3_REGION` | `auto` | no |
+   | `S3_BUCKET` | `study-tracker-files` | no |
+   | `S3_ACCESS_KEY_ID` | the access key id | yes |
+   | `S3_SECRET_ACCESS_KEY` | the secret access key | yes |
+
+   `S3_PUBLIC_ENDPOINT` is not needed with R2 (the app and the browser use the same endpoint).
+
+5. After deploying, the superadmin dashboard's **Storage** card shows "Bucket OK" with the latency. Set the file size limit and default quota there (defaults: 25 MB per file, 1 GB per user).
+
+Without these variables the app runs, but uploads, the viewer and the Claude inbox are unavailable.
 
 ### 6. Deploy and expose it
 
