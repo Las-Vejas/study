@@ -57,6 +57,13 @@ export async function submitMarking(userId: string, input: z.output<typeof marki
 
   const items: Prisma.MarkingDraftItemCreateWithoutDraftInput[] = [];
   for (const [position, item] of input.items.entries()) {
+    if (item.quizAnswerId) {
+      const { quizAnswerRefs } = await import("./quiz-marking");
+      const refs = await quizAnswerRefs(item.quizAnswerId);
+      if (!refs || refs.attemptId !== task.quizAttemptId) throw new ApiError(400, "Validation failed", { [`items.${position}.quizAnswerId`]: "Not an answer in this task" });
+      item.subjectId ??= refs.subjectId;
+      item.topicId ??= refs.topicId;
+    }
     const subjectId = item.subjectId ?? task.subjectId;
     if (!subjectId) throw new ApiError(400, "Validation failed", { [`items.${position}.subjectId`]: "Give the subject (the task has none)" });
     const subject = await db.subject.findFirst({ where: { id: subjectId, userId }, select: { id: true } });
@@ -214,6 +221,7 @@ export async function acceptDraft(userId: string, input: z.output<typeof draftAc
     );
     await db.questionLog.update({ where: { id: q.id }, data: { fileId: item.fileId, filePage: item.page } });
     await db.markingDraftItem.update({ where: { id: item.id }, data: { questionLogId: q.id } });
+    item.questionLogId = q.id;
     logs.push(q.id);
   }
 

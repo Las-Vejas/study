@@ -7,6 +7,12 @@ export function newClientId(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function submitOrQueue<T = unknown>(url: string, body: Record<string, unknown>, _label: string): Promise<{ queued: boolean; result?: T }> {
-  return { queued: false, result: await api<T>(url, { body }) };
+export async function submitOrQueue<T = unknown>(
+  url: string,
+  body: Record<string, unknown>,
+  label: string,
+  method: "POST" | "PUT" = "POST",
+): Promise<{ queued: boolean; result?: T }> {
+  void label;
+  return { queued: false, result: await api<T>(url, { method, body }) };
 }

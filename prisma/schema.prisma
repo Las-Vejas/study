@@ -38,6 +38,9 @@ model User {
   studyBlocks         StudyBlock[]
   revisionPlans       RevisionPlan[]
   availabilityWindows AvailabilityWindow[]
+  quizQuestions       QuizQuestion[]
+  quizzes             Quiz[]
+  quizAttempts        QuizAttempt[]
   files               File[]
   aiTasks             AiTask[]
   markingDrafts       MarkingDraft[]
@@ -144,6 +147,8 @@ model Subject {
   tests         Test[]
   studyBlocks   StudyBlock[]
   aiTasks       AiTask[]
+  quizQuestions QuizQuestion[]
+  quizzes       Quiz[]
 
   @@unique([userId, name])
 }
@@ -160,6 +165,7 @@ model Topic {
   studySessions StudySession[]
   tests         Test[]         @relation("TestTopics")
   studyBlocks   StudyBlock[]
+  quizQuestions QuizQuestion[]
 
   @@unique([subjectId, number])
   // Lets QuestionLog reference (topicId, subjectId) so the database also
@@ -467,6 +473,9 @@ model File {
   questionLogs QuestionLog[]
   tasks        AiTask[]           @relation("TaskFiles")
   draftItems   MarkingDraftItem[]
+  quizImages   QuizQuestion[]     @relation("QuizQuestionImage")
+  quizSources  QuizQuestion[]     @relation("QuizQuestionSource")
+  quizAnswers  QuizAnswer[]
   createdAt    DateTime           @default(now())
   confirmedAt  DateTime?
 
@@ -585,4 +594,143 @@ model MarkingDraftItem {
   questionLogId  String?
 
   @@index([draftId])
+}
+
+// ---------- Quiz ----------
+
+enum QuizQuestionType {
+  MCQ
+  LONG
+}
+
+enum QuestionOrigin {
+  /// Written by Claude for a quiz.
+  GENERATED
+  /// Taken from an uploaded past paper (sourceFile, sourcePage).
+  EXTRACTED
+  /// Written by the user.
+  USER
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model QuizQuestion {
+  id           String           @id @default(cuid())
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjectId    String
+  subject      Subject          @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topicId      String
+  topic        Topic            @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  type         QuizQuestionType
+  difficulty   Difficulty       @default(MEDIUM)
+  prompt       String
+  /// MCQ options, in their original order.
+  options      String[]
+  /// MCQ: index of the right option in `options`.
+  correctIndex Int?
+  explanation  String?
+  marks        Int              @default(1)
+  markScheme   String?
+  modelAnswer  String?
+  imageFileId  String?
+  imageFile    File?            @relation("QuizQuestionImage", fields: [imageFileId], references: [id], onDelete: SetNull)
+  origin       QuestionOrigin
+  sourceFileId String?
+  sourceFile   File?            @relation("QuizQuestionSource", fields: [sourceFileId], references: [id], onDelete: SetNull)
+  sourcePage   Int?
+  /// Set when the user edits a generated or extracted question.
+  editedAt     DateTime?
+  archivedAt   DateTime?
+  items        QuizItem[]
+  answers      QuizAnswer[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([userId, subjectId, topicId])
+}
+
+model Quiz {
+  id               String        @id @default(cuid())
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String
+  subjectId        String?
+  subject          Subject?      @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  timeLimitMinutes Int?
+  shuffleQuestions Boolean       @default(true)
+  shuffleOptions   Boolean       @default(true)
+  /// GENERATED (by Claude), USER, or PRACTICE (made by the app from the bank).
+  origin           String        @default("USER")
+  items            QuizItem[]
+  attempts         QuizAttempt[]
+  createdAt        DateTime      @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model QuizItem {
+  quizId     String
+  quiz       Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questionId String
+  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  position   Int
+
+  @@id([quizId, questionId])
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  /// Long answers are in the Claude inbox.
+  AWAITING_MARKING
+  MARKED
+}
+
+model QuizAttempt {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId      String
+  quiz        Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  status      AttemptStatus @default(IN_PROGRESS)
+  /// [{ questionId, options: [original indexes in display order] }]
+  order       Json
+  startedAt   DateTime      @default(now())
+  deadlineAt  DateTime?
+  submittedAt DateTime?
+  score       Int?
+  maxScore    Int?
+  taskId      String?
+  clientId    String?
+  answers     QuizAnswer[]
+
+  @@unique([userId, clientId])
+  @@index([userId, startedAt])
+}
+
+model QuizAnswer {
+  id            String       @id @default(cuid())
+  attemptId     String
+  attempt       QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  /// Index into the question's original `options`.
+  choiceIndex   Int?
+  text          String?
+  fileId        String?
+  file          File?        @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  correct       Boolean?
+  score         Int?
+  feedback      String?
+  /// APP for multiple choice, CLAUDE for long answers.
+  markedBy      String?
+  questionLogId String?
+  clientId      String?
+  answeredAt    DateTime     @default(now())
+
+  @@unique([attemptId, questionId])
 }
