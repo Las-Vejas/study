@@ -11,7 +11,11 @@ FROM base AS deps
 COPY package.json package-lock.json ./
 # The schema is needed because `npm ci` runs `prisma generate` (postinstall).
 COPY prisma/schema.prisma ./prisma/schema.prisma
-RUN npm ci --no-audit --no-fund
+# --include=dev: the build needs devDependencies (Tailwind loader, TypeScript, Prisma CLI,
+# esbuild). Hosts such as Orchard pass NODE_ENV=production into the build, which would
+# otherwise make npm skip them. Nothing from here reaches the runtime image except the
+# traced standalone output.
+RUN npm ci --include=dev --no-audit --no-fund
 
 # ---- Build the Next.js standalone server and the seed script ----
 FROM base AS builder
