@@ -1,0 +1,292 @@
+import "server-only";
+// Every read and write of study data goes through these functions, and every
+// one takes the signed-in user's id. That keeps users' data apart in one place
+// for the API routes, the pages and the MCP tools alike.
+import type { Prisma } from "@prisma/client";
+import type { z } from "zod";
+import { computeInsights } from "@/lib/insights";
+import { checkQuestionRelations } from "@/lib/question-rules";
+import { computeStats } from "@/lib/stats";
+import type { CatalogSubject } from "@/lib/types";
+import type {
+  paperSchema,
+  paperUpdateSchema,
+  QuestionInput,
+  SubjectInput,
+  topicSchema,
+  topicUpdateSchema,
+} from "@/lib/validation";
+import { ApiError } from "./api";
+import { db } from "./db";
+
+// ---------- Subjects ----------
+
+export function listSubjects(userId: string) {
+  return db.subject.findMany({
+    where: { userId },
+    orderBy: { name: "asc" },
+    include: { _count: { select: { topics: true, papers: true, questions: true } } },
+  });
+}
+
+export async function getSubject(userId: string, id: string) {
+  const subject = await db.subject.findFirst({ where: { id, userId } });
+  if (!subject) throw new ApiError(404, "Subject not found");
+  return subject;
+}
+
+export function createSubject(userId: string, data: SubjectInput) {
+  return db.subject.create({ data: { ...data, userId } });
+}
+
+export async function updateSubject(userId: string, id: string, data: SubjectInput) {
+  await getSubject(userId, id);
+  return db.subject.update({ where: { id }, data });
+}
+
+/** Refuses (409) when the subject has questions, unless deleteQuestions is true. */
+export async function deleteSubject(userId: string, id: string, deleteQuestions: boolean) {
+  await getSubject(userId, id);
+  const count = await db.questionLog.count({ where: { subjectId: id } });
+  if (count > 0 && !deleteQuestions) {
+    throw new ApiError(409, `This subject has ${count} logged question(s). Confirm to delete them too.`);
+  }
+  await db.$transaction([
+    db.questionLog.deleteMany({ where: { subjectId: id } }),
+    db.subject.delete({ where: { id } }), // topics and papers cascade
+  ]);
+  return { deletedQuestions: count };
+}
+
+// ---------- Topics ----------
+
+export async function listTopics(userId: string, subjectId: string) {
+  await getSubject(userId, subjectId);
+  return db.topic.findMany({
+    where: { subjectId },
+    orderBy: { number: "asc" },
+    include: { _count: { select: { questions: true } } },
+  });
+}
+
+export async function getTopic(userId: string, id: string) {
+  const topic = await db.topic.findFirst({
+    where: { id, subject: { userId } },
+    include: { subject: { select: { id: true, name: true } } },
+  });
+  if (!topic) throw new ApiError(404, "Topic not found");
+  return topic;
+}
+
+export async function createTopic(userId: string, data: z.output<typeof topicSchema>) {
+  const subject = await db.subject.findFirst({ where: { id: data.subjectId, userId } });
+  if (!subject) throw new ApiError(400, "Validation failed", { subjectId: "Subject not found" });
+  return db.topic.create({ data });
+}
+
+// A topic's subject cannot be changed: its questions would end up in the wrong subject.
+export async function updateTopic(userId: string, id: string, data: z.output<typeof topicUpdateSchema>) {
+  await getTopic(userId, id);
+  return db.topic.update({ where: { id }, data });
+}
+
+export async function deleteTopic(userId: string, id: string, deleteQuestions: boolean) {
+  await getTopic(userId, id);
+  const count = await db.questionLog.count({ where: { topicId: id } });
+  if (count > 0 && !deleteQuestions) {
+    throw new ApiError(409, `This topic has ${count} logged question(s). Confirm to delete them too.`);
+  }
+  await db.$transaction([db.questionLog.deleteMany({ where: { topicId: id } }), db.topic.delete({ where: { id } })]);
+  return { deletedQuestions: count };
+}
+
+/**
+ * Renumbers a subject's topics 1..n in the given order. Numbers are unique per
+ * subject, so topics first move to temporary negative numbers, all in one transaction.
+ */
+export async function reorderTopics(userId: string, subjectId: string, topicIds: string[]) {
+  await getSubject(userId, subjectId);
+  const topics = await db.topic.findMany({ where: { subjectId }, select: { id: true } });
+  const known = new Set(topics.map((t) => t.id));
+  if (topicIds.length !== known.size || new Set(topicIds).size !== topicIds.length || !topicIds.every((id) => known.has(id))) {
+    throw new ApiError(400, "topicIds must list every topic of the subject exactly once");
+  }
+  await db.$transaction([
+    ...topicIds.map((id, i) => db.topic.update({ where: { id }, data: { number: -(i + 1) } })),
+    ...topicIds.map((id, i) => db.topic.update({ where: { id }, data: { number: i + 1 } })),
+  ]);
+}
+
+// ---------- Papers ----------
+
+export function listPapers(userId: string, subjectId?: string | null) {
+  return db.paper.findMany({
+    where: { subject: { userId }, ...(subjectId ? { subjectId } : {}) },
+    orderBy: [{ subjectId: "asc" }, { code: "asc" }],
+    include: { _count: { select: { questions: true } } },
+  });
+}
+
+export async function getPaper(userId: string, id: string) {
+  const paper = await db.paper.findFirst({ where: { id, subject: { userId } } });
+  if (!paper) throw new ApiError(404, "Paper not found");
+  return paper;
+}
+
+export async function createPaper(userId: string, data: z.output<typeof paperSchema>) {
+  const subject = await db.subject.findFirst({ where: { id: data.subjectId, userId } });
+  if (!subject) throw new ApiError(400, "Validation failed", { subjectId: "Subject not found" });
+  return db.paper.create({ data });
+}
+
+export async function updatePaper(userId: string, id: string, data: z.output<typeof paperUpdateSchema>) {
+  await getPaper(userId, id);
+  return db.paper.update({ where: { id }, data });
+}
+
+// Questions keep their data; their paper is cleared (ON DELETE SET NULL).
+export async function deletePaper(userId: string, id: string) {
+  await getPaper(userId, id);
+  await db.paper.delete({ where: { id } });
+}
+
+// ---------- Questions ----------
+
+export const questionInclude = {
+  subject: { select: { id: true, name: true, colour: true } },
+  topic: { select: { id: true, number: true, name: true } },
+  paper: { select: { id: true, code: true, name: true } },
+} satisfies Prisma.QuestionLogInclude;
+
+/**
+ * Rule: the question's subject must belong to the user, and its topic (and
+ * paper, if set) must belong to that subject. Throws a 400 with field errors.
+ */
+export async function assertQuestionRelations(
+  userId: string,
+  input: Pick<QuestionInput, "subjectId" | "topicId" | "paperId">,
+) {
+  const [subject, topic, paper] = await Promise.all([
+    db.subject.findFirst({ where: { id: input.subjectId, userId }, select: { id: true } }),
+    db.topic.findUnique({ where: { id: input.topicId }, select: { id: true, subjectId: true } }),
+    input.paperId ? db.paper.findUnique({ where: { id: input.paperId }, select: { id: true, subjectId: true } }) : null,
+  ]);
+  const errors = checkQuestionRelations(input.subjectId, { subject, topic, paper, paperId: input.paperId });
+  if (errors) throw new ApiError(400, "Validation failed", errors);
+}
+
+export interface QuestionFilters {
+  subjectId?: string | null;
+  topicId?: string | null;
+  paperId?: string | null;
+  mistakeType?: string | null;
+  /** Score range as a percentage, 0-100. */
+  minScore?: number | null;
+  maxScore?: number | null;
+}
+
+export async function findQuestions(
+  userId: string,
+  filters: QuestionFilters,
+  sort: "newest" | "oldest" = "newest",
+  limit?: number,
+) {
+  const where: Prisma.QuestionLogWhereInput = { subject: { userId } };
+  if (filters.subjectId) where.subjectId = filters.subjectId;
+  if (filters.topicId) where.topicId = filters.topicId;
+  if (filters.paperId) where.paperId = filters.paperId;
+  if (filters.mistakeType) where.mistakeType = filters.mistakeType as Prisma.EnumMistakeTypeFilter["equals"];
+  const rows = await db.questionLog.findMany({
+    where,
+    include: questionInclude,
+    orderBy: { createdAt: sort === "newest" ? "desc" : "asc" },
+  });
+  // The score range is a ratio of two columns, which Prisma's where cannot
+  // express, so it is applied here after the indexed filters.
+  const min = filters.minScore ?? 0;
+  const max = filters.maxScore ?? 100;
+  const filtered =
+    min <= 0 && max >= 100
+      ? rows
+      : rows.filter((q) => {
+          const pct = (q.scoreGained / q.marks) * 100;
+          return pct >= min && pct <= max;
+        });
+  return limit ? filtered.slice(0, limit) : filtered;
+}
+
+export async function getQuestion(userId: string, id: string) {
+  const q = await db.questionLog.findFirst({ where: { id, subject: { userId } }, include: questionInclude });
+  if (!q) throw new ApiError(404, "Question not found");
+  return q;
+}
+
+export async function createQuestion(userId: string, data: QuestionInput) {
+  await assertQuestionRelations(userId, data);
+  return db.questionLog.create({ data, include: questionInclude });
+}
+
+export async function updateQuestion(userId: string, id: string, data: QuestionInput) {
+  await getQuestion(userId, id);
+  await assertQuestionRelations(userId, data);
+  return db.questionLog.update({ where: { id }, data, include: questionInclude });
+}
+
+export async function deleteQuestion(userId: string, id: string) {
+  await getQuestion(userId, id);
+  await db.questionLog.delete({ where: { id } });
+}
+
+// ---------- Aggregates ----------
+
+export async function loadCatalog(userId: string): Promise<CatalogSubject[]> {
+  return db.subject.findMany({
+    where: { userId },
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      code: true,
+      level: true,
+      colour: true,
+      topics: { orderBy: { number: "asc" }, select: { id: true, number: true, name: true, level: true } },
+      papers: { orderBy: { code: "asc" }, select: { id: true, code: true, name: true } },
+    },
+  });
+}
+
+export async function loadStats(user: { id: string; timeZone: string }, subjectId: string | null) {
+  if (subjectId) await getSubject(user.id, subjectId);
+  const where = subjectId ? { subjectId } : { subject: { userId: user.id } };
+  const [questions, topics, subjects] = await Promise.all([
+    db.questionLog.findMany({
+      where,
+      select: { subjectId: true, topicId: true, marks: true, scoreGained: true, mistakeType: true, createdAt: true },
+    }),
+    db.topic.findMany({ where, select: { id: true, subjectId: true, number: true, name: true, level: true } }),
+    db.subject.findMany({ where: { userId: user.id }, orderBy: { name: "asc" }, select: { id: true, name: true, colour: true } }),
+  ]);
+  return computeStats({ questions, topics, subjects, subjectId, timeZone: user.timeZone });
+}
+
+export async function loadInsights(user: { id: string; timeZone: string }, subjectId: string | null) {
+  if (subjectId) await getSubject(user.id, subjectId);
+  const where = subjectId ? { subjectId } : { subject: { userId: user.id } };
+  const [questions, topics, papers] = await Promise.all([
+    db.questionLog.findMany({
+      where,
+      select: {
+        topicId: true,
+        paperId: true,
+        marks: true,
+        scoreGained: true,
+        commandWord: true,
+        mistakeType: true,
+        createdAt: true,
+      },
+    }),
+    db.topic.findMany({ where, select: { id: true, number: true, name: true } }),
+    db.paper.findMany({ where, select: { id: true, code: true } }),
+  ]);
+  return computeInsights({ questions, topics, papers, timeZone: user.timeZone });
+}

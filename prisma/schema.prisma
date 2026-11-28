@@ -1,0 +1,200 @@
+generator client {
+  provider      = "prisma-client-js"
+  // "native" for local dev/tests, musl for the Alpine-based Docker image.
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  SUPERADMIN
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  /// scrypt hash; empty string means "cannot sign in yet" (see the users migration).
+  passwordHash String
+  role         Role          @default(USER)
+  /// IANA time zone, e.g. "Europe/London". Null until first set (from the browser on login).
+  timezone     String?
+  disabledAt   DateTime?
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  subjects     Subject[]
+  sessions     Session[]
+  tokens       AccessToken[]
+  auditLogs    AuditLog[]
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
+}
+
+enum TokenKind {
+  PERSONAL
+  OAUTH
+}
+
+/// Bearer tokens for the MCP server: personal access tokens and OAuth access tokens.
+model AccessToken {
+  id                String       @id @default(cuid())
+  userId            String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind              TokenKind
+  name              String
+  clientId          String?
+  client            OAuthClient? @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the token; the token itself is never stored.
+  tokenHash         String       @unique
+  /// First characters of the token, shown in the UI so you can recognise it.
+  prefix            String
+  refreshTokenHash  String?      @unique
+  expiresAt         DateTime?
+  refreshExpiresAt  DateTime?
+  lastUsedAt        DateTime?
+  revokedAt         DateTime?
+  createdAt         DateTime     @default(now())
+
+  @@index([userId])
+}
+
+/// OAuth clients registered through dynamic client registration (e.g. claude.ai).
+model OAuthClient {
+  id           String        @id @default(cuid())
+  name         String
+  redirectUris String[]
+  createdAt    DateTime      @default(now())
+  codes        OAuthCode[]
+  tokens       AccessToken[]
+}
+
+model OAuthCode {
+  id            String      @id @default(cuid())
+  codeHash      String      @unique
+  clientId      String
+  client        OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  userId        String
+  redirectUri   String
+  codeChallenge String
+  scope         String
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime    @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Kept even if the user is deleted.
+  email     String?
+  action    String
+  detail    String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Subject {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  code      String?
+  level     String?
+  colour    String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  topics    Topic[]
+  papers    Paper[]
+  questions QuestionLog[]
+
+  @@unique([userId, name])
+}
+
+model Topic {
+  id        String        @id @default(cuid())
+  subjectId String
+  subject   Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  number    Int
+  name      String
+  level     String?
+  subtopics Subtopic[]
+  questions QuestionLog[]
+
+  @@unique([subjectId, number])
+  // Lets QuestionLog reference (topicId, subjectId) so the database also
+  // guarantees a question's topic belongs to the question's subject.
+  @@unique([id, subjectId])
+}
+
+model Subtopic {
+  id      String @id @default(cuid())
+  topicId String
+  topic   Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  name    String
+}
+
+model Paper {
+  id        String        @id @default(cuid())
+  subjectId String
+  subject   Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  code      String
+  name      String
+  questions QuestionLog[]
+
+  @@unique([subjectId, code])
+}
+
+enum MistakeType {
+  NONE
+  KNOWLEDGE_GAP
+  ALGEBRA_ERROR
+  MISREAD_QUESTION
+  UNITS
+  CALCULATOR_ERROR
+  EXPLANATION_TOO_SHORT
+  OTHER
+}
+
+model QuestionLog {
+  id             String      @id @default(cuid())
+  subjectId      String
+  subject        Subject     @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  paperId        String?
+  paper          Paper?      @relation(fields: [paperId], references: [id], onDelete: SetNull)
+  topicId        String
+  // Composite relation: topic must exist with the same subjectId.
+  topic          Topic       @relation(fields: [topicId, subjectId], references: [id, subjectId], onDelete: Restrict)
+  session        String
+  variant        String      @default("")
+  questionNumber String
+  subtopic       String?
+  marks          Int
+  scoreGained    Int
+  commandWord    String?
+  mistakeType    MistakeType @default(NONE)
+  notes          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([subjectId, createdAt])
+  @@index([topicId])
+}
