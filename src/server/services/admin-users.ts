@@ -19,7 +19,14 @@ export async function adminListUsers() {
 export async function adminCreateUser(admin: Admin, data: z.output<typeof adminUserCreateSchema>) {
   const user = await db.$transaction(async (tx) => {
     const created = await tx.user.create({
-      data: { name: data.name, email: data.email, role: data.role, passwordHash: await hashPassword(data.password) },
+      data: {
+        name: data.name,
+        email: data.email,
+        role: data.role,
+        passwordHash: await hashPassword(data.password),
+        // With starting subjects there is nothing to pick, so skip the welcome picker.
+        onboardedAt: data.starterSubjects ? new Date() : null,
+      },
       select: { id: true, email: true, name: true, role: true },
     });
     if (data.starterSubjects) await createStarterSubjects(tx, created.id);

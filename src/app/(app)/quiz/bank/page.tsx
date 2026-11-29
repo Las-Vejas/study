@@ -11,6 +11,7 @@ import { DIFFICULTY_LABELS, ORIGIN_LABELS } from "@/lib/schemas/quiz";
 import { requireUser } from "@/server/auth";
 import { db } from "@/server/db";
 import { listQuizQuestions } from "@/server/services/quiz";
+import { stripQuizMarkdown } from "@/components/quiz/quiz-markdown";
 
 export const metadata: Metadata = { title: "Question bank" };
 
@@ -37,7 +38,7 @@ export default async function BankPage({ searchParams }: PageProps<"/quiz/bank">
               {questions.map((q) => (
                 <li key={q.id} className="flex items-start gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-sm">{q.prompt}</p>
+                    <p className="line-clamp-2 text-sm">{stripQuizMarkdown(q.prompt)}</p>
                     <div className="mt-1 flex flex-wrap gap-1">
                       <Badge variant="outline">{q.type === "MCQ" ? "Multiple choice" : `Long answer · ${q.marks} marks`}</Badge>
                       <Badge variant="outline">

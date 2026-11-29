@@ -18,6 +18,7 @@ import { ApiError } from "../api";
 import { createQuestion, loadStats } from "../data";
 import { db } from "../db";
 import { getTaskRow, taskLabel } from "./tasks";
+import { FIGURES_GUIDE } from "@/lib/quiz-figures";
 
 type Origin = "GENERATED" | "EXTRACTED" | "USER";
 type QuestionInput = z.output<typeof quizQuestionCreateSchema>;
@@ -242,7 +243,8 @@ export async function getGenerationContext(user: { id: string; timeZone: string 
     })),
     recentlyWrong: wrong.map((w) => ({ topic: w.question.topic.name, question: w.question.prompt.slice(0, 200) })),
     guidance:
-      "Write questions at the level of the subject's syllabus. MCQs need 4 options, one right answer and an explanation. Long-answer questions need marks and a mark scheme with one point per mark. Save with quiz_create.",
+      "Write questions at the level of the subject's syllabus. MCQs need 4 options, one right answer and an explanation. Long-answer questions need marks and a mark scheme with one point per mark. Use LaTeX for maths, and a graph or drawing where the question needs one (see formatting). Save with quiz_create.",
+    formatting: FIGURES_GUIDE,
   };
 }
 

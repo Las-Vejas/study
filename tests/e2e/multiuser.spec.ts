@@ -14,6 +14,7 @@ test("superadmin adds a user who only sees their own data", async ({ page, brows
   await dialog.getByLabel("Name").fill("E2E Student");
   await dialog.getByLabel("Email").fill(email);
   await dialog.getByLabel(/Temporary password/).fill(password);
+  await dialog.getByLabel(/starting subjects/).check();
   await dialog.getByRole("button", { name: "Add user" }).click();
   await expect(page.getByText(email)).toBeVisible();
 

@@ -8,7 +8,7 @@ On your first sign-in the app saves your device's **time zone**. It decides what
 
 ## 2. Set up your study
 
-- **Subjects & topics** (under **More**): new accounts start with Physics (all 26 syllabus topics, papers P1–P6), Computer Science and Biology. Add your own topics; the timer, tests, quizzes and Claude all use them.
+- **Subjects & topics** (under **More**): on first sign-in you pick your subjects from a list of Cambridge A Levels or type your own (see [Subjects, topics and papers](/docs/subjects-topics-papers)). Add or change them here any time; the timer, tests, quizzes and Claude all use them.
 - **Settings → Study**: timer lengths, your **daily goal**, and the times you're free each week (Claude plans revision inside them).
 
 ## 3. Study

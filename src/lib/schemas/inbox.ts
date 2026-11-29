@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MISTAKE_TYPES } from "../constants";
 import { id, optionalText, subjectRef, topicRef } from "./common";
+import { refineFigures } from "@/lib/quiz-figures";
 
 export const TASK_KINDS = ["MARK_ANSWER", "EXTRACT_QUESTIONS", "MARK_TEST", "MARK_QUIZ"] as const;
 export const TASK_STATUSES = ["WAITING", "IN_PROGRESS", "NEEDS_REVIEW", "DONE", "FAILED", "CANCELLED"] as const;
@@ -53,7 +54,13 @@ export const markingItemSchema = z.object({
   score: z.number().int().min(0).max(1000).describe("Marks awarded"),
   commandWord: optionalText(50).describe('e.g. "Explain", "Calculate"'),
   mistakeType: z.enum(MISTAKE_TYPES).default("NONE"),
-  feedback: z.string().trim().min(1).max(4000).describe("What was right and wrong. Say so plainly if no mark scheme was given."),
+  feedback: z
+    .string()
+    .trim()
+    .min(1)
+    .max(8000)
+    .superRefine((v, ctx) => refineFigures(v, ctx))
+    .describe("What was right and wrong. Say so plainly if no mark scheme was given. Markdown, LaTeX maths and ```graph / ```svg figures are shown (see quiz_generation_context)."),
   fullMarkAnswer: optionalText(4000).describe("What a full-mark answer needed"),
   confidence: z.number().min(0).max(1).describe("0-1: how sure you are of the mark"),
   usedMarkScheme: z.boolean().describe("true only if you marked against a mark scheme the user provided"),
@@ -83,7 +90,13 @@ export const draftItemUpdateSchema = z.object({
   score: z.number().int().min(0).max(1000).optional(),
   commandWord: optionalText(50).optional(),
   mistakeType: z.enum(MISTAKE_TYPES).optional(),
-  feedback: z.string().trim().min(1).max(4000).optional(),
+  feedback: z
+    .string()
+    .trim()
+    .min(1)
+    .max(8000)
+    .superRefine((v, ctx) => refineFigures(v, ctx))
+    .optional(),
   include: z.boolean().optional().describe("false skips this item when the draft is accepted"),
 });
 

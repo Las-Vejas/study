@@ -11,6 +11,7 @@ import { formatDateTime } from "@/lib/timezone";
 import { ApiError } from "@/server/api";
 import { requireUser } from "@/server/auth";
 import { getQuiz } from "@/server/services/quiz";
+import { stripQuizMarkdown } from "@/components/quiz/quiz-markdown";
 
 export const metadata: Metadata = { title: "Quiz" };
 
@@ -42,7 +43,7 @@ export default async function QuizDetail({ params }: PageProps<"/quiz/[id]">) {
                 <li key={i.questionId} className="flex gap-3 text-sm">
                   <span className="w-6 shrink-0 text-muted-foreground tabular-nums">{n + 1}.</span>
                   <span className="min-w-0 flex-1">
-                    <span className="line-clamp-2">{i.question.prompt}</span>
+                    <span className="line-clamp-2">{stripQuizMarkdown(i.question.prompt)}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
                       <Badge variant="outline">{i.question.type === "MCQ" ? "Multiple choice" : "Long answer"}</Badge>
                       <Badge variant="outline">{i.question.topic.name}</Badge>

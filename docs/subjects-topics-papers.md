@@ -33,9 +33,19 @@ The **Papers** tab on the same page lists the subject's papers. A paper has a **
 
 Deleting a paper keeps its questions; they just no longer have a paper.
 
+## Picking your subjects on first sign-in
+
+The first time you sign in to a new account with no subjects, a **Welcome** page asks what you are studying:
+
+- **Cambridge A Level** lists common syllabuses (Accounting 9706, Biology 9700, Chemistry 9701, Mathematics 9709, Physics 9702 and more). Tick the ones you take. **Physics** comes with its topics 1–26 and papers P1–P6; the rest start with no topics.
+- **Add your own** is for anything not listed: type a name, and optionally a level and code, then **Add**.
+- **Continue** creates them all. **Skip for now** goes straight to the app; add subjects later on Subjects & topics.
+
+The page only shows once. Claude can do the same with the `subject_presets` and `subject_setup` tools.
+
 ## Starting subjects
 
-New accounts can be given these subjects (the superadmin chooses when adding the user):
+A superadmin adding a user can tick **Give them the starting subjects** instead. That account skips the welcome page and gets:
 
 - **Physics**, 9702, A Level, with topics 1–26 (1–11 AS, 12–26 A2) and papers P1–P6. Cambridge 9702 has five papers, so P6 is a placeholder you can rename or delete.
 - **Computer Science**, 9608, A Level, no topics.

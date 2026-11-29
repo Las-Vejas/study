@@ -16,6 +16,7 @@ import { api } from "@/lib/client-api";
 import { newClientId, submitOrQueue } from "@/lib/offline-client";
 import { formatClock } from "@/lib/timer";
 import { cn } from "@/lib/utils";
+import { QuizMarkdown } from "./quiz-markdown";
 
 interface AttemptQuestion {
   position: number;
@@ -67,7 +68,7 @@ function OptionList({ q, picked, onPick, locked }: { q: AttemptQuestion; picked:
             )}
           >
             <span className="flex size-6 shrink-0 items-center justify-center text-base font-semibold leading-none">{String.fromCharCode(65 + i)}</span>
-            <span className="flex-1 whitespace-pre-wrap">{opt}</span>
+            <QuizMarkdown inline className="flex-1">{opt}</QuizMarkdown>
             {isRight && <CheckCircle2Icon className="size-5 text-positive" aria-label="Right answer" />}
             {isWrongPick && <XCircleIcon className="size-5 text-destructive" aria-label="Your answer" />}
           </button>
@@ -183,7 +184,9 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
               <CardDescription>
                 Question {x.position} · {x.topic.name} · {x.marks} mark{x.marks === 1 ? "" : "s"}
               </CardDescription>
-              <CardTitle className="text-base font-medium whitespace-pre-wrap">{x.prompt}</CardTitle>
+              <CardTitle className="text-base font-medium">
+                <QuizMarkdown>{x.prompt}</QuizMarkdown>
+              </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 text-sm">
               {x.type === "MCQ" ? (
@@ -192,19 +195,24 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
                 <>
                   <p className="whitespace-pre-wrap rounded-lg bg-muted/50 p-3">{x.answer?.text || (x.answer?.fileId ? "(photo)" : "Not answered")}</p>
                   {x.answer?.score !== null && x.answer?.score !== undefined ? (
-                    <p>
+                    <div>
                       <Badge>
                         {x.answer.score}/{x.marks}
-                      </Badge>{" "}
-                      {x.answer.feedback}
-                    </p>
+                      </Badge>
+                      <QuizMarkdown className="mt-2">{x.answer.feedback}</QuizMarkdown>
+                    </div>
                   ) : (
                     x.answer && <Badge variant="outline">Waiting for Claude</Badge>
                   )}
-                  {x.markScheme && <p className="text-muted-foreground">Mark scheme: {x.markScheme}</p>}
+                  {x.markScheme && (
+                    <div className="text-muted-foreground">
+                      <p className="font-medium text-foreground">Mark scheme</p>
+                      <QuizMarkdown>{x.markScheme}</QuizMarkdown>
+                    </div>
+                  )}
                 </>
               )}
-              {x.explanation && <p className="text-muted-foreground">{x.explanation}</p>}
+              {x.explanation && <QuizMarkdown className="text-muted-foreground">{x.explanation}</QuizMarkdown>}
             </CardContent>
           </Card>
         ))}
@@ -232,8 +240,8 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
           <CardDescription>
             Question {q.position} of {attempt.questions.length} · {q.topic.name} · {q.marks} mark{q.marks === 1 ? "" : "s"}
           </CardDescription>
-          <CardTitle className="text-lg font-medium whitespace-pre-wrap" data-testid="quiz-prompt">
-            {q.prompt}
+          <CardTitle className="text-lg font-medium" data-testid="quiz-prompt">
+            <QuizMarkdown>{q.prompt}</QuizMarkdown>
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
@@ -245,9 +253,10 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
             <>
               <OptionList q={q} picked={picked} onPick={setPicked} locked={locked} />
               {locked && q.answer && (
-                <p className={cn("rounded-xl p-3 text-sm", q.answer.correct ? "bg-[color-mix(in_srgb,var(--positive)_18%,var(--card))]" : "bg-[color-mix(in_srgb,var(--destructive)_18%,var(--card))]")} role="status">
-                  <strong>{q.answer.correct === null ? "Saved." : q.answer.correct ? "Right." : "Not quite."}</strong> {q.explanation}
-                </p>
+                <div className={cn("rounded-xl p-3 text-sm", q.answer.correct ? "bg-[color-mix(in_srgb,var(--positive)_18%,var(--card))]" : "bg-[color-mix(in_srgb,var(--destructive)_18%,var(--card))]")} role="status">
+                  <strong>{q.answer.correct === null ? "Saved." : q.answer.correct ? "Right." : "Not quite."}</strong>
+                  <QuizMarkdown className="mt-1">{q.explanation}</QuizMarkdown>
+                </div>
               )}
               {!locked && (
                 <div>

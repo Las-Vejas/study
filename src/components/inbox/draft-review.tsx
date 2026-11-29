@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { api } from "@/lib/client-api";
 import { MISTAKE_LABELS, MISTAKE_TYPES, type MistakeTypeValue } from "@/lib/constants";
 import { scoreTone } from "@/lib/format";
+import { QuizMarkdown } from "@/components/quiz/quiz-markdown";
 
 export interface DraftItem {
   id: string;
@@ -158,12 +159,12 @@ export function DraftReview({ draft }: { draft: Draft }) {
                 ) : (
                   item.questionLogId && <p className="mt-1 text-xs text-muted-foreground">Saved to your question log.</p>
                 )}
-                <p className="mt-3 text-sm whitespace-pre-wrap">{item.feedback}</p>
+                <QuizMarkdown className="mt-3 text-sm">{item.feedback}</QuizMarkdown>
                 {item.fullMarkAnswer && (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    <span className="font-medium text-foreground">For full marks: </span>
-                    {item.fullMarkAnswer}
-                  </p>
+                  <div className="mt-2 text-sm text-muted-foreground">
+                    <p className="font-medium text-foreground">For full marks</p>
+                    <QuizMarkdown>{item.fullMarkAnswer}</QuizMarkdown>
+                  </div>
                 )}
               </li>
             );

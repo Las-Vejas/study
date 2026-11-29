@@ -49,7 +49,7 @@ async function main() {
   }
 
   const user = await db.user.create({
-    data: { email, name: nameFromEmail(email), passwordHash: await hashPassword(password), role: "SUPERADMIN" },
+    data: { email, name: nameFromEmail(email), passwordHash: await hashPassword(password), role: "SUPERADMIN", onboardedAt: new Date() },
   });
   await createStarterSubjects(db, user.id);
   console.log(`Created superadmin ${email} with the starting subjects.`);

@@ -3,13 +3,14 @@ import { z } from "zod";
 import { MISTAKE_LABELS, QUESTION_SOURCES } from "@/lib/constants";
 import { DOCS } from "@/lib/docs-manifest";
 import { id, qBool, subjectRef, topicRef } from "@/lib/schemas/common";
-import { adminUserCreateSchema, adminUserUpdateSchema, paperSchema, paperUpdateSchema, questionBaseSchema, questionFiltersSchema, questionSchema, subjectSchema, topicReorderSchema, topicSchema, topicUpdateSchema } from "@/lib/validation";
+import { adminUserCreateSchema, adminUserUpdateSchema, paperSchema, paperUpdateSchema, questionBaseSchema, questionFiltersSchema, questionSchema, subjectSchema, subjectSetupSchema, topicReorderSchema, topicSchema, topicUpdateSchema } from "@/lib/validation";
 import { mostCommonMistake, aggregate } from "@/lib/stats";
 import { formatDate } from "@/lib/timezone";
 import { ApiError } from "../api";
 import * as data from "../data";
 import { db } from "../db";
 import { readDoc } from "../docs";
+import * as onboarding from "../services/onboarding";
 import { resolveSubject, resolveTopic } from "../refs";
 import * as adminUsers from "../services/admin-users";
 import * as backup from "../services/backup";
@@ -123,6 +124,28 @@ export const catalogOps = [
     destructive: true,
     uses: [data.deleteSubject],
     run: async (ctx, input) => ({ ok: true, ...(await data.deleteSubject(ctx.user.id, input.id, input.deleteQuestions ?? false)) }),
+  }),
+  defineOp({
+    name: "subject_presets",
+    title: "List subject presets",
+    description: "Ready-made subjects (Cambridge A Level syllabuses) that subject_setup can add in one go. Physics comes with its topics and papers.",
+    scope: "read",
+    input: z.object({}),
+    http: { method: "GET", path: "/api/subjects/presets" },
+    readOnly: true,
+    uses: [onboarding.listSubjectPresets],
+    run: () => onboarding.listSubjectPresets(),
+  }),
+  defineOp({
+    name: "subject_setup",
+    title: "Set up subjects",
+    description: "Adds several subjects at once: preset keys from subject_presets and/or typed-in subjects. Names the user already has are skipped. This is what the welcome picker calls; it also stops the picker showing again.",
+    scope: "write",
+    input: subjectSetupSchema,
+    http: { method: "POST", path: "/api/subjects/setup" },
+    idempotent: true,
+    uses: [onboarding.setupSubjects],
+    run: (ctx, input) => onboarding.setupSubjects(ctx.user.id, input),
   }),
   defineOp({
     name: "subject_catalog",

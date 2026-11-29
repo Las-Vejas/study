@@ -43,6 +43,8 @@ The tables below are generated from the code. The OpenAPI document has every par
 | `POST /api/subjects` | write | Add a subject (MCP `subject_create`) |
 | `PATCH /api/subjects/:id` | write | Edit a subject (MCP `subject_update`) |
 | `DELETE /api/subjects/:id` | write | Delete a subject (MCP `subject_delete`) |
+| `GET /api/subjects/presets` | read | List subject presets (MCP `subject_presets`) |
+| `POST /api/subjects/setup` | write | Set up subjects (MCP `subject_setup`) |
 | `GET /api/catalog` | read | Subjects with topics and papers (MCP `subject_catalog`) |
 
 ### Topics

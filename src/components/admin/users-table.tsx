@@ -199,7 +199,7 @@ function CreateUserDialog({
   onOpenChange: (o: boolean) => void;
   onCreated: () => void;
 }) {
-  const [form, setForm] = useState({ name: "", email: "", password: "", role: "USER", starterSubjects: true });
+  const [form, setForm] = useState({ name: "", email: "", password: "", role: "USER", starterSubjects: false });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
@@ -210,7 +210,7 @@ function CreateUserDialog({
     try {
       await api("/api/admin/users", { body: form });
       toast.success(`Added ${form.email}. Share the password with them; they can change it in Settings.`);
-      setForm({ name: "", email: "", password: "", role: "USER", starterSubjects: true });
+      setForm({ name: "", email: "", password: "", role: "USER", starterSubjects: false });
       onOpenChange(false);
       onCreated();
     } catch (err) {
@@ -266,7 +266,7 @@ function CreateUserDialog({
               checked={form.starterSubjects}
               onChange={(e) => setForm({ ...form, starterSubjects: e.target.checked })}
             />
-            Add the starting subjects (Physics with topics and papers, Computer Science, Biology)
+            Give them the starting subjects (Physics with topics and papers, Computer Science, Biology) instead of letting them pick on first sign-in
           </label>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

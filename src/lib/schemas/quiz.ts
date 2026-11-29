@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { clientId, id, optionalText, qInt, subjectRef, topicRef } from "./common";
 import { taskRef } from "./inbox";
+import { refineFigures } from "@/lib/quiz-figures";
 
 export const DIFFICULTIES = ["EASY", "MEDIUM", "HARD"] as const;
 export const DIFFICULTY_LABELS = { EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" } as const;
@@ -11,17 +12,29 @@ const questionFields = {
   topicId: topicRef,
   type: z.enum(["MCQ", "LONG"]).describe("MCQ: single right answer. LONG: written answer marked against the mark scheme"),
   difficulty: z.enum(DIFFICULTIES),
-  prompt: z.string().trim().min(1).max(8000).describe("The question (Markdown allowed)"),
-  options: z.array(z.string().trim().min(1).max(1000)).max(8).describe("MCQ: 2-8 options"),
+  prompt: z.string().trim().min(1).max(20000).describe("The question. Markdown, LaTeX maths ($…$), ```graph and ```svg figures: see formatting in quiz_generation_context"),
+  options: z.array(z.string().trim().min(1).max(4000)).max(8).describe("MCQ: 2-8 options (Markdown, maths and small figures allowed)"),
   correctIndex: z.number().int().min(0).max(7).nullish().describe("MCQ: index of the right option (0-based)"),
-  explanation: optionalText(4000).describe("MCQ: why the answer is right, shown after answering"),
+  explanation: optionalText(8000).describe("MCQ: why the answer is right, shown after answering (Markdown)"),
   marks: z.number().int().min(1).max(50),
-  markScheme: optionalText(8000).describe("LONG: the mark scheme (one point per mark)"),
-  modelAnswer: optionalText(8000).describe("LONG: a full-mark answer"),
+  markScheme: optionalText(20000).describe("LONG: the mark scheme, one point per mark (Markdown)"),
+  modelAnswer: optionalText(20000).describe("LONG: a full-mark answer (Markdown)"),
   imageFileId: z.string().nullish().describe("An uploaded image shown with the question"),
 };
 
-const checkQuestion = (q: { type?: string; options?: string[]; correctIndex?: number | null; markScheme?: string | null; modelAnswer?: string | null }, ctx: z.RefinementCtx) => {
+type QuestionText = { prompt?: string; options?: string[]; explanation?: string | null; markScheme?: string | null; modelAnswer?: string | null };
+
+/** Broken ```graph or ```svg blocks are rejected with a message saying what to fix. */
+const checkFiguresIn = (q: QuestionText, ctx: z.RefinementCtx) => {
+  refineFigures(q.prompt, ctx, ["prompt"]);
+  q.options?.forEach((o, i) => refineFigures(o, ctx, ["options", i]));
+  refineFigures(q.explanation, ctx, ["explanation"]);
+  refineFigures(q.markScheme, ctx, ["markScheme"]);
+  refineFigures(q.modelAnswer, ctx, ["modelAnswer"]);
+};
+
+const checkQuestion = (q: QuestionText & { type?: string; correctIndex?: number | null }, ctx: z.RefinementCtx) => {
+  checkFiguresIn(q, ctx);
   if (q.type === "MCQ") {
     if (!q.options || q.options.length < 2) ctx.addIssue({ code: "custom", path: ["options"], message: "A multiple choice question needs at least 2 options" });
     else if (q.correctIndex === null || q.correctIndex === undefined || q.correctIndex >= q.options.length)
@@ -40,7 +53,7 @@ const withDefaults = {
 export const quizQuestionInput = z.object(withDefaults).superRefine(checkQuestion);
 export const quizQuestionCreateSchema = quizQuestionInput;
 
-export const quizQuestionUpdateSchema = z.object(questionFields).partial().extend({ id: id("Question") });
+export const quizQuestionUpdateSchema = z.object(questionFields).partial().extend({ id: id("Question") }).superRefine(checkFiguresIn);
 
 export const quizQuestionListSchema = z.object({
   subjectId: subjectRef.optional(),

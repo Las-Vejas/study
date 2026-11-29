@@ -87,9 +87,9 @@ const HOW_TO: Record<string, string> = {
   MARK_TEST:
     "This is a whole test: go through every page with file_get_pages (5 pages per call), split it into questions and mark each one (number as printed, marks available, score, topic from the subject's topics, command word, mistake type, feedback and what a full-mark answer needed). Never invent a mark scheme: if none is attached or typed in, set usedMarkScheme: false and say so in the feedback. Then call marking_submit with all items.",
   EXTRACT_QUESTIONS:
-    "Read the past paper with file_get_pages and turn its questions into quiz questions with quiz_save_extracted: multiple choice questions with their options and answer, long-answer questions with marks and the mark scheme if one is attached. Give each question its topic and the page it came from.",
+    "Read the past paper with file_get_pages and turn its questions into quiz questions with quiz_save_extracted: multiple choice questions with their options and answer, long-answer questions with marks and the mark scheme if one is attached. Give each question its topic and the page it came from. Write maths as LaTeX ($…$) and redraw any graph or diagram the question needs as a ```graph or ```svg block (see formatting in quiz_generation_context).",
   MARK_QUIZ:
-    "Each item in quizAnswers is a long answer (typed and/or a photo in files) with the question's mark scheme. Mark each against its mark scheme and call marking_submit with one item per answer, setting quizAnswerId and usedMarkScheme: true when the question has a mark scheme.",
+    "Each item in quizAnswers is a long answer (typed and/or a photo in files) with the question's mark scheme. Mark each against its mark scheme and call marking_submit with one item per answer, setting quizAnswerId and usedMarkScheme: true when the question has a mark scheme. Feedback is Markdown: use LaTeX for maths, and a ```graph or ```svg block when a sketch or a corrected diagram helps (see formatting in quiz_generation_context).",
 };
 
 /**

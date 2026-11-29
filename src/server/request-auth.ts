@@ -19,7 +19,7 @@ export async function authenticateRequest(req: Request): Promise<RequestAuth | n
     const b = await authenticateBearer(req);
     if (!b) return null;
     return {
-      user: { id: b.id, email: b.email, name: b.name, role: b.role, timeZone: b.timeZone, sessionId: "" },
+      user: { id: b.id, email: b.email, name: b.name, role: b.role, timeZone: b.timeZone, sessionId: "", onboarded: true /* only pages show the welcome picker */ },
       scopes: b.scopes,
       via: "token",
       tokenId: b.tokenId,

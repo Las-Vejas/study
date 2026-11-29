@@ -37,6 +37,13 @@ export const subjectSchema = z.object({
 });
 export type SubjectInput = z.infer<typeof subjectSchema>;
 
+/** First-run setup: tick presets and/or type subjects in. Both empty means "skip". */
+export const subjectSetupSchema = z.object({
+  presets: z.array(z.string().min(1)).max(50).default([]).describe("Preset keys from subject_presets, e.g. physics-9702"),
+  subjects: z.array(subjectSchema).max(30, "Add at most 30 subjects at once").default([]).describe("Subjects to create that are not in the presets"),
+});
+export type SubjectSetupInput = z.output<typeof subjectSetupSchema>;
+
 export const topicSchema = z.object({
   subjectId: id("Subject"),
   number: z.coerce

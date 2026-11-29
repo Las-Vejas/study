@@ -16,6 +16,8 @@ export interface CurrentUser {
   /** Resolved IANA time zone (UTC when the user has not set one). */
   timeZone: string;
   sessionId: string;
+  /** False until the user has picked their subjects on /welcome (or skipped it). */
+  onboarded: boolean;
 }
 
 const LAST_SEEN_INTERVAL_MS = 5 * 60 * 1000;
@@ -27,7 +29,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!parsed) return null;
   const session = await db.session.findUnique({
     where: { id: parsed.sessionId },
-    include: { user: { select: { id: true, email: true, name: true, role: true, timezone: true, disabledAt: true } } },
+    include: { user: { select: { id: true, email: true, name: true, role: true, timezone: true, disabledAt: true, onboardedAt: true } } },
   });
   if (!session || session.expiresAt < new Date() || session.user.disabledAt) return null;
   if (Date.now() - session.lastSeenAt.getTime() > LAST_SEEN_INTERVAL_MS) {
@@ -41,6 +43,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     role: user.role,
     timeZone: resolveTimeZone(user.timezone),
     sessionId: session.id,
+    onboarded: !!user.onboardedAt,
   };
 });
 

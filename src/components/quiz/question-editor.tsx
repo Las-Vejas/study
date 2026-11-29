@@ -14,6 +14,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { api, ClientApiError } from "@/lib/client-api";
 import { DIFFICULTIES, DIFFICULTY_LABELS } from "@/lib/schemas/quiz";
+import Link from "next/link";
+import { QuizMarkdown } from "./quiz-markdown";
 
 export interface BankQuestion {
   id: string;
@@ -127,6 +129,19 @@ export function QuestionEditor({ question, trigger }: { question?: BankQuestion;
             <div className="space-y-1.5">
               <Label htmlFor="qq-prompt">Question</Label>
               <Textarea id="qq-prompt" rows={3} value={prompt} onChange={(e) => setPrompt(e.target.value)} required />
+              <p className="text-xs text-muted-foreground">
+                Markdown, maths in <code>$…$</code>, and <code>```graph</code> or <code>```svg</code> figures.{" "}
+                <Link href="/docs/quiz" target="_blank" className="underline">
+                  How to write them
+                </Link>
+              </p>
+              {errors.prompt && <p className="text-sm text-destructive">{errors.prompt}</p>}
+              {prompt.trim() && /[*_`$#|\[\]]|\n/.test(prompt) && (
+                <div className="rounded-xl bg-muted/60 p-3 text-sm">
+                  <p className="mb-2 text-xs font-medium text-muted-foreground">Preview</p>
+                  <QuizMarkdown>{prompt}</QuizMarkdown>
+                </div>
+              )}
             </div>
             {type === "MCQ" ? (
               <fieldset className="grid gap-2">

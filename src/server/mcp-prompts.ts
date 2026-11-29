@@ -37,7 +37,7 @@ export const PROMPTS = [
     description: "Make a short quiz on the weakest topics and save it.",
     args: {},
     text: () =>
-      "Use Study Tracker to quiz me on my weakest topics: call quiz_generation_context, then make a 10-question quiz (mostly multiple choice with explanations, plus two long-answer questions with mark schemes) and save it with quiz_create. Tell me when it's ready to take in the app.",
+      "Use Study Tracker to quiz me on my weakest topics: call quiz_generation_context, then make a 10-question quiz (mostly multiple choice with explanations, plus two long-answer questions with mark schemes), using LaTeX for maths and a graph or diagram where a question needs one, and save it with quiz_create. Tell me when it's ready to take in the app.",
   },
 ] as const;
 

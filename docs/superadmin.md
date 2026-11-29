@@ -30,7 +30,7 @@ In the Storage section set the **largest file** (default 25 MB) and the **defaul
 
 ## Managing users
 
-Click **Add user** and enter a name, email, temporary password (8+ characters) and role. You can also give them the starting subjects. Share the password with them; they can change it in Settings.
+Click **Add user** and enter a name, email, temporary password (8+ characters) and role. By default they pick their own subjects on first sign-in; tick **Give them the starting subjects** to give them Physics, Computer Science and Biology instead. Share the password with them; they can change it in Settings.
 
 Each user's menu (⋯) has:
 

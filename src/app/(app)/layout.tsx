@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { CatalogProvider } from "@/components/catalog-context";
 import { ClaudeStatusProvider } from "@/components/claude/claude-status";
@@ -21,6 +22,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     getSettings(user.id),
     shellFeatures(user.id),
   ]);
+  // New accounts without subjects pick them first; once done or skipped, never again.
+  if (!user.onboarded && catalog.length === 0) redirect("/welcome");
   return (
     <UserProvider user={{ id: user.id, name: user.name, email: user.email, role: user.role, timeZone: user.timeZone }}>
       <CatalogProvider catalog={catalog}>

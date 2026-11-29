@@ -86,6 +86,8 @@ Every tool calls the same code as the app and the HTTP API, so the same rules ap
 | `subject_create` | write | Create a subject (name, optional syllabus code, level, colour, target grade and percentage). |
 | `subject_update` | write | Change a subject's name, code, level, colour or target. |
 | `subject_delete` | write (destructive) | Delete a subject with its topics, papers, tests, blocks and sessions. Refused (409) while it has logged questions unless deleteQuestions is true. Confirm with the user first. |
+| `subject_presets` | read (read-only) | Ready-made subjects (Cambridge A Level syllabuses) that subject_setup can add in one go. Physics comes with its topics and papers. |
+| `subject_setup` | write | Adds several subjects at once: preset keys from subject_presets and/or typed-in subjects. Names the user already has are skipped. This is what the welcome picker calls; it also stops the picker showing again. |
 | `subject_catalog` | read (read-only) | Every subject with all its topics and papers in one call. |
 
 ### Topics
@@ -263,7 +265,7 @@ Every tool calls the same code as the app and the HTTP API, so the same rules ap
 
 | Tool | Scope | What it does |
 | --- | --- | --- |
-| `docs_read` | read (read-only) | Read a Study Tracker docs page. Pages: index, getting-started, logging-questions, subjects-topics-papers, dashboard-and-insights, import-export, mcp, api, account, superadmin, self-hosting. Leave out page for the list. |
+| `docs_read` | read (read-only) | Read a Study Tracker docs page. Pages: index, getting-started, timer, calendar-and-plans, tests, claude-inbox, quiz, files, offline, logging-questions, subjects-topics-papers, dashboard-and-insights, import-export, mcp, api, account, superadmin, self-hosting. Leave out page for the list. |
 
 ### Superadmin
 
