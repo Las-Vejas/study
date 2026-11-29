@@ -43,7 +43,7 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
   const hasFilters = ["subject", "topic", "paper", "mistake", "min", "max", "sort"].some((k) => params.has(k));
 
   return (
-    <div className="mb-4 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2 lg:grid-cols-6">
+    <div className="mb-4 grid gap-3 rounded-2xl bg-card p-5 sm:grid-cols-2 lg:grid-cols-6">
       <Field label="Subject">
         <Select
           value={subjectId ?? ANY}

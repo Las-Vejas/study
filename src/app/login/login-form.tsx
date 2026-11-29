@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/client-api";
@@ -39,14 +38,11 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader className="items-center text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon.svg" alt="" className="mx-auto mb-2 size-10" />
-        <CardTitle className="text-xl">Study Tracker</CardTitle>
-        <CardDescription>Sign in to continue.</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="w-full max-w-sm">
+      <div className="mb-8 space-y-2">
+        <h1 className="display text-[clamp(2.75rem,2rem+2vw,3.75rem)]">Sign in</h1>
+        <p className="text-base text-muted-foreground">Welcome back. Pick up where you left off.</p>
+      </div>
         <form onSubmit={onSubmit} className="grid gap-4" noValidate>
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
@@ -58,6 +54,7 @@ export function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               aria-invalid={!!error}
+              className="h-11 px-3.5 text-base md:text-base"
             />
           </div>
           <div className="grid gap-2">
@@ -69,14 +66,14 @@ export function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               aria-invalid={!!error}
+              className="h-11 px-3.5 text-base md:text-base"
             />
             {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
-          <Button type="submit" size="lg" disabled={pending}>
+          <Button type="submit" size="lg" className="mt-2" disabled={pending}>
             {pending ? "Signing in…" : "Sign in"}
           </Button>
         </form>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

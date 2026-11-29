@@ -12,6 +12,7 @@ import { WEAK_TOPIC_MIN_QUESTIONS } from "@/lib/constants";
 import { formatPercent, scoreTone } from "@/lib/format";
 import type { QuestionSourceValue } from "@/lib/constants";
 import { loadStats } from "@/server/data";
+import { subjectColour } from "@/lib/subject-colour";
 
 /** Score per topic or subject: the old dashboard, now part of Progress. */
 export async function MasterySection({
@@ -79,7 +80,7 @@ export async function MasterySection({
                   {stats.weakestTopics.map((t, i) => (
                     <li key={t.topicId}>
                       <Link href={`/topics/${t.topicId}`} className="group flex items-center gap-3">
-                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs tabular-nums">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted figures text-lg">
                           {i + 1}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -187,7 +188,7 @@ export async function MasterySection({
                   <TableRow key={s.subjectId}>
                     <TableCell>
                       <Link href={`/progress?subject=${s.subjectId}`} className="inline-flex items-center gap-2 hover:underline">
-                        <span className="size-2.5 rounded-full" style={{ background: s.colour ?? "var(--primary)" }} />
+                        <span className="size-2.5 rounded-full" style={{ background: subjectColour(s) }} />
                         {s.name}
                       </Link>
                     </TableCell>
@@ -214,7 +215,7 @@ function StatCard({ label, value, hint, tone }: { label: string; value: string; 
     <Card>
       <CardHeader>
         <CardDescription>{label}</CardDescription>
-        <CardTitle className={`text-3xl font-semibold tabular-nums ${tone ?? ""}`}>{value}</CardTitle>
+        <CardTitle className={`figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)] ${tone ?? ""}`}>{value}</CardTitle>
         <p className="text-xs text-muted-foreground">{hint}</p>
       </CardHeader>
     </Card>

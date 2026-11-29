@@ -26,7 +26,7 @@ export default async function DocPage({ params }: PageProps<"/docs/[slug]">) {
   return (
     <>
       <Markdown>{doc.markdown}</Markdown>
-      <nav className="mt-12 flex justify-between gap-4 border-t pt-6 text-sm">
+      <nav className="mt-12 flex justify-between gap-4 pt-6 text-sm">
         {prev ? (
           <Link href={prev.slug === "index" ? "/docs" : `/docs/${prev.slug}`} className="text-muted-foreground hover:text-foreground">
             ← {prev.title}

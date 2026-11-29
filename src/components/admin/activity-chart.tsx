@@ -20,7 +20,7 @@ export function ActivityChart({ data }: { data: { day: string; questions: number
               if (!active || !payload?.length) return null;
               const p = payload[0].payload as (typeof points)[number];
               return (
-                <div className="rounded-lg border bg-popover px-3 py-2 text-popover-foreground shadow-sm">
+                <div className="bg-popover px-3 py-2 text-popover-foreground shadow-lg">
                   <p className="font-medium">{p.label}</p>
                   <p className="text-muted-foreground">
                     {p.questions} question{p.questions === 1 ? "" : "s"}

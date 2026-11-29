@@ -14,6 +14,7 @@ import { formatTime } from "@/lib/datetime-input";
 import { formatDuration, MODE_LABELS, type TimerMode } from "@/lib/timer";
 import { formatDate } from "@/lib/timezone";
 import { SessionDialog, type SessionRow } from "./session-dialog";
+import { subjectColour } from "@/lib/subject-colour";
 
 export function SessionsList({ sessions, showDate = false, emptyText = "No sessions yet." }: { sessions: SessionRow[]; showDate?: boolean; emptyText?: string }) {
   const user = useUser();
@@ -32,10 +33,10 @@ export function SessionsList({ sessions, showDate = false, emptyText = "No sessi
       {sessions.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{emptyText}</p>
       ) : (
-        <ul className="divide-y">
+        <ul className="band-list">
           {sessions.map((s) => (
             <li key={s.id} className="flex items-center gap-3 py-2.5">
-              <span className="size-2.5 shrink-0 rounded-full" style={{ background: s.subject.colour ?? "var(--primary)" }} />
+              <span className="size-2.5 shrink-0" style={{ background: subjectColour(s.subject) }} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">
                   {s.subject.name}

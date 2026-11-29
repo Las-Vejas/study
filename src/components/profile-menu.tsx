@@ -13,8 +13,11 @@ import {
   PlugIcon,
   SettingsIcon,
   ShieldIcon,
+  PaletteIcon,
   SunIcon,
 } from "lucide-react";
+import { ACCENTS, isAccent } from "@/lib/accent";
+import { useAccent } from "@/components/appearance/use-accent";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -42,7 +45,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
     <span
       aria-hidden
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary",
+        "flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground",
         className,
       )}
     >
@@ -59,6 +62,7 @@ export function ProfileMenu({ variant }: { variant: "card" | "icon" }) {
   const user = useUser();
   const router = useRouter();
   const { theme, setTheme } = useTheme();
+  const [accent, setAccent] = useAccent();
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -72,15 +76,15 @@ export function ProfileMenu({ variant }: { variant: "card" | "icon" }) {
         {variant === "card" ? (
           <button
             type="button"
-            className="flex w-full items-center gap-3 rounded-xl border bg-card p-2.5 text-left transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-muted"
+            className="flex w-full items-center gap-3 rounded-xl bg-sidebar-accent p-2.5 text-left text-sidebar-foreground transition-colors outline-none hover:bg-[#242424] focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-[#242424]"
             aria-label="Open profile menu"
           >
             <Avatar name={user.name} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">{user.name}</span>
-              <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
+              <span className="block truncate text-xs text-sidebar-muted">{user.email}</span>
             </span>
-            <ChevronsUpDownIcon className="size-4 shrink-0 text-muted-foreground" />
+            <ChevronsUpDownIcon className="size-4 shrink-0 text-sidebar-muted" />
           </button>
         ) : (
           <button
@@ -152,6 +156,29 @@ export function ProfileMenu({ variant }: { variant: "card" | "icon" }) {
                 <MonitorIcon /> System
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <PaletteIcon /> Accent
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup value={accent} onValueChange={(v) => isAccent(v) && setAccent(v)}>
+              {ACCENTS.map((a) => (
+                <DropdownMenuRadioItem key={a.id} value={a.id}>
+                  <span
+                    aria-hidden
+                    className="size-3.5 shrink-0 rounded-full bg-(--sw) dark:bg-(--sw-dark)"
+                    style={{ "--sw": a.swatch, "--sw-dark": a.swatchDark } as React.CSSProperties}
+                  />
+                  {a.label}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/settings?tab=appearance">More appearance settings</Link>
+            </DropdownMenuItem>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
         <DropdownMenuSeparator />

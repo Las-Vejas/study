@@ -39,7 +39,7 @@ export default async function QuizPage() {
             {quizzes.length === 0 ? (
               <EmptyState title="No quizzes yet" description="Ask Claude for a quiz on your weakest topics, or extract one from a past paper in the Claude inbox." />
             ) : (
-              <ul className="divide-y">
+              <ul className="band-list">
                 {quizzes.map((q) => {
                   const last = q.attempts[0];
                   return (

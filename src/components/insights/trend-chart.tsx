@@ -15,7 +15,7 @@ function weekLabel(key: string) {
 
 function TooltipBox({ point }: { point: TrendPoint }) {
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-sm">
+    <div className="bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg">
       <p className="font-medium">Week of {weekLabel(point.weekStart)}</p>
       <p className="text-muted-foreground">
         {point.averagePercent === null ? "No questions" : `${point.averagePercent}% average`} · {point.questions} question

@@ -10,7 +10,7 @@ export default function DataPage() {
     <>
       <PageHeader title="Data" description="Export everything to CSV, or import a CSV in the same format." />
       <ImportExport />
-      <details className="mt-6 rounded-xl border bg-card p-4 text-sm">
+      <details className="mt-6 rounded-2xl bg-card p-5 text-sm">
         <summary className="cursor-pointer font-medium">CSV format</summary>
         <div className="mt-3 space-y-2 text-muted-foreground">
           <p>
@@ -18,7 +18,7 @@ export default function DataPage() {
             <code>paper</code> or <code>question</code>. Rows refer to subjects by name, topics by number and papers
             by code. A subject must appear (in the file or the database) before its topics, papers and questions.
           </p>
-          <p className="font-mono text-xs break-all">{CSV_COLUMNS.join(",")}</p>
+          <code className="block font-mono text-xs break-all">{CSV_COLUMNS.join(",")}</code>
         </div>
       </details>
     </>

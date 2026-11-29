@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppearancePanel } from "@/components/appearance/appearance-panel";
 import { PageHeader } from "@/components/page-header";
 import { ConnectionsPanel, type ConnectionItem } from "@/components/settings/connections-panel";
 import { ProfileForm } from "@/components/settings/profile-form";
@@ -58,6 +59,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </div>
       ),
     },
+    { key: "appearance", label: "Appearance", content: <AppearancePanel /> },
     {
       key: "security",
       label: "Security",

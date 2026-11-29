@@ -55,7 +55,7 @@ export default async function FilesPage({ searchParams }: PageProps<"/files">) {
                 <Link
                   key={r ?? "all"}
                   href={r ? `/files?role=${r}` : "/files"}
-                  className={cn("rounded-full border px-2.5 py-1 text-muted-foreground", role === r && "border-primary bg-primary/10 text-primary")}
+                  className={cn("rounded-full bg-muted px-2.5 py-1 text-muted-foreground transition-colors hover:text-foreground", role === r && "bg-foreground text-background hover:text-background")}
                 >
                   {r ? FILE_ROLE_LABELS[r] : "All"}
                 </Link>

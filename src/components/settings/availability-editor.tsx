@@ -47,7 +47,7 @@ export function AvailabilityEditor({ initial, timeZone }: { initial: Window[]; t
               <span className="pt-2 text-sm font-medium">{DAYS[di]}</span>
               <div className="flex flex-wrap items-center gap-2">
                 {rows.map(({ w, i }) => (
-                  <span key={i} className="flex items-center gap-1 rounded-lg border p-1 text-sm">
+                  <span key={i} className="flex items-center gap-1 rounded-lg bg-muted p-1 text-sm">
                     <input aria-label={`${DAYS[di]} start`} type="time" value={w.start} onChange={(e) => update(i, { start: e.target.value })} className="bg-transparent px-1" />
                     –
                     <input aria-label={`${DAYS[di]} end`} type="time" value={w.end} onChange={(e) => update(i, { end: e.target.value })} className="bg-transparent px-1" />

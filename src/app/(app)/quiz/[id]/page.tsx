@@ -62,7 +62,7 @@ export default async function QuizDetail({ params }: PageProps<"/quiz/[id]">) {
             {quiz.attempts.length === 0 ? (
               <p className="text-sm text-muted-foreground">Not taken yet.</p>
             ) : (
-              <ul className="divide-y text-sm">
+              <ul className="band-list text-sm">
                 {quiz.attempts.map((a) => (
                   <li key={a.id}>
                     <Link href={`/quiz/attempt/${a.id}`} className="flex items-center justify-between py-2 hover:underline">

@@ -163,13 +163,13 @@ export function ConnectionsPanel({
           {tokens.length === 0 ? (
             <p className="text-sm text-muted-foreground">No tokens yet.</p>
           ) : (
-            <ul className="divide-y">
+            <ul className="band-list">
               {tokens.map((t) => (
                 <li key={t.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">{t.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      <span className="font-mono">{t.prefix}…</span> · created {formatDate(t.createdAt, timeZone)} ·{" "}
+                      <code>{t.prefix}…</code> · created {formatDate(t.createdAt, timeZone)} ·{" "}
                       {t.lastUsedAt ? `last used ${formatDateTime(t.lastUsedAt, timeZone)}` : "never used"} ·{" "}
                       {t.expiresAt ? `expires ${formatDate(t.expiresAt, timeZone)}` : "never expires"}
                     </p>
@@ -194,7 +194,7 @@ export function ConnectionsPanel({
           {connections.length === 0 ? (
             <p className="text-sm text-muted-foreground">No apps connected.</p>
           ) : (
-            <ul className="divide-y">
+            <ul className="band-list">
               {connections.map((c) => (
                 <li key={c.clientId} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">

@@ -40,10 +40,10 @@ export async function InsightsSection({
             <Card>
               <CardHeader>
                 <CardDescription>Current streak</CardDescription>
-                <CardTitle className="flex items-center gap-2 text-3xl tabular-nums">
+                <CardTitle className="flex items-center gap-2 figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)]">
                   {insights.streak.current}
                   <span className="text-base font-normal text-muted-foreground">day{insights.streak.current === 1 ? "" : "s"}</span>
-                  {insights.streak.current >= 3 && <FlameIcon className="size-5 text-amber-500" aria-label="On a streak" />}
+                  {insights.streak.current >= 3 && <FlameIcon className="size-6 text-primary" aria-label="On a streak" />}
                 </CardTitle>
                 <p className="text-xs text-muted-foreground">Days in a row with at least one question</p>
               </CardHeader>
@@ -51,14 +51,14 @@ export async function InsightsSection({
             <Card>
               <CardHeader>
                 <CardDescription>Longest streak</CardDescription>
-                <CardTitle className="text-3xl tabular-nums">{insights.streak.longest}</CardTitle>
+                <CardTitle className="figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)]">{insights.streak.longest}</CardTitle>
                 <p className="text-xs text-muted-foreground">days</p>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader>
                 <CardDescription>Active days</CardDescription>
-                <CardTitle className="text-3xl tabular-nums">{insights.streak.activeDaysLast30}</CardTitle>
+                <CardTitle className="figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)]">{insights.streak.activeDaysLast30}</CardTitle>
                 <p className="text-xs text-muted-foreground">in the last 30 days</p>
               </CardHeader>
             </Card>
@@ -167,7 +167,7 @@ export async function InsightsSection({
               ) : (
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {insights.staleTopics.slice(0, 10).map((t) => (
-                    <li key={t.topicId} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm">
+                    <li key={t.topicId} className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2 text-sm">
                       <Link href={`/topics/${t.topicId}`} className="truncate hover:underline">
                         {t.number}. {t.name}
                       </Link>
@@ -223,7 +223,7 @@ function ChangeRow({
   const Icon = up ? TrendingUpIcon : TrendingDownIcon;
   return (
     <div className="flex items-center gap-3 text-sm">
-      <Icon className={`size-4 shrink-0 ${up ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`} aria-label={up ? "Improving" : "Slipping"} />
+      <Icon className={`size-4 shrink-0 ${up ? "text-positive" : "text-primary"}`} aria-label={up ? "Improving" : "Slipping"} />
       <Link href={`/topics/${topicId}`} className="min-w-0 flex-1 truncate hover:underline">
         {number}. {name}
       </Link>

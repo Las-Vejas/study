@@ -2,6 +2,7 @@
 
 import { useCatalog } from "@/components/catalog-context";
 import { TopicCombobox } from "@/components/topic-combobox";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,7 @@ export function SubjectTopicPicker({
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${idPrefix}-topic`}>Topic{topicOptional ? " (optional)" : ""}</Label>
-        <div className="flex gap-2">
+        <div className="flex min-w-0 items-center gap-1">
           <TopicCombobox
             id={`${idPrefix}-topic`}
             topics={subject?.topics ?? []}
@@ -55,9 +56,9 @@ export function SubjectTopicPicker({
             placeholder={topicOptional ? "Any topic" : "Choose a topic"}
           />
           {topicOptional && topicId && (
-            <button type="button" className="shrink-0 text-xs text-muted-foreground hover:underline" onClick={() => onChange({ subjectId, topicId: null })}>
+            <Button type="button" variant="ghost" size="sm" className="shrink-0 text-muted-foreground" onClick={() => onChange({ subjectId, topicId: null })}>
               Clear
-            </button>
+            </Button>
           )}
         </div>
       </div>

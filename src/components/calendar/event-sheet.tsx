@@ -93,7 +93,7 @@ export function EventSheet({ event, onClose, onChanged }: { event: CalendarEvent
                       </div>
                     )}
                     {!b.proposed && (
-                      <div className="flex flex-wrap gap-2 border-t pt-3">
+                      <div className="flex flex-wrap gap-2 pt-3">
                         <span className="w-full text-xs text-muted-foreground">Set the status by hand</span>
                         {(["DONE", "PARTLY_DONE", "SKIPPED"] as const).map((s) => (
                           <Button
@@ -114,7 +114,7 @@ export function EventSheet({ event, onClose, onChanged }: { event: CalendarEvent
                       </div>
                     )}
                     {!b.proposed && (
-                      <div className="flex flex-wrap gap-2 border-t pt-3">
+                      <div className="flex flex-wrap gap-2 pt-3">
                         <Button size="sm" variant="ghost" className="text-destructive" disabled={busy} onClick={() => act(() => api(`/api/blocks/${b.id}?scope=one`, { method: "DELETE" }), "Block deleted")}>
                           Delete
                         </Button>

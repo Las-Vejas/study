@@ -5,7 +5,7 @@ import { formatDuration } from "@/lib/timer";
 
 function Tip({ title, seconds }: { title: string; seconds: number }) {
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-sm">
+    <div className="bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg">
       <p className="font-medium">{title}</p>
       <p className="text-muted-foreground">{formatDuration(seconds)} studied</p>
     </div>

@@ -67,7 +67,7 @@ export default async function TestPage({ params }: PageProps<"/tests/[id]">) {
               {test.status === "completed" ? "Result" : "Status"}
             </CardDescription>
             <CardTitle
-              className={`text-3xl tabular-nums ${scoreTone(test.totals.percent)}`}
+              className={`figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)] ${scoreTone(test.totals.percent)}`}
             >
               {test.status === "completed"
                 ? formatPercent(test.totals.percent)

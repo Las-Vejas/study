@@ -104,7 +104,7 @@ export function TopicsManager({ subjectId, topics }: { subjectId: string; topics
           }
         />
       ) : (
-        <div className="rounded-xl border bg-card">
+        <div className="rounded-2xl bg-card">
           <Table>
             <TableHeader>
               <TableRow>

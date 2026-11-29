@@ -73,7 +73,7 @@ export function PapersManager({ subjectId, papers }: { subjectId: string; papers
           }
         />
       ) : (
-        <div className="rounded-xl border bg-card">
+        <div className="rounded-2xl bg-card">
           <Table>
             <TableHeader>
               <TableRow>

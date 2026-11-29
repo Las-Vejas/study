@@ -10,6 +10,7 @@ import { countdown, TEST_KIND_LABELS } from "@/lib/grades";
 import { formatDateTime } from "@/lib/timezone";
 import { requireUser } from "@/server/auth";
 import { listTests, type TestView } from "@/server/services/tests";
+import { subjectColour } from "@/lib/subject-colour";
 
 export const metadata: Metadata = { title: "Tests" };
 
@@ -17,7 +18,7 @@ function Row({ t, tz }: { t: TestView; tz: string }) {
   return (
     <li>
       <Link href={`/tests/${t.id}`} className="flex items-center gap-3 rounded-lg px-2 py-3 hover:bg-muted/50">
-        <span className="size-2.5 shrink-0 rounded-full" style={{ background: t.subject.colour ?? "var(--primary)" }} />
+        <span className="size-2.5 shrink-0 rounded-full" style={{ background: subjectColour(t.subject) }} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{t.title}</span>
           <span className="block truncate text-xs text-muted-foreground">
@@ -61,7 +62,7 @@ export default async function TestsPage() {
               <CardTitle>Upcoming</CardTitle>
             </CardHeader>
             <CardContent>
-              {upcoming.length === 0 ? <p className="text-sm text-muted-foreground">Nothing coming up.</p> : <ul className="divide-y">{upcoming.map((t) => <Row key={t.id} t={t} tz={user.timeZone} />)}</ul>}
+              {upcoming.length === 0 ? <p className="text-sm text-muted-foreground">Nothing coming up.</p> : <ul className="band-list">{upcoming.map((t) => <Row key={t.id} t={t} tz={user.timeZone} />)}</ul>}
             </CardContent>
           </Card>
           <Card>
@@ -69,7 +70,7 @@ export default async function TestsPage() {
               <CardTitle>Results</CardTitle>
             </CardHeader>
             <CardContent>
-              {completed.length === 0 ? <p className="text-sm text-muted-foreground">No results yet.</p> : <ul className="divide-y">{completed.map((t) => <Row key={t.id} t={t} tz={user.timeZone} />)}</ul>}
+              {completed.length === 0 ? <p className="text-sm text-muted-foreground">No results yet.</p> : <ul className="band-list">{completed.map((t) => <Row key={t.id} t={t} tz={user.timeZone} />)}</ul>}
             </CardContent>
           </Card>
         </div>

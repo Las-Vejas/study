@@ -15,6 +15,7 @@ import { api } from "@/lib/client-api";
 import { MISTAKE_LABELS } from "@/lib/constants";
 import { formatDate, scorePercent, scoreTone } from "@/lib/format";
 import type { QuestionRow } from "@/lib/types";
+import { subjectColour } from "@/lib/subject-colour";
 
 export function QuestionsTable({ questions, showSubject = true }: { questions: QuestionRow[]; showSubject?: boolean }) {
   const router = useRouter();
@@ -35,7 +36,7 @@ export function QuestionsTable({ questions, showSubject = true }: { questions: Q
 
   return (
     <>
-      <div className="rounded-xl border bg-card">
+      <div className="rounded-2xl bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -66,7 +67,7 @@ export function QuestionsTable({ questions, showSubject = true }: { questions: Q
                     <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                       {showSubject && (
                         <span className="inline-flex items-center gap-1">
-                          <span className="size-2 rounded-full" style={{ background: q.subject.colour ?? "var(--primary)" }} />
+                          <span className="size-2 rounded-full" style={{ background: subjectColour(q.subject) }} />
                           {q.subject.name}
                         </span>
                       )}

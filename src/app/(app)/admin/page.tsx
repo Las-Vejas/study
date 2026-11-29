@@ -94,7 +94,7 @@ export default async function AdminPage() {
           label="Failed sign-ins"
           value={failedLogins}
           hint="Last 24 hours"
-          tone={failedLogins >= 10 ? "text-red-600 dark:text-red-400" : undefined}
+          tone={failedLogins >= 10 ? "text-destructive" : undefined}
         />
       </div>
 
@@ -179,7 +179,7 @@ export default async function AdminPage() {
                       <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(a.createdAt, tz)}</TableCell>
                       <TableCell className="max-w-40 truncate">{a.email ?? "—"}</TableCell>
                       <TableCell className="whitespace-normal">
-                        <span className={a.action === "auth.login_failed" ? "text-red-600 dark:text-red-400" : undefined}>
+                        <span className={a.action === "auth.login_failed" ? "text-destructive" : undefined}>
                           {ACTION_LABELS[a.action] ?? a.action}
                         </span>
                         {a.detail && <span className="text-muted-foreground"> · {a.detail}</span>}
@@ -201,7 +201,7 @@ export default async function AdminPage() {
             {clients.length === 0 ? (
               <p className="text-sm text-muted-foreground">None yet.</p>
             ) : (
-              <ul className="divide-y text-sm">
+              <ul className="band-list text-sm">
                 {clients.map((c) => (
                   <li key={c.id} className="py-2">
                     <p className="font-medium">{c.name}</p>
@@ -228,7 +228,7 @@ function Stat({ label, value, hint, tone }: { label: string; value: number; hint
     <Card>
       <CardHeader>
         <CardDescription>{label}</CardDescription>
-        <CardTitle className={`text-3xl tabular-nums ${tone ?? ""}`}>{value}</CardTitle>
+        <CardTitle className={`figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)] ${tone ?? ""}`}>{value}</CardTitle>
         <p className="text-xs text-muted-foreground">{hint}</p>
       </CardHeader>
     </Card>

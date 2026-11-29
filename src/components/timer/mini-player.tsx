@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { PauseIcon, PlayIcon, SkipForwardIcon, SquareIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatClock, MODE_LABELS, PHASE_LABELS } from "@/lib/timer";
+import { ClockDigits } from "./clock-digits";
 import { cn } from "@/lib/utils";
 import { useTimer } from "./timer-provider";
 
@@ -28,8 +29,8 @@ export function MiniPlayer({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-xl border bg-card p-2 pl-3 shadow-sm",
-        isBreak && "border-emerald-300 dark:border-emerald-800",
+        "flex min-w-0 items-center gap-1 rounded-xl bg-card p-2 pl-3 text-card-foreground shadow-lg md:shadow-none",
+        isBreak && "bg-[color-mix(in_srgb,var(--positive)_22%,var(--card))]",
         className,
       )}
       role="region"
@@ -37,8 +38,8 @@ export function MiniPlayer({ className }: { className?: string }) {
     >
       <Link href="/timer" className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <span className={cn("font-mono text-lg font-semibold tabular-nums", state.status === "paused" && "text-muted-foreground")}>
-            {clock}
+          <span className={cn("figures text-2xl leading-none", state.status === "paused" && "text-muted-foreground")}>
+            <ClockDigits value={clock} />
           </span>
           <span className="truncate text-xs text-muted-foreground">{label}</span>
         </span>

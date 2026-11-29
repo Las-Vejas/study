@@ -117,7 +117,7 @@ export function SecurityPanel({ sessions }: { sessions: SessionItem[] }) {
           <CardDescription>Sessions last 30 days. Sign out any you do not recognise.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ul className="divide-y">
+          <ul className="band-list">
             {sessions.map((s) => (
               <li key={s.id} className="flex items-center gap-3 py-3">
                 <MonitorSmartphoneIcon className="size-5 shrink-0 text-muted-foreground" />

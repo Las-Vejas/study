@@ -18,6 +18,7 @@ import { AskClaudeButton } from "@/components/claude/ask-claude-button";
 import { BlockDialog } from "./block-dialog";
 import { EventSheet } from "./event-sheet";
 import { TestDialog } from "@/components/tests/test-dialog";
+import { subjectColour } from "@/lib/subject-colour";
 
 type View = "month" | "week" | "agenda";
 const AGENDA_DAYS = 30;
@@ -42,7 +43,7 @@ function EventChip({ event, tz, compact, onClick, asSpan }: { event: CalendarEve
     return (
       <Tag
         {...tagProps}
-        className="flex w-full items-center gap-1 truncate rounded-md border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-left text-xs font-medium text-rose-900 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-100"
+        className="flex w-full items-center gap-1 truncate rounded-md bg-foreground px-1.5 py-0.5 text-left text-xs font-medium text-background transition-opacity hover:opacity-85"
       >
         <ClipboardCheckIcon className="size-3 shrink-0" />
         <span className="truncate">
@@ -58,7 +59,7 @@ function EventChip({ event, tz, compact, onClick, asSpan }: { event: CalendarEve
       {...tagProps}
       className={cn("flex w-full items-center gap-1.5 truncate rounded-md border px-1.5 py-0.5 text-left text-xs", BLOCK_STATUS_CLASSES[b.status])}
     >
-      <span className="size-2 shrink-0 rounded-full" style={{ background: b.subject.colour ?? "var(--primary)" }} />
+      <span className="size-2 shrink-0 rounded-full" style={{ background: subjectColour(b.subject) }} />
       <span className="truncate">
         {!compact && `${time} `}
         {b.topic?.name ?? b.subject.name}
@@ -136,7 +137,7 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
   return (
     <div className="grid gap-4">
       {draftPlans.map((p) => (
-        <div key={p.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3 text-sm">
+        <div key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--primary)_14%,var(--card))] p-3.5 text-base">
           <SparklesIcon className="size-4 text-primary" />
           <span className="flex-1">
             Claude proposed <strong>{p.title}</strong> ({p.blocks} block{p.blocks === 1 ? "" : "s"}). Nothing is on your calendar until you accept it.
@@ -182,25 +183,25 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
       {error && <p className="text-sm text-destructive">{error}</p>}
 
       {view === "month" && (
-        <div className="overflow-hidden rounded-xl border bg-card">
-          <div className="grid grid-cols-7 border-b text-center text-xs text-muted-foreground">
+        <div className="overflow-hidden">
+          <div className="grid grid-cols-7 gap-1 text-center text-sm text-muted-foreground">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
               <div key={d} className="py-2">
                 {d}
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-7">
+          <div className="grid grid-cols-7 gap-1">
             {monthGridKeys(anchor).map((k) => {
               const inMonth = k.slice(0, 7) === anchor.slice(0, 7);
               const list = byDay.get(k) ?? [];
               return (
                 <div
                   key={k}
-                  className={cn("min-h-24 border-r border-b p-1 last:border-r-0 [&:nth-child(7n)]:border-r-0", !inMonth && "bg-muted/40")}
+                  className={cn("min-h-24 rounded-lg bg-card p-1.5", !inMonth && "bg-muted/40 text-muted-foreground")}
                   onDoubleClick={() => setCreating({ kind: "block", start: startAt(k) })}
                 >
-                  <div className={cn("mb-1 text-right text-xs", k === todayKey ? "font-semibold text-primary" : "text-muted-foreground")}>
+                  <div className={cn("mb-1 ml-auto w-fit rounded-full px-1.5 text-right figures text-lg leading-tight", k === todayKey ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
                     {Number(k.slice(8))}
                   </div>
                   <div className="grid gap-0.5">
@@ -223,7 +224,7 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
       {view === "week" && (
         <div className="grid gap-2 md:grid-cols-7">
           {Array.from({ length: 7 }, (_, i) => addDaysKey(weekStartKey(anchor), i)).map((k) => (
-            <div key={k} className={cn("min-h-40 rounded-xl border bg-card p-2", k === todayKey && "border-primary/50")}>
+            <div key={k} className={cn("min-h-40 rounded-xl bg-card p-2", k === todayKey && "bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))]")}>
               <div className="mb-2 flex items-center justify-between text-xs">
                 <span className={cn("font-medium", k === todayKey && "text-primary")}>{formatKey(k, { weekday: "short", day: "numeric" })}</span>
                 <button type="button" aria-label={`Add a block on ${k}`} className="text-muted-foreground hover:text-foreground" onClick={() => setCreating({ kind: "block", start: startAt(k) })}>
@@ -254,7 +255,7 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
                 <ul className="grid gap-1.5">
                   {(byDay.get(k) ?? []).map((e) => (
                     <li key={e.id}>
-                      <button type="button" onClick={() => setSelected(e)} className="flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left hover:bg-muted/50">
+                      <button type="button" onClick={() => setSelected(e)} className="flex w-full items-center gap-3 rounded-xl bg-card p-3 text-left transition-colors hover:bg-muted/50">
                         <span className="w-24 shrink-0 text-xs text-muted-foreground tabular-nums">
                           {formatTime(e.startsAt, tz)}–{formatTime(e.endsAt, tz)}
                         </span>

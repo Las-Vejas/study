@@ -38,7 +38,7 @@ export function TestChart({ series }: { series: SubjectSeries[] }) {
               if (!active || !payload?.length) return null;
               const p = payload[0].payload as { title: string; t: number; percent: number; grade: string | null; subject: string };
               return (
-                <div className="rounded-lg border bg-popover px-3 py-2 text-popover-foreground shadow-sm">
+                <div className="bg-popover px-3 py-2 text-popover-foreground shadow-lg">
                   <p className="font-medium">{p.title}</p>
                   <p className="text-muted-foreground">
                     {p.subject} · {fmt(p.t)} · {p.percent}%{p.grade ? ` · ${p.grade}` : ""}

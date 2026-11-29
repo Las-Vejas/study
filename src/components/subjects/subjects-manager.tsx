@@ -31,6 +31,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { api, ClientApiError } from "@/lib/client-api";
 import { subjectSchema, type SubjectInput } from "@/lib/validation";
+import { subjectColour } from "@/lib/subject-colour";
 
 export interface SubjectListItem {
   id: string;
@@ -101,7 +102,7 @@ export function SubjectsManager({ subjects }: { subjects: SubjectListItem[] }) {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 space-y-1">
                     <CardTitle className="flex items-center gap-2">
-                      <span className="size-3 shrink-0 rounded-full" style={{ background: s.colour ?? "var(--primary)" }} />
+                      <span className="size-3 shrink-0 rounded-full" style={{ background: subjectColour(s) }} />
                       <span className="truncate">{s.name}</span>
                     </CardTitle>
                     <CardDescription>

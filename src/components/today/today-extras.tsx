@@ -73,7 +73,7 @@ export async function TodayExtras({
                 or ask Claude for a revision plan.
               </p>
             ) : (
-              <ul className="divide-y">
+              <ul className="band-list">
                 {blocks.map((b) => (
                   <li key={b.id} className="flex items-center gap-3 py-2.5">
                     <span className="w-12 shrink-0 text-xs text-muted-foreground tabular-nums">
@@ -135,7 +135,7 @@ export async function TodayExtras({
                 .
               </p>
             ) : (
-              <ul className="divide-y">
+              <ul className="band-list">
                 {nextTests.map((t) => (
                   <li key={t.id}>
                     <Link
@@ -160,7 +160,7 @@ export async function TodayExtras({
             )}
             {completed.length > 0 && (
               <div>
-                <p className="mb-1 text-xs font-medium text-muted-foreground uppercase">
+                <p className="mb-1 text-base font-semibold">
                   Recent results
                 </p>
                 <ul className="grid gap-1">
@@ -200,7 +200,7 @@ export function DraftBanner({
   return drafts.map((p) => (
     <div
       key={p.id}
-      className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3 text-sm"
+      className="flex flex-wrap items-center gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--primary)_14%,var(--card))] p-3.5 pl-4 text-base"
     >
       <SparklesIcon className="size-4 text-primary" />
       <span className="flex-1">

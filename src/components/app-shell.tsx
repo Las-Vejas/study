@@ -54,21 +54,41 @@ function isActive(pathname: string, item: NavItem) {
   return [item.href, ...(item.also ?? [])].some((h) => pathname === h || pathname.startsWith(`${h}/`));
 }
 
-function NavLink({ item, pathname, onClick }: { item: NavItem; pathname: string; onClick?: () => void }) {
+function NavLink({
+  item,
+  pathname,
+  onClick,
+  tone = "sidebar",
+}: {
+  item: NavItem;
+  pathname: string;
+  onClick?: () => void;
+  tone?: "sidebar" | "sheet";
+}) {
   const Icon = item.icon;
+  const active = isActive(pathname, item);
   return (
     <Link
       href={item.href}
       onClick={onClick}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-        isActive(pathname, item) && "bg-primary/10 font-medium text-primary hover:bg-primary/10 hover:text-primary",
+        "group/nav flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] font-medium leading-snug transition-[background-color,color,padding] duration-200",
+        tone === "sidebar"
+          ? "text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        active &&
+          (tone === "sidebar"
+            ? "bg-sidebar-accent text-sidebar-foreground"
+            : "bg-muted text-foreground"),
       )}
     >
-      <Icon className="size-4" />
+      {tone === "sheet" && <Icon className="size-4" />}
       <span className="flex-1">{item.label}</span>
       {item.badge ? (
-        <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground tabular-nums">{item.badge}</span>
+        <span className="min-w-6 rounded-full bg-primary px-1.5 text-center font-sans text-xs leading-5 font-semibold text-primary-foreground tabular-nums">
+          {item.badge}
+        </span>
       ) : null}
     </Link>
   );
@@ -86,40 +106,37 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
   return (
     <div className="min-h-dvh md:pl-60">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r bg-sidebar md:flex">
-        <div className="flex h-14 items-center gap-2 px-5 font-semibold">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.svg" alt="" className="size-6" />
-          Study Tracker
-        </div>
+      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col bg-sidebar text-sidebar-foreground md:flex">
+        <Link href="/" className="flex items-baseline gap-1.5 px-6 pt-7 pb-6 font-heading text-[1.75rem] leading-none font-bold tracking-[-0.05em]">
+          Study<span className="size-2 translate-y-[-0.1em] self-end rounded-full bg-primary" aria-hidden />
+          <span className="sr-only">Tracker, today</span>
+        </Link>
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-2" aria-label="Main">
           {MAIN_NAV.map((item) => (
             <NavLink key={item.href} item={item} pathname={pathname} />
           ))}
           <NavLink item={inbox} pathname={pathname} />
-          <p className="mt-4 mb-1 px-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">More</p>
+          <div className="h-6" aria-hidden />
           {MORE_NAV.map((item) => (
             <NavLink key={item.href} item={item} pathname={pathname} />
           ))}
         </nav>
-        <div className="grid gap-2 p-3">
+        <div className="grid min-w-0 grid-cols-1 gap-2 p-3">
           <MiniPlayer />
           <ProfileMenu variant="card" />
         </div>
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/95 px-4 backdrop-blur md:hidden">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon.svg" alt="" className="size-6" />
-          Study Tracker
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-sidebar px-4 text-sidebar-foreground md:hidden">
+        <Link href="/" className="flex items-baseline gap-1 font-heading text-[1.5rem] leading-none font-bold tracking-[-0.05em]">
+          Study<span className="size-1.5 rounded-full bg-primary" aria-hidden />
         </Link>
-        <div className="flex items-center gap-2">
-          <Link href="/inbox" className="relative rounded-full p-1.5 text-muted-foreground" aria-label="Claude inbox">
+        <div className="flex items-center gap-3">
+          <Link href="/inbox" className="relative p-1.5 text-sidebar-foreground" aria-label="Claude inbox">
             <InboxIcon className="size-5" />
             {features.inboxCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+              <span className="absolute -top-1 -right-1.5 min-w-4 rounded-full bg-primary px-1 text-center text-[11px] leading-4 font-semibold text-primary-foreground">
                 {features.inboxCount}
               </span>
             )}
@@ -130,7 +147,7 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
 
       <OfflineBanner />
 
-      <main className={cn("mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 md:px-8 md:pt-8 md:pb-12", showMini ? "pb-44" : "pb-28")}>
+      <main data-page className={cn("mx-auto w-full max-w-6xl px-4 pt-7 sm:px-6 md:px-10 md:pt-12 md:pb-16", showMini ? "pb-44" : "pb-28")}>
         {children}
       </main>
 
@@ -143,7 +160,7 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
 
       {/* Mobile bottom navigation */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground md:hidden"
         aria-label="Main"
       >
         {MAIN_NAV.filter((n) => MOBILE_TABS.includes(n.href)).map((item) => (
@@ -151,8 +168,8 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
             key={item.href}
             href={item.href}
             className={cn(
-              "flex flex-col items-center gap-1 py-2 text-[11px] text-muted-foreground",
-              isActive(pathname, item) && "font-medium text-primary",
+              "relative flex flex-col items-center gap-1 py-2.5 text-xs text-sidebar-muted transition-colors active:scale-95",
+              isActive(pathname, item) && "text-sidebar-foreground after:absolute after:inset-x-7 after:top-0 after:h-[3px] after:rounded-b-full after:bg-primary",
             )}
           >
             <item.icon className="size-5" />
@@ -163,7 +180,10 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
           <SheetTrigger asChild>
             <button
               type="button"
-              className={cn("flex flex-col items-center gap-1 py-2 text-[11px] text-muted-foreground", moreActive && "font-medium text-primary")}
+              className={cn(
+                "relative flex flex-col items-center gap-1 py-2.5 text-xs text-sidebar-muted transition-colors active:scale-95",
+                moreActive && "text-sidebar-foreground after:absolute after:inset-x-7 after:top-0 after:h-[3px] after:rounded-b-full after:bg-primary",
+              )}
             >
               <MenuIcon className="size-5" />
               More
@@ -175,7 +195,7 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
             </SheetHeader>
             <nav className="grid gap-0.5 px-2" aria-label="More">
               {mobileMore.map((item) => (
-                <NavLink key={item.href} item={item} pathname={pathname} onClick={() => setMoreOpen(false)} />
+                <NavLink key={item.href} item={item} pathname={pathname} tone="sheet" onClick={() => setMoreOpen(false)} />
               ))}
             </nav>
           </SheetContent>

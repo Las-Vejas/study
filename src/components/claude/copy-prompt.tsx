@@ -24,7 +24,7 @@ export function CopyPrompt({ prompt, connected }: { prompt: string; connected: b
   }
   return (
     <div className="grid gap-3">
-      <pre className="rounded-lg border bg-muted/50 p-3 text-sm whitespace-pre-wrap" data-testid="claude-prompt">
+      <pre className="rounded-xl bg-muted p-4 text-sm whitespace-pre-wrap" data-testid="claude-prompt">
         {full}
       </pre>
       <div className="flex flex-wrap items-center gap-3">

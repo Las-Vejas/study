@@ -108,13 +108,13 @@ export function FileViewer({ file }: { file: ViewerFile }) {
               </li>
             ))}
           </ol>
-          <div className="order-1 overflow-hidden rounded-xl border bg-white md:order-2">
+          <div className="order-1 overflow-hidden rounded-xl bg-white md:order-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img key={page} src={`/api/files/${file.id}/pages/${page}?width=1400`} alt={`${file.name}, page ${page}`} className="mx-auto w-full max-w-4xl" data-testid="pdf-page" />
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-white">
+        <div className="overflow-hidden rounded-xl bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/api/files/${file.id}/content`} alt={file.name} className="mx-auto max-h-[85dvh] object-contain" />
         </div>

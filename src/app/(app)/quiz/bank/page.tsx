@@ -33,7 +33,7 @@ export default async function BankPage({ searchParams }: PageProps<"/quiz/bank">
               No questions yet. <Link className="underline" href="/quiz">Ask Claude for a quiz</Link> or extract one from a past paper.
             </p>
           ) : (
-            <ul className="divide-y">
+            <ul className="band-list">
               {questions.map((q) => (
                 <li key={q.id} className="flex items-start gap-3 py-3">
                   <div className="min-w-0 flex-1">

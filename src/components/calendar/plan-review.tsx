@@ -76,7 +76,7 @@ export function PlanReview({ plan }: { plan: Plan }) {
                 {plan.blocks
                   .filter((b) => dayKey(new Date(b.startsAt), tz) === d)
                   .map((b) => (
-                    <li key={b.id} className="flex items-start gap-3 rounded-lg border p-3">
+                    <li key={b.id} className="flex items-start gap-3 rounded-xl bg-muted p-3">
                       {draft && (
                         <Checkbox
                           className="mt-0.5"

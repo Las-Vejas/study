@@ -48,7 +48,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
             <Link
               key={v.key}
               href={href({ view: v.key })}
-              className={cn("rounded-md px-3 py-1.5 text-muted-foreground", view === v.key && "bg-background font-medium text-foreground shadow-sm")}
+              className={cn("rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground", view === v.key && "bg-card text-foreground")}
             >
               {v.label}
             </Link>
@@ -60,7 +60,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
               <Link
                 key={s ?? "all"}
                 href={href({ source: s })}
-                className={cn("rounded-full border px-2.5 py-1 text-muted-foreground", source === s && "border-primary bg-primary/10 text-primary")}
+                className={cn("rounded-full bg-muted px-2.5 py-1 text-muted-foreground transition-colors hover:text-foreground", source === s && "bg-foreground text-background hover:text-background")}
               >
                 {s ? QUESTION_SOURCE_LABELS[s] : "All sources"}
               </Link>

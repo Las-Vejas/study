@@ -19,7 +19,7 @@ export interface FileRow {
 export function FileList({ files, timeZone, showTest = true, empty = "No files yet." }: { files: FileRow[]; timeZone: string; showTest?: boolean; empty?: string }) {
   if (files.length === 0) return <p className="py-4 text-sm text-muted-foreground">{empty}</p>;
   return (
-    <ul className="divide-y">
+    <ul className="band-list">
       {files.map((f) => {
         const Icon = f.mimeType === "application/pdf" ? FileTextIcon : ImageIcon;
         return (

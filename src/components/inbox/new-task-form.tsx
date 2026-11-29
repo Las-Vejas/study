@@ -85,7 +85,7 @@ export function NewTaskForm({ files: initialFiles, tests, defaults }: { files: F
 
   return (
     <div className="grid gap-6">
-      {!online && <p className="text-sm text-amber-700 dark:text-amber-300">The Claude inbox needs a connection.</p>}
+      {!online && <p className="text-sm text-warning">The Claude inbox needs a connection.</p>}
       <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="What should Claude do?">
         {KINDS.map((k) => (
           <button
@@ -94,7 +94,7 @@ export function NewTaskForm({ files: initialFiles, tests, defaults }: { files: F
             role="radio"
             aria-checked={kind === k.kind}
             onClick={() => setKind(k.kind)}
-            className={cn("rounded-xl border bg-card p-4 text-left transition-colors hover:bg-muted/50", kind === k.kind && "border-primary ring-2 ring-primary/20")}
+            className={cn("rounded-xl bg-muted p-4 text-left transition-[background-color,transform] duration-150 hover:bg-secondary active:scale-[0.99]", kind === k.kind && "bg-[color-mix(in_srgb,var(--primary)_22%,var(--card))] hover:bg-[color-mix(in_srgb,var(--primary)_22%,var(--card))]")}
           >
             <p className="font-medium">{k.title}</p>
             <p className="mt-1 text-sm text-muted-foreground">{k.description}</p>
@@ -201,7 +201,7 @@ export function NewTaskForm({ files: initialFiles, tests, defaults }: { files: F
 function FilePicker({ files, selected, onToggle }: { files: FileOption[]; selected: Set<string>; onToggle: (id: string, on: boolean) => void }) {
   if (files.length === 0) return null;
   return (
-    <ul className="grid max-h-56 gap-1 overflow-y-auto rounded-lg border p-2">
+    <ul className="grid max-h-56 gap-1 overflow-y-auto rounded-xl bg-muted p-2">
       {files.map((f) => (
         <li key={f.id}>
           <label className="flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted/50">

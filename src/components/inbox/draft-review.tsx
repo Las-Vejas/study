@@ -102,7 +102,7 @@ export function DraftReview({ draft }: { draft: Draft }) {
       </CardHeader>
       <CardContent className="grid gap-4">
         {noScheme && (
-          <p className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+          <p className="flex items-start gap-2 rounded-xl bg-[color-mix(in_srgb,var(--warning)_18%,var(--card))] p-3 text-sm text-foreground">
             <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
             Some questions were marked without a mark scheme, so those marks are Claude&apos;s estimate.
           </p>
@@ -111,7 +111,7 @@ export function DraftReview({ draft }: { draft: Draft }) {
           {items.map((item) => {
             const subject = catalog.find((s) => s.id === item.subjectId);
             return (
-              <li key={item.id} className="rounded-xl border p-3" data-testid="draft-item">
+              <li key={item.id} className="rounded-xl bg-muted p-4" data-testid="draft-item">
                 <div className="flex flex-wrap items-center gap-2">
                   {pending && <Checkbox aria-label={`Include question ${item.questionNumber}`} checked={item.include} onCheckedChange={(c) => patch(item, { include: c === true })} />}
                   <span className="font-medium">Q{item.questionNumber}</span>
@@ -170,7 +170,7 @@ export function DraftReview({ draft }: { draft: Draft }) {
           })}
         </ul>
         {pending && (
-          <div className="grid gap-3 border-t pt-4">
+          <div className="grid gap-3 pt-4">
             {items.some((i) => !i.topicId && i.suggestedTopic) && (
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox checked={createTopics} onCheckedChange={(c) => setCreateTopics(c === true)} />

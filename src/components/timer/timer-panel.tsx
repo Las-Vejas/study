@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { notificationsSupported, requestNotifications, unlockAudio } from "@/lib/alerts";
 import { formatClock, MODE_LABELS, PHASE_LABELS, type TimerMode } from "@/lib/timer";
+import { ClockDigits } from "./clock-digits";
 import { cn } from "@/lib/utils";
 import { useTimer } from "./timer-provider";
 
@@ -45,19 +46,19 @@ function Ring({ progress, tone, children }: { progress: number; tone: "focus" | 
   const r = 120;
   const c = 2 * Math.PI * r;
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-72">
+    <div className="relative mx-auto aspect-square w-full max-w-80">
       <svg viewBox="0 0 260 260" className="size-full -rotate-90" aria-hidden>
-        <circle cx="130" cy="130" r={r} fill="none" strokeWidth="10" className="stroke-muted" />
+        <circle cx="130" cy="130" r={r} fill="none" strokeWidth="14" className="stroke-muted" />
         <circle
           cx="130"
           cy="130"
           r={r}
           fill="none"
-          strokeWidth="10"
-          strokeLinecap="round"
+          strokeWidth="14"
+          strokeLinecap="butt"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - Math.min(1, Math.max(0, progress)))}
-          className={cn("transition-[stroke-dashoffset] duration-500", tone === "break" ? "stroke-emerald-500" : "stroke-primary")}
+          className={cn("transition-[stroke-dashoffset] duration-500", tone === "break" ? "stroke-positive" : "stroke-primary")}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
@@ -117,12 +118,12 @@ export function TimerPanel({ settings, blocks, initialBlockId }: { settings: Set
           <Ring progress={progress} tone={running ? (isBreak ? "break" : "focus") : "idle"}>
             {running ? (
               <>
-                <span className="text-sm font-medium text-muted-foreground">
+                <span className="text-base text-muted-foreground">
                   {view.mode === "POMODORO" ? PHASE_LABELS[state.phase] : MODE_LABELS[view.mode]}
                   {state.status === "paused" && " · paused"}
                 </span>
-                <span className="font-mono text-5xl font-semibold tabular-nums sm:text-6xl" aria-live="off" data-testid="timer-clock">
-                  {view.mode === "STOPWATCH" ? formatClock(state.activeMs) : formatClock(state.remainingMs ?? 0)}
+                <span className="figures text-[5.5rem] leading-[0.9] sm:text-[6.5rem]" aria-live="off" data-testid="timer-clock">
+                  <ClockDigits value={view.mode === "STOPWATCH" ? formatClock(state.activeMs) : formatClock(state.remainingMs ?? 0)} />
                 </span>
                 <span className="mt-1 text-xs text-muted-foreground">
                   {state.status === "waiting"
@@ -147,13 +148,13 @@ export function TimerPanel({ settings, blocks, initialBlockId }: { settings: Set
               </>
             ) : (
               <>
-                <span className="text-sm text-muted-foreground">{MODE_LABELS[mode]}</span>
-                <span className="font-mono text-5xl font-semibold tabular-nums sm:text-6xl">
-                  {mode === "POMODORO"
+                <span className="text-base text-muted-foreground">{MODE_LABELS[mode]}</span>
+                <span className="figures text-[5.5rem] leading-[0.9] sm:text-[6.5rem]">
+                  <ClockDigits value={mode === "POMODORO"
                     ? formatClock(settings.workMinutes * 60_000)
                     : mode === "COUNTDOWN"
                       ? formatClock((Number(countdown) || 0) * 60_000)
-                      : "0:00"}
+                      : "0:00"} />
                 </span>
               </>
             )}

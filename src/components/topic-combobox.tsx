@@ -47,7 +47,7 @@ export function TopicCombobox({
           aria-expanded={open}
           aria-invalid={invalid}
           disabled={disabled}
-          className="w-full justify-between font-normal"
+          className="h-8 w-full min-w-0 flex-1 shrink justify-between rounded-lg border border-input bg-transparent px-2.5 font-normal hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30"
         >
           <span className={cn("truncate", !selected && "text-muted-foreground")}>
             {selected ? `${selected.number}. ${selected.name}` : placeholder}

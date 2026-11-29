@@ -49,7 +49,7 @@ export function DocsNav() {
             </li>
           ))}
         </ul>
-        <div className="mt-6 space-y-1 border-t pt-4 px-3 text-xs text-muted-foreground">
+        <div className="mt-6 space-y-1 pt-4 px-3 text-xs text-muted-foreground">
           <p className="font-medium text-foreground">For AI agents</p>
           <a className="block hover:text-foreground" href="/llms.txt">
             /llms.txt

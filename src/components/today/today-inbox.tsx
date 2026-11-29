@@ -10,13 +10,13 @@ export async function TodayInbox({ user, drafts }: { user: { id: string }; draft
   const [review, open] = await Promise.all([listTasks(user.id, { status: "NEEDS_REVIEW" }), listTasks(user.id, { status: "open" })]);
   if (drafts.length + review.length + open.length === 0) return null;
   return (
-    <div className="mt-6 grid gap-2">
+    <div className="mt-2 grid gap-2">
       <DraftBanner drafts={drafts} />
       {[...review, ...open].slice(0, 5).map((t) => (
-        <Link key={t.id} href={`/inbox/${t.id}`} className="flex items-center gap-3 rounded-xl border bg-card p-3 text-sm hover:bg-muted/50">
+        <Link key={t.id} href={`/inbox/${t.id}`} className="group flex items-center gap-3 rounded-2xl bg-card p-3.5 text-base transition-colors hover:bg-muted">
           <InboxIcon className="size-4 text-muted-foreground" />
           <span className="flex-1 truncate">
-            <span className="font-mono text-xs text-muted-foreground">{t.label}</span> {TASK_KIND_LABELS[t.kind]}
+            <span className="figures text-muted-foreground">{t.label}</span> {TASK_KIND_LABELS[t.kind]}
             {t.test ? ` · ${t.test.title}` : ""}
           </span>
           <Badge variant={t.status === "NEEDS_REVIEW" ? "default" : "outline"}>{TASK_STATUS_LABELS[t.status]}</Badge>

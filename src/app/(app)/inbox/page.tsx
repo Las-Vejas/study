@@ -18,11 +18,11 @@ type TaskList = Awaited<ReturnType<typeof listTasks>>;
 
 function TaskRows({ tasks, tz }: { tasks: TaskList; tz: string }) {
   return (
-    <ul className="divide-y">
+    <ul className="band-list">
       {tasks.map((t) => (
         <li key={t.id}>
           <Link href={`/inbox/${t.id}`} className="flex items-center gap-3 rounded-lg px-1 py-3 hover:bg-muted/50">
-            <span className="w-12 shrink-0 font-mono text-xs text-muted-foreground">{t.label}</span>
+            <span className="figures w-12 shrink-0 text-muted-foreground">{t.label}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">
                 {TASK_KIND_LABELS[t.kind]}

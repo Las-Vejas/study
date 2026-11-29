@@ -59,17 +59,17 @@ function OptionList({ q, picked, onPick, locked }: { q: AttemptQuestion; picked:
             disabled={locked}
             onClick={() => onPick(i)}
             className={cn(
-              "flex items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors",
-              !locked && "hover:bg-muted/50",
-              picked === i && !locked && "border-primary ring-2 ring-primary/20",
-              isRight && "border-emerald-400 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950",
-              isWrongPick && "border-red-400 bg-red-50 dark:border-red-800 dark:bg-red-950",
+              "flex items-start gap-3 rounded-xl bg-muted p-3 text-left text-base transition-[background-color,color,transform] duration-150 active:scale-[0.99]",
+              !locked && "hover:bg-secondary",
+              picked === i && !locked && "bg-[color-mix(in_srgb,var(--primary)_18%,var(--card))] ring-2 ring-primary hover:bg-[color-mix(in_srgb,var(--primary)_18%,var(--card))]",
+              isRight && "bg-[color-mix(in_srgb,var(--positive)_22%,var(--card))]",
+              isWrongPick && "bg-[color-mix(in_srgb,var(--destructive)_22%,var(--card))]",
             )}
           >
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium">{String.fromCharCode(65 + i)}</span>
+            <span className="flex size-6 shrink-0 items-center justify-center text-base font-semibold leading-none">{String.fromCharCode(65 + i)}</span>
             <span className="flex-1 whitespace-pre-wrap">{opt}</span>
-            {isRight && <CheckCircle2Icon className="size-5 text-emerald-600" aria-label="Right answer" />}
-            {isWrongPick && <XCircleIcon className="size-5 text-red-600" aria-label="Your answer" />}
+            {isRight && <CheckCircle2Icon className="size-5 text-positive" aria-label="Right answer" />}
+            {isWrongPick && <XCircleIcon className="size-5 text-destructive" aria-label="Your answer" />}
           </button>
         );
       })}
@@ -155,7 +155,7 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
         <Card>
           <CardHeader>
             <CardDescription>{pending ? "Multiple choice so far" : "Your score"}</CardDescription>
-            <CardTitle className="text-4xl tabular-nums" data-testid="quiz-score">
+            <CardTitle className="figures text-[clamp(3.5rem,2.5rem+3vw,5.5rem)] leading-none" data-testid="quiz-score">
               {attempt.score ?? 0}/{attempt.maxScore ?? 0}
             </CardTitle>
             {pending && (
@@ -239,13 +239,13 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
         <CardContent className="grid gap-4">
           {q.imageFileId && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api/files/${q.imageFileId}/content`} alt="" className="max-h-80 rounded-lg border object-contain" />
+            <img src={`/api/files/${q.imageFileId}/content`} alt="" className="max-h-80 rounded-xl bg-muted object-contain" />
           )}
           {q.type === "MCQ" ? (
             <>
               <OptionList q={q} picked={picked} onPick={setPicked} locked={locked} />
               {locked && q.answer && (
-                <p className={cn("rounded-lg p-3 text-sm", q.answer.correct ? "bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100" : "bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100")} role="status">
+                <p className={cn("rounded-xl p-3 text-sm", q.answer.correct ? "bg-[color-mix(in_srgb,var(--positive)_18%,var(--card))]" : "bg-[color-mix(in_srgb,var(--destructive)_18%,var(--card))]")} role="status">
                   <strong>{q.answer.correct === null ? "Saved." : q.answer.correct ? "Right." : "Not quite."}</strong> {q.explanation}
                 </p>
               )}

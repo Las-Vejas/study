@@ -78,7 +78,7 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
           <PlusIcon /> Add user
         </Button>
       </div>
-      <div className="rounded-xl border bg-card">
+      <div className="rounded-2xl bg-card">
         <Table>
           <TableHeader>
             <TableRow>

@@ -52,7 +52,7 @@ export default async function TopicDetailPage({ params }: PageProps<"/topics/[id
         <Card>
           <CardHeader>
             <CardDescription>Average score</CardDescription>
-            <CardTitle className={`text-3xl tabular-nums ${scoreTone(stats.averagePercent)}`}>
+            <CardTitle className={`figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)] ${scoreTone(stats.averagePercent)}`}>
               {formatPercent(stats.averagePercent)}
             </CardTitle>
             <Progress value={stats.averagePercent ?? 0} className="mt-2" aria-label="Average score" />
@@ -61,7 +61,7 @@ export default async function TopicDetailPage({ params }: PageProps<"/topics/[id
         <Card>
           <CardHeader>
             <CardDescription>Questions logged</CardDescription>
-            <CardTitle className="text-3xl tabular-nums">{stats.questions}</CardTitle>
+            <CardTitle className="figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)]">{stats.questions}</CardTitle>
             <p className="text-xs text-muted-foreground">
               {stats.gained} of {stats.marks} marks
             </p>

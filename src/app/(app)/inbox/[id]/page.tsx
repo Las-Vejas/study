@@ -83,7 +83,7 @@ export default async function TaskPage({ params }: PageProps<"/inbox/[id]">) {
             {task.instructions && <CardDescription className="whitespace-pre-wrap">Notes: {task.instructions}</CardDescription>}
           </CardHeader>
           <CardContent>
-            <ul className="divide-y">
+            <ul className="band-list">
               {task.files.map((f) => (
                 <li key={f.id}>
                   <Link href={`/files/${f.id}`} className="flex items-center gap-3 py-2 text-sm hover:underline">
