@@ -2009,6 +2009,24 @@
     "ast_hash": "d4fae183f3407df7e1802fb1931991da",
     "semantic_hash": ""
   },
+  ".claude/settings.json": {
+    "mtime": 1797524363.1190584,
+    "seen": 1797524482.9476957,
+    "ast_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a",
+    "semantic_hash": ""
+  },
+  ".claude/CLAUDE.md": {
+    "mtime": 1797524363.1190584,
+    "seen": 1797524482.9483995,
+    "ast_hash": "9b31786b637be3c13978bec4c2330752",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797524363.1190584,
+    "seen": 1797524482.9484031,
+    "ast_hash": "dfe5fa7939121e96d61b54077cc9ab84",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
     "mtime": 1797524336.0312662,
     "seen": 1797524351.2731164,
