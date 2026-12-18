@@ -43,7 +43,7 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
   const hasFilters = ["subject", "topic", "paper", "mistake", "min", "max", "sort"].some((k) => params.has(k));
 
   return (
-    <div className="mb-4 grid gap-3 rounded-2xl bg-card p-5 sm:grid-cols-2 lg:grid-cols-6">
+    <div className="mb-4 grid gap-3 rounded-2xl bg-card p-5 sm:grid-cols-2 lg:grid-cols-3">
       <Field label="Subject">
         <Select
           value={subjectId ?? ANY}
@@ -107,12 +107,14 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
           </SelectContent>
         </Select>
       </Field>
-      <form onSubmit={applyRange} className="grid gap-1.5">
+      <form onSubmit={applyRange} className="grid min-w-0 gap-1.5">
         <Label className="text-xs text-muted-foreground">Score range (%)</Label>
         <div className="flex items-center gap-1.5">
           <Input
             aria-label="Minimum score percent"
             type="number"
+            inputMode="numeric"
+            className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             min={0}
             max={100}
             placeholder="0"
@@ -124,6 +126,8 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
           <Input
             aria-label="Maximum score percent"
             type="number"
+            inputMode="numeric"
+            className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             min={0}
             max={100}
             placeholder="100"
@@ -166,7 +170,7 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-1.5">
+    <div className="grid min-w-0 gap-1.5">
       <Label className="text-xs text-muted-foreground">{label}</Label>
       {children}
     </div>

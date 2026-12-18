@@ -1,7 +1,7 @@
 # Graph Report - study  (2026-12-18)
 
 ## Corpus Check
-- 332 files · ~135,575 words
+- 332 files · ~135,585 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .example 1, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bec797e9`
+- Built from commit: `349bf3a7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -131,10 +131,10 @@
   prompts/pivot-study-companion.md → src/lib/calendar-ui.ts
 - `ctx()` --calls--> `effectiveScopes()`  [EXTRACTED]
   tests/unit/scopes.test.ts → src/lib/scopes.ts
-- `op()` --calls--> `defineOp()`  [EXTRACTED]
-  tests/unit/scopes.test.ts → src/server/ops/types.ts
 - `main()` --calls--> `hashPassword()`  [EXTRACTED]
   prisma/seed.ts → src/lib/password.ts
+- `op()` --calls--> `defineOp()`  [EXTRACTED]
+  tests/unit/scopes.test.ts → src/server/ops/types.ts
 - `createPaper()` --calls--> `ApiError`  [EXTRACTED]
   src/server/data.ts → src/server/api.ts
 
@@ -516,16 +516,16 @@ Nodes (4): How syncing works, Install it, Offline and the app, What works offlin
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `question-dialog.tsx`, `Badge`, `Card`, `connections-panel.tsx`, `csv.ts`, `requireUser`, `dependencies`, `login/route.ts`, `quiz-taker.tsx`, `Button`, `package.json`, `tests/[id]/page.tsx`, `api.ts`, `CardDescription`, `profile-menu.tsx`, `api`, `Button`, `db.ts`, `react`, `data.ts`, `timer-panel.tsx`, `docs.ts`, `offline/page.tsx`, `auth.ts`, `offline-timer.ts`, `(app)/layout.tsx`, `calendar-view.tsx`, `event-sheet.tsx`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **What connects `RFC-6749`, `RFC-7009`, `RFC-7591` to the rest of the system?**
   _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `question-dialog.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.12979591836734694 - nodes in this community are weakly interconnected._
 - **Why does `ApiError` connect `ApiError` to `data.ts`, `services/files.ts`, `Badge`, `marking.ts`, `admin-users.ts`, `api.ts`, `csv.ts`, `requireUser`, `validation.ts`, `oauth.ts`, `login/route.ts`, `tests/[id]/page.tsx`, `services/calendar.ts`, `api.ts`, `zod`, `services/timer.ts`, `db.ts`, `services/quiz.ts`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `services/files.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.12560975609756098 - nodes in this community are weakly interconnected._
 - **Why does `zod` connect `zod` to `data.ts`, `question-dialog.tsx`, `ops/study.ts`, `services/files.ts`, `marking.ts`, `api.ts`, `csv.ts`, `validation.ts`, `dependencies`, `package.json`, `quiz-figures.ts`, `services/calendar.ts`, `api.ts`, `getBaseUrl`, `ApiError`, `services/timer.ts`, `db.ts`, `services/quiz.ts`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **Should `Badge` be split into smaller, more focused modules?**
   _Cohesion score 0.1350806451612903 - nodes in this community are weakly interconnected._
