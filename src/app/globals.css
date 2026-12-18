@@ -39,6 +39,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -62,15 +63,19 @@
   --popover-foreground: #0a0a0a;
   --primary: #b11226;
   --primary-foreground: #ffffff;
+  /* The accent as text or a thin stroke: tuned for 4.5:1 on every surface, separate from the fill. */
+  --primary-text: #b11226;
   --secondary: #dededb;
   --secondary-foreground: #0a0a0a;
   --muted: #e2e2df;
   --muted-foreground: #55554f;
   --accent: #dededb;
   --accent-foreground: #0a0a0a;
-  --destructive: #b11226;
+  /* Errors are a warmer red than the crimson accent, so they never read as a call to action. */
+  --destructive: #c4261a;
   --border: #d4d4d0;
-  --input: #c6c6c1;
+  /* Control outlines: 3:1 against paper and card. */
+  --input: #85857f;
   --ring: #b11226;
   --positive: #2f6b3d;
   --warning: #8a6410;
@@ -88,7 +93,8 @@
   --sidebar-accent-foreground: #efefef;
   --sidebar-muted: #8c8c8c;
   --sidebar-border: #1c1c1c;
-  --sidebar-ring: #b11226;
+  /* Focus on the black sidebar needs a lighter tint than the paper ring. */
+  --sidebar-ring: #e5485d;
 }
 
 .dark {
@@ -101,15 +107,16 @@
   --popover-foreground: #efefef;
   --primary: #c8162e;
   --primary-foreground: #ffffff;
+  --primary-text: #ef5f72;
   --secondary: #222222;
   --secondary-foreground: #efefef;
   --muted: #1a1a1a;
   --muted-foreground: #9a9a9a;
   --accent: #222222;
   --accent-foreground: #efefef;
-  --destructive: #e5485d;
+  --destructive: #f26b5b;
   --border: #262626;
-  --input: #333333;
+  --input: #6e6e6e;
   --ring: #e5485d;
   --positive: #7fb88d;
   --warning: #d9b25a;
@@ -153,6 +160,10 @@
   }
   :focus-visible {
     outline-color: var(--ring);
+  }
+  /* Inside the always-dark sidebar and bars, every focus ring uses the sidebar's lighter tint. */
+  [data-sidebar] {
+    --ring: var(--sidebar-ring);
   }
 }
 
@@ -222,72 +233,80 @@ html .tabular-nums {
 :root[data-accent="tangerine"] {
   --primary: #c2410c;
   --primary-foreground: #ffffff;
+  --primary-text: #a33609;
   --ring: #c2410c;
   --chart-1: #c2410c;
   --chart-4: #f0a06e;
   --sidebar-primary: #c2410c;
-  --sidebar-ring: #c2410c;
+  --sidebar-ring: #f2753a;
 }
 :root.dark[data-accent="tangerine"] {
-  --primary: #d9480f;
+  --primary: #c2410c;
   --primary-foreground: #ffffff;
+  --primary-text: #f2753a;
   --ring: #f2753a;
   --chart-1: #f2753a;
   --chart-4: #f6b086;
-  --sidebar-primary: #d9480f;
+  --sidebar-primary: #c2410c;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-ring: #f2753a;
 }
 :root[data-accent="forest"] {
   --primary: #2f6b3d;
   --primary-foreground: #ffffff;
+  --primary-text: #2f6b3d;
   --ring: #2f6b3d;
   --chart-1: #2f6b3d;
   --chart-4: #8cc29a;
   --sidebar-primary: #2f6b3d;
-  --sidebar-ring: #2f6b3d;
+  --sidebar-ring: #6cbf83;
 }
 :root.dark[data-accent="forest"] {
-  --primary: #3d8a50;
+  --primary: #2e7540;
   --primary-foreground: #ffffff;
+  --primary-text: #6cbf83;
   --ring: #6cbf83;
   --chart-1: #6cbf83;
   --chart-4: #a5d6b1;
-  --sidebar-primary: #3d8a50;
+  --sidebar-primary: #2e7540;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-ring: #6cbf83;
 }
 :root[data-accent="teal"] {
   --primary: #0f766e;
   --primary-foreground: #ffffff;
+  --primary-text: #0c6a62;
   --ring: #0f766e;
   --chart-1: #0f766e;
   --chart-4: #7cc8c0;
   --sidebar-primary: #0f766e;
-  --sidebar-ring: #0f766e;
+  --sidebar-ring: #3fc1b3;
 }
 :root.dark[data-accent="teal"] {
-  --primary: #13897f;
+  --primary: #0e766d;
   --primary-foreground: #ffffff;
+  --primary-text: #3fc1b3;
   --ring: #3fc1b3;
   --chart-1: #3fc1b3;
   --chart-4: #8ad9cf;
-  --sidebar-primary: #13897f;
+  --sidebar-primary: #0e766d;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-ring: #3fc1b3;
 }
 :root[data-accent="cobalt"] {
   --primary: #1d4ed8;
   --primary-foreground: #ffffff;
+  --primary-text: #1d4ed8;
   --ring: #1d4ed8;
   --chart-1: #1d4ed8;
   --chart-4: #93aef5;
   --sidebar-primary: #1d4ed8;
-  --sidebar-ring: #1d4ed8;
+  --sidebar-ring: #6e93ff;
 }
 :root.dark[data-accent="cobalt"] {
   --primary: #2f5fe6;
   --primary-foreground: #ffffff;
+  --primary-text: #6e93ff;
   --ring: #6e93ff;
   --chart-1: #6e93ff;
   --chart-4: #a8bdff;
@@ -298,15 +317,17 @@ html .tabular-nums {
 :root[data-accent="plum"] {
   --primary: #86198f;
   --primary-foreground: #ffffff;
+  --primary-text: #86198f;
   --ring: #86198f;
   --chart-1: #86198f;
   --chart-4: #d58ad9;
   --sidebar-primary: #86198f;
-  --sidebar-ring: #86198f;
+  --sidebar-ring: #d062dc;
 }
 :root.dark[data-accent="plum"] {
   --primary: #a21caf;
   --primary-foreground: #ffffff;
+  --primary-text: #d062dc;
   --ring: #d062dc;
   --chart-1: #d062dc;
   --chart-4: #e3a2e7;
@@ -317,15 +338,19 @@ html .tabular-nums {
 :root[data-accent="graphite"] {
   --primary: #262626;
   --primary-foreground: #ffffff;
+  --primary-text: #262626;
   --ring: #262626;
   --chart-1: #262626;
   --chart-4: #a3a3a3;
-  --sidebar-primary: #262626;
-  --sidebar-ring: #262626;
+  /* Near-black on the black sidebar disappears: the sidebar takes the light grey. */
+  --sidebar-primary: #e5e5e5;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-ring: #e5e5e5;
 }
 :root.dark[data-accent="graphite"] {
   --primary: #e5e5e5;
   --primary-foreground: #0a0a0a;
+  --primary-text: #e5e5e5;
   --ring: #e5e5e5;
   --chart-1: #e5e5e5;
   --chart-4: #8c8c8c;

@@ -11,7 +11,7 @@ export default function DataPage() {
       <PageHeader title="Data" description="Export everything to CSV, or import a CSV in the same format." />
       <ImportExport />
       <details className="mt-6 rounded-2xl bg-card p-5 text-sm">
-        <summary className="cursor-pointer font-medium">CSV format</summary>
+        <summary className="-my-2 cursor-pointer rounded-md py-2 font-medium focus-visible:outline-2">CSV format</summary>
         <div className="mt-3 space-y-2 text-muted-foreground">
           <p>
             The first row is the header. The <code>type</code> column is <code>subject</code>, <code>topic</code>,{" "}

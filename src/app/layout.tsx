@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: "Study Tracker", template: "%s · Study Tracker" },
   description: "Study timer, calendar, tests, quizzes and marking with Claude.",
   icons: { icon: "/icon.svg", apple: "/icons/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "Study", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Study", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {
@@ -20,8 +20,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ebebe9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
 

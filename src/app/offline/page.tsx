@@ -15,7 +15,7 @@ export default function OfflinePage() {
         have viewed recently. New sessions, logged questions and quiz answers are saved on this device and sync when you reconnect.
       </p>
       <p className="text-sm text-muted-foreground">The Claude inbox, uploads and the admin pages need a connection.</p>
-      <Link href="/" className="text-sm font-medium text-primary underline">
+      <Link href="/" className="text-sm font-medium text-primary-text underline">
         Try again
       </Link>
     </main>

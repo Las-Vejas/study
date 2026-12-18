@@ -47,7 +47,7 @@ export function GoalCards({ progress }: { progress: TodayProgress }) {
           <CardTitle className="flex items-center gap-2 figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)]">
             {progress.streak.current}
             <span className="font-sans text-base font-normal tracking-normal text-muted-foreground">day{progress.streak.current === 1 ? "" : "s"}</span>
-            {progress.streak.current >= 3 && <FlameIcon className="size-6 text-primary" aria-label="On a streak" />}
+            {progress.streak.current >= 3 && <FlameIcon className="size-6 text-primary-text" aria-label="On a streak" />}
           </CardTitle>
         </CardHeader>
         <CardContent>

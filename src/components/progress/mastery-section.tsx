@@ -149,10 +149,10 @@ export async function MasterySection({
                 </TableHeader>
                 <TableBody>
                   {stats.topics.map((t) => (
-                    <TableRow key={t.topicId}>
+                    <TableRow key={t.topicId} className="relative">
                       <TableCell className="text-muted-foreground tabular-nums">{t.number}</TableCell>
                       <TableCell className="max-w-56 whitespace-normal">
-                        <Link href={`/topics/${t.topicId}`} className="hover:underline">
+                        <Link href={`/topics/${t.topicId}`} className="after:absolute after:inset-0 hover:underline">
                           {t.name}
                         </Link>
                         {t.level && (
@@ -185,9 +185,9 @@ export async function MasterySection({
               </TableHeader>
               <TableBody>
                 {stats.subjects.map((s) => (
-                  <TableRow key={s.subjectId}>
+                  <TableRow key={s.subjectId} className="relative">
                     <TableCell>
-                      <Link href={`/progress?subject=${s.subjectId}`} className="inline-flex items-center gap-2 hover:underline">
+                      <Link href={`/progress?subject=${s.subjectId}`} className="inline-flex items-center gap-2 after:absolute after:inset-0 hover:underline">
                         <span className="size-2.5 rounded-full" style={{ background: subjectColour(s) }} />
                         {s.name}
                       </Link>

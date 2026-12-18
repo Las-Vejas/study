@@ -41,7 +41,7 @@ export function DocsNav() {
                 href={hrefFor(d.slug)}
                 className={cn(
                   "block rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground",
-                  d.slug === current.slug && "bg-primary/10 font-medium text-primary hover:bg-primary/10 hover:text-primary",
+                  d.slug === current.slug && "bg-primary/10 font-medium text-primary-text hover:bg-primary/10 hover:text-primary-text",
                 )}
               >
                 {d.title}

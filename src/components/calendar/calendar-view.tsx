@@ -138,7 +138,7 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
     <div className="grid gap-4">
       {draftPlans.map((p) => (
         <div key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--primary)_14%,var(--card))] p-3.5 text-base">
-          <SparklesIcon className="size-4 text-primary" />
+          <SparklesIcon className="size-4 text-primary-text" />
           <span className="flex-1">
             Claude proposed <strong>{p.title}</strong> ({p.blocks} block{p.blocks === 1 ? "" : "s"}). Nothing is on your calendar until you accept it.
           </span>
@@ -161,15 +161,15 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
           </Button>
         </div>
         <h2 className="order-first w-full truncate text-lg font-semibold sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">{title}</h2>
-        <ToggleGroup type="single" variant="outline" size="sm" value={view} onValueChange={(v) => v && navigate(v as View, anchor)} aria-label="Calendar view">
+        <ToggleGroup className="order-2 sm:order-none" type="single" variant="outline" size="sm" value={view} onValueChange={(v) => v && navigate(v as View, anchor)} aria-label="Calendar view">
           <ToggleGroupItem value="month">Month</ToggleGroupItem>
           <ToggleGroupItem value="week">Week</ToggleGroupItem>
           <ToggleGroupItem value="agenda">Agenda</ToggleGroupItem>
         </ToggleGroup>
-        <AskClaudeButton kind="plan" label="Plan with Claude" variant="outline" size="sm" />
+        <AskClaudeButton className="order-2 sm:order-none" kind="plan" label="Plan with Claude" variant="outline" size="sm" />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm">
+            <Button size="sm" className="order-1 ml-auto sm:order-none sm:ml-0">
               <PlusIcon /> New
             </Button>
           </DropdownMenuTrigger>
@@ -226,7 +226,7 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
           {Array.from({ length: 7 }, (_, i) => addDaysKey(weekStartKey(anchor), i)).map((k) => (
             <div key={k} className={cn("min-h-40 rounded-xl bg-card p-2", k === todayKey && "bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))]")}>
               <div className="mb-2 flex items-center justify-between text-xs">
-                <span className={cn("font-medium", k === todayKey && "text-primary")}>{formatKey(k, { weekday: "short", day: "numeric" })}</span>
+                <span className={cn("font-medium", k === todayKey && "text-primary-text")}>{formatKey(k, { weekday: "short", day: "numeric" })}</span>
                 <button type="button" aria-label={`Add a block on ${k}`} className="text-muted-foreground hover:text-foreground" onClick={() => setCreating({ kind: "block", start: startAt(k) })}>
                   <PlusIcon className="size-3.5" />
                 </button>
@@ -248,7 +248,7 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
             .filter((k) => byDay.has(k))
             .map((k) => (
               <section key={k}>
-                <h3 className={cn("mb-2 text-sm font-medium", k === todayKey && "text-primary")}>
+                <h3 className={cn("mb-2 text-sm font-medium", k === todayKey && "text-primary-text")}>
                   {k === todayKey ? "Today, " : ""}
                   {formatKey(k, { weekday: "long", day: "numeric", month: "long" })}
                 </h3>
