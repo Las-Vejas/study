@@ -113,7 +113,7 @@ export function ConnectionsPanel({
           </CardTitle>
           <CardDescription>
             Let AI assistants such as Claude read your stats and log questions for you.{" "}
-            <Link href="/docs/mcp" className="text-primary underline-offset-4 hover:underline">
+            <Link href="/docs/mcp" className="text-primary-text underline-offset-4 hover:underline">
               Read the MCP docs
             </Link>
             .

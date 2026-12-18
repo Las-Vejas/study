@@ -1,9 +1,9 @@
 /** Accent colours the user can pick (Settings → Appearance). Stored per device in localStorage. */
 export const ACCENTS = [
   { id: "crimson", label: "Crimson", swatch: "#b11226", swatchDark: "#c8162e" },
-  { id: "tangerine", label: "Tangerine", swatch: "#c2410c", swatchDark: "#d9480f" },
-  { id: "forest", label: "Forest", swatch: "#2f6b3d", swatchDark: "#3d8a50" },
-  { id: "teal", label: "Teal", swatch: "#0f766e", swatchDark: "#13897f" },
+  { id: "tangerine", label: "Tangerine", swatch: "#c2410c", swatchDark: "#c2410c" },
+  { id: "forest", label: "Forest", swatch: "#2f6b3d", swatchDark: "#2e7540" },
+  { id: "teal", label: "Teal", swatch: "#0f766e", swatchDark: "#0e766d" },
   { id: "cobalt", label: "Cobalt", swatch: "#1d4ed8", swatchDark: "#2f5fe6" },
   { id: "plum", label: "Plum", swatch: "#86198f", swatchDark: "#a21caf" },
   { id: "graphite", label: "Graphite", swatch: "#262626", swatchDark: "#e5e5e5" },

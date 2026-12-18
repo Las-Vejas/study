@@ -25,7 +25,7 @@ export default async function AuthorizePage({ searchParams }: PageProps<"/oauth/
           <form method="post" action="/api/oauth/approve">
             {Object.entries(params).map(([k, v]) => (v !== undefined ? <input key={k} type="hidden" name={k} value={v} /> : null))}
             <CardHeader>
-              <ShieldCheckIcon className="mb-2 size-8 text-primary" />
+              <ShieldCheckIcon className="mb-2 size-8 text-primary-text" />
               <CardTitle className="text-xl">Allow {result.request.clientName} to use Study Tracker?</CardTitle>
               <CardDescription>
                 Signed in as {user.name} ({user.email}).

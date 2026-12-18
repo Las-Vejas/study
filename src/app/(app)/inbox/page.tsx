@@ -84,7 +84,7 @@ export default async function InboxPage() {
                 <TaskRows tasks={review} tz={user.timeZone} />
                 {plans.map((p) => (
                   <Link key={p.id} href={`/calendar/plans/${p.id}`} className="flex items-center gap-3 rounded-lg px-1 py-3 hover:bg-muted/50">
-                    <SparklesIcon className="size-4 text-primary" />
+                    <SparklesIcon className="size-4 text-primary-text" />
                     <span className="flex-1 text-sm font-medium">Revision plan: {p.title}</span>
                     <Badge>{p.blocks.length} blocks</Badge>
                   </Link>

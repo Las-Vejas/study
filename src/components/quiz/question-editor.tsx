@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { SubjectTopicPicker } from "@/components/subject-topic-picker";
 import { useCatalog } from "@/components/catalog-context";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -33,7 +33,7 @@ export interface BankQuestion {
 }
 
 /** Write a bank question, or edit any question (including Claude's). */
-export function QuestionEditor({ question, trigger }: { question?: BankQuestion; trigger?: React.ReactNode }) {
+export function QuestionEditor({ question, trigger }: { question?: BankQuestion; trigger?: React.ReactElement }) {
   const router = useRouter();
   const catalog = useCatalog();
   const [open, setOpen] = useState(false);
@@ -77,14 +77,14 @@ export function QuestionEditor({ question, trigger }: { question?: BankQuestion;
 
   return (
     <>
-      <span onClick={() => setOpen(true)}>
-        {trigger ?? (
-          <Button variant="outline">
-            <PlusIcon /> New question
-          </Button>
-        )}
-      </span>
       <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          {trigger ?? (
+            <Button variant="outline">
+              <PlusIcon /> New question
+            </Button>
+          )}
+        </DialogTrigger>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
           <form onSubmit={save} className="grid gap-4">
             <DialogHeader>

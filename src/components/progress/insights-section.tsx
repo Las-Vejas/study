@@ -43,7 +43,7 @@ export async function InsightsSection({
                 <CardTitle className="flex items-center gap-2 figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)]">
                   {insights.streak.current}
                   <span className="text-base font-normal text-muted-foreground">day{insights.streak.current === 1 ? "" : "s"}</span>
-                  {insights.streak.current >= 3 && <FlameIcon className="size-6 text-primary" aria-label="On a streak" />}
+                  {insights.streak.current >= 3 && <FlameIcon className="size-6 text-primary-text" aria-label="On a streak" />}
                 </CardTitle>
                 <p className="text-xs text-muted-foreground">Days in a row with at least one question</p>
               </CardHeader>
@@ -223,7 +223,7 @@ function ChangeRow({
   const Icon = up ? TrendingUpIcon : TrendingDownIcon;
   return (
     <div className="flex items-center gap-3 text-sm">
-      <Icon className={`size-4 shrink-0 ${up ? "text-positive" : "text-primary"}`} aria-label={up ? "Improving" : "Slipping"} />
+      <Icon className={`size-4 shrink-0 ${up ? "text-positive" : "text-primary-text"}`} aria-label={up ? "Improving" : "Slipping"} />
       <Link href={`/topics/${topicId}`} className="min-w-0 flex-1 truncate hover:underline">
         {number}. {name}
       </Link>

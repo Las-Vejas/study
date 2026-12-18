@@ -5,7 +5,7 @@ import remarkGfm from "remark-gfm";
 /** Renders a docs page. Internal links use Next.js navigation. */
 export function Markdown({ children }: { children: string }) {
   return (
-    <div className="prose prose-sm sm:prose-base prose-neutral max-w-none dark:prose-invert prose-headings:scroll-mt-20 prose-headings:font-semibold prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-code:rounded prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none prose-pre:bg-muted prose-pre:text-foreground prose-table:text-sm prose-th:text-left">
+    <div className="prose prose-sm sm:prose-base prose-neutral max-w-none dark:prose-invert prose-headings:scroll-mt-20 prose-headings:font-semibold prose-a:text-primary-text prose-a:no-underline hover:prose-a:underline prose-code:rounded prose-code:bg-muted prose-code:px-1 prose-code:py-0.5 prose-code:font-normal prose-code:before:content-none prose-code:after:content-none prose-pre:bg-muted prose-pre:text-foreground prose-table:text-sm prose-th:text-left">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

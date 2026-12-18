@@ -202,7 +202,7 @@ export function DraftBanner({
       key={p.id}
       className="flex flex-wrap items-center gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--primary)_14%,var(--card))] p-3.5 pl-4 text-base"
     >
-      <SparklesIcon className="size-4 text-primary" />
+      <SparklesIcon className="size-4 text-primary-text" />
       <span className="flex-1">
         Claude proposed <strong>{p.title}</strong> ({p.blocks} blocks).
       </span>

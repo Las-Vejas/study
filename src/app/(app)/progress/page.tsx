@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { FilterLinks } from "@/components/filter-links";
 import { PageHeader } from "@/components/page-header";
 import { InsightsSection } from "@/components/progress/insights-section";
 import { MasterySection } from "@/components/progress/mastery-section";
@@ -7,7 +7,6 @@ import { StudyTimeSection } from "@/components/progress/study-time-section";
 import { TestsSection } from "@/components/progress/tests-section";
 import { SubjectSwitcher } from "@/components/subject-switcher";
 import { QUESTION_SOURCE_LABELS, QUESTION_SOURCES, type QuestionSourceValue } from "@/lib/constants";
-import { cn } from "@/lib/utils";
 import { requireUser } from "@/server/auth";
 import { db } from "@/server/db";
 
@@ -43,29 +42,21 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
         <SubjectSwitcher subjects={subjects} value={subjectId} allowAll />
       </PageHeader>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <nav className="inline-flex rounded-lg bg-muted p-1 text-sm" aria-label="Progress views">
-          {VIEWS.map((v) => (
-            <Link
-              key={v.key}
-              href={href({ view: v.key })}
-              className={cn("rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground", view === v.key && "bg-card text-foreground")}
-            >
-              {v.label}
-            </Link>
-          ))}
-        </nav>
+        <FilterLinks
+          variant="segmented"
+          label="Progress views"
+          items={VIEWS.map((v) => ({ key: v.key, href: href({ view: v.key }), label: v.label, active: view === v.key }))}
+        />
         {(view === "overview" || view === "insights") && (
-          <nav className="flex flex-wrap gap-1 text-xs" aria-label="Question source">
-            {[null, ...QUESTION_SOURCES].map((s) => (
-              <Link
-                key={s ?? "all"}
-                href={href({ source: s })}
-                className={cn("rounded-full bg-muted px-2.5 py-1 text-muted-foreground transition-colors hover:text-foreground", source === s && "bg-foreground text-background hover:text-background")}
-              >
-                {s ? QUESTION_SOURCE_LABELS[s] : "All sources"}
-              </Link>
-            ))}
-          </nav>
+          <FilterLinks
+            label="Question source"
+            items={[null, ...QUESTION_SOURCES].map((s) => ({
+              key: s ?? "all",
+              href: href({ source: s }),
+              label: s ? QUESTION_SOURCE_LABELS[s] : "All sources",
+              active: source === s,
+            }))}
+          />
         )}
       </div>
       {view === "overview" && <MasterySection user={user} subjects={subjects} subjectId={subjectId} source={source} />}

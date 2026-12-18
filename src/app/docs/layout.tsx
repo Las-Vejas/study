@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 export default function DocsLayout({ children }: LayoutProps<"/docs">) {
   return (
     <div className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-30 bg-sidebar text-sidebar-foreground">
+      <header data-sidebar className="sticky top-0 z-30 bg-sidebar text-sidebar-foreground">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/docs" className="flex items-center gap-2 font-semibold">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" className="size-6" />
-            Study Tracker <span className="font-normal text-muted-foreground">Docs</span>
+            Study Tracker <span className="font-normal text-sidebar-muted">Docs</span>
           </Link>
           <Button asChild size="sm" variant="outline">
             <Link href="/">Open the app</Link>

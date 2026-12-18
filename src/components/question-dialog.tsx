@@ -302,7 +302,7 @@ function QuestionForm({
               {subject && subject.topics.length === 0 && (
                 <p className="text-sm text-muted-foreground">
                   {subject.name} has no topics yet.{" "}
-                  <Link className="text-primary underline-offset-4 hover:underline" href={`/topics?subject=${subject.id}`} onClick={onDone}>
+                  <Link className="text-primary-text underline-offset-4 hover:underline" href={`/topics?subject=${subject.id}`} onClick={onDone}>
                     Add topics
                   </Link>
                 </p>

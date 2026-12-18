@@ -76,7 +76,7 @@ export function ProfileMenu({ variant }: { variant: "card" | "icon" }) {
         {variant === "card" ? (
           <button
             type="button"
-            className="flex w-full items-center gap-3 rounded-xl bg-sidebar-accent p-2.5 text-left text-sidebar-foreground transition-colors outline-none hover:bg-[#242424] focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-[#242424]"
+            className="flex w-full items-center gap-3 rounded-xl bg-sidebar-accent p-2.5 text-left text-sidebar-foreground transition-colors outline-none hover:bg-sidebar-foreground/10 focus-visible:ring-3 focus-visible:ring-ring data-[state=open]:bg-sidebar-foreground/10"
             aria-label="Open profile menu"
           >
             <Avatar name={user.name} />
@@ -89,7 +89,7 @@ export function ProfileMenu({ variant }: { variant: "card" | "icon" }) {
         ) : (
           <button
             type="button"
-            className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring pointer-coarse:p-1"
             aria-label="Open profile menu"
           >
             <Avatar name={user.name} />

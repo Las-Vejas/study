@@ -73,7 +73,7 @@ function NavLink({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group/nav flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] font-medium leading-snug transition-[background-color,color,padding] duration-200",
+        "group/nav flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] font-medium leading-snug transition-[background-color,color,padding] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2",
         tone === "sidebar"
           ? "text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -86,7 +86,12 @@ function NavLink({
       {tone === "sheet" && <Icon className="size-4" />}
       <span className="flex-1">{item.label}</span>
       {item.badge ? (
-        <span className="min-w-6 rounded-full bg-primary px-1.5 text-center font-sans text-xs leading-5 font-semibold text-primary-foreground tabular-nums">
+        <span
+          className={cn(
+            "min-w-6 rounded-full px-1.5 text-center font-sans text-xs leading-5 font-semibold tabular-nums",
+            tone === "sidebar" ? "bg-sidebar-primary text-sidebar-primary-foreground" : "bg-primary text-primary-foreground",
+          )}
+        >
           {item.badge}
         </span>
       ) : null}
@@ -106,9 +111,9 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
   return (
     <div className="min-h-dvh md:pl-60">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col bg-sidebar text-sidebar-foreground md:flex">
+      <aside data-sidebar className="fixed inset-y-0 left-0 hidden w-60 flex-col bg-sidebar text-sidebar-foreground md:flex">
         <Link href="/" className="flex items-baseline gap-1.5 px-6 pt-7 pb-6 font-heading text-[1.75rem] leading-none font-bold tracking-[-0.05em]">
-          Study<span className="size-2 translate-y-[-0.1em] self-end rounded-full bg-primary" aria-hidden />
+          Study<span className="size-2 translate-y-[-0.1em] self-end rounded-full bg-sidebar-primary" aria-hidden />
           <span className="sr-only">Tracker, today</span>
         </Link>
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-2" aria-label="Main">
@@ -128,15 +133,15 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-sidebar px-4 text-sidebar-foreground md:hidden">
+      <header data-sidebar className="sticky top-0 z-30 flex h-14 items-center justify-between bg-sidebar px-4 text-sidebar-foreground md:hidden">
         <Link href="/" className="flex items-baseline gap-1 font-heading text-[1.5rem] leading-none font-bold tracking-[-0.05em]">
-          Study<span className="size-1.5 rounded-full bg-primary" aria-hidden />
+          Study<span className="size-1.5 rounded-full bg-sidebar-primary" aria-hidden />
         </Link>
         <div className="flex items-center gap-3">
-          <Link href="/inbox" className="relative p-1.5 text-sidebar-foreground" aria-label="Claude inbox">
+          <Link href="/inbox" className="relative rounded-full p-2.5 text-sidebar-foreground focus-visible:outline-2" aria-label="Claude inbox">
             <InboxIcon className="size-5" />
             {features.inboxCount > 0 && (
-              <span className="absolute -top-1 -right-1.5 min-w-4 rounded-full bg-primary px-1 text-center text-[11px] leading-4 font-semibold text-primary-foreground">
+              <span className="absolute top-0.5 right-0 min-w-4 rounded-full bg-sidebar-primary px-1 text-center text-xs leading-4 font-semibold text-sidebar-primary-foreground">
                 {features.inboxCount}
               </span>
             )}
@@ -160,6 +165,7 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
 
       {/* Mobile bottom navigation */}
       <nav
+        data-sidebar
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground md:hidden"
         aria-label="Main"
       >
@@ -167,9 +173,10 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
           <Link
             key={item.href}
             href={item.href}
+            aria-current={isActive(pathname, item) ? "page" : undefined}
             className={cn(
               "relative flex flex-col items-center gap-1 py-2.5 text-xs text-sidebar-muted transition-colors active:scale-95",
-              isActive(pathname, item) && "text-sidebar-foreground after:absolute after:inset-x-7 after:top-0 after:h-[3px] after:rounded-b-full after:bg-primary",
+              isActive(pathname, item) && "text-sidebar-foreground after:absolute after:inset-x-7 after:top-0 after:h-[3px] after:rounded-b-full after:bg-sidebar-primary",
             )}
           >
             <item.icon className="size-5" />
@@ -182,7 +189,7 @@ export function AppShell({ children, features }: { children: React.ReactNode; fe
               type="button"
               className={cn(
                 "relative flex flex-col items-center gap-1 py-2.5 text-xs text-sidebar-muted transition-colors active:scale-95",
-                moreActive && "text-sidebar-foreground after:absolute after:inset-x-7 after:top-0 after:h-[3px] after:rounded-b-full after:bg-primary",
+                moreActive && "text-sidebar-foreground after:absolute after:inset-x-7 after:top-0 after:h-[3px] after:rounded-b-full after:bg-sidebar-primary",
               )}
             >
               <MenuIcon className="size-5" />

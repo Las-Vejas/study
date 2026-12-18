@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Standalone output gives a small self-contained server for the Docker image.
   output: "standalone",
+  // Hosts that may load the dev server's assets and HMR when it is reached through a proxy or tunnel.
+  allowedDevOrigins: ["dev.vejas.zip", "dev3.vejas.zip"],
   // Docs Markdown is read at runtime (MCP read_docs, /docs/*.md), so ship it with the server.
   outputFileTracingIncludes: { "/**": ["./docs/**/*.md"] },
   async headers() {

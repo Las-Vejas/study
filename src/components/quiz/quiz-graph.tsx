@@ -3,7 +3,8 @@
 import { useId } from "react";
 import { compileExpression, parseGraph, type GraphSpec } from "@/lib/quiz-figures";
 
-const COLOURS = ["var(--primary)", "var(--foreground)", "#3b82f6", "var(--positive)", "var(--warning)", "#a855f7"];
+// Series colours are theme tokens with distinct lightness, so lines stay apart in both themes and every accent.
+const COLOURS = ["var(--primary-text)", "var(--foreground)", "var(--positive)", "var(--warning)", "var(--muted-foreground)"];
 const W = 560;
 const PAD = { top: 16, right: 18, bottom: 44, left: 54 };
 const SAMPLES = 480;
@@ -268,7 +269,7 @@ export function FigureError({ kind, error, source }: { kind: string; error: stri
       <p className="font-semibold">This {kind} could not be drawn</p>
       <p className="mt-1 text-muted-foreground">{error}</p>
       <details className="mt-2">
-        <summary className="cursor-pointer text-muted-foreground">Show source</summary>
+        <summary className="-my-2 cursor-pointer rounded-md py-2 text-muted-foreground focus-visible:outline-2">Show source</summary>
         <pre className="mt-2 max-h-48 overflow-auto font-mono text-[0.9em] whitespace-pre-wrap">{source}</pre>
       </details>
     </div>

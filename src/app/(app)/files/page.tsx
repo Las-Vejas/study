@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArchiveIcon } from "lucide-react";
 import { FileList } from "@/components/files/file-list";
 import { UploadButton } from "@/components/files/upload-button";
+import { FilterLinks } from "@/components/filter-links";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { FILE_ROLE_LABELS, FILE_ROLES } from "@/lib/schemas/files";
 import { formatBytes } from "@/lib/upload-client";
-import { cn } from "@/lib/utils";
 import { requireUser } from "@/server/auth";
 import { getStorageUsage, listFiles } from "@/server/services/files";
 import { storageConfig } from "@/server/storage";
@@ -50,17 +49,15 @@ export default async function FilesPage({ searchParams }: PageProps<"/files">) {
                 <Progress value={usage.percent} aria-label="Storage used" />
               </div>
             )}
-            <nav className="flex flex-wrap gap-1 text-xs" aria-label="Filter by role">
-              {[undefined, ...FILE_ROLES].map((r) => (
-                <Link
-                  key={r ?? "all"}
-                  href={r ? `/files?role=${r}` : "/files"}
-                  className={cn("rounded-full bg-muted px-2.5 py-1 text-muted-foreground transition-colors hover:text-foreground", role === r && "bg-foreground text-background hover:text-background")}
-                >
-                  {r ? FILE_ROLE_LABELS[r] : "All"}
-                </Link>
-              ))}
-            </nav>
+            <FilterLinks
+              label="Filter by role"
+              items={[undefined, ...FILE_ROLES].map((r) => ({
+                key: r ?? "all",
+                href: r ? `/files?role=${r}` : "/files",
+                label: r ? FILE_ROLE_LABELS[r] : "All",
+                active: role === r,
+              }))}
+            />
             <FileList files={files} timeZone={user.timeZone} empty="No files yet. Upload a past paper or a photo of your answers." />
           </CardContent>
         </Card>
