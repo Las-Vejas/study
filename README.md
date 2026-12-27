@@ -1,6 +1,9 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
-
-# Study Tracker
+<!-- readmd:start -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-header-dark.svg">
+  <img src="assets/readme-header-light.svg" alt="study: A study tracker" width="100%">
+</picture>
+<!-- readmd:end -->
 
 A study companion for exam students. It works on a laptop and a phone (installable, works offline), supports several users, and has an MCP server so Claude can plan revision, write quizzes and mark work from photos. **The app never calls an AI model itself**: Claude (claude.ai, Claude Desktop or Claude Code) does the AI work in the user's own account through MCP, so no Anthropic API key is needed.
 
