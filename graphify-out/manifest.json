@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "src/components/calendar/calendar-view.tsx": {
-    "mtime": 1798448567.864899,
-    "seen": 1798477895.1317239,
-    "ast_hash": "d43a920f9631c87b4e98e99da77e185a",
+    "mtime": 1798481960.736374,
+    "seen": 1798482095.4719718,
+    "ast_hash": "0d52711d0a49e09af7f99cc115b6b322",
     "semantic_hash": ""
   },
   "src/components/calendar/plan-review.tsx": {
@@ -1008,9 +1008,9 @@
     "semantic_hash": ""
   },
   "src/lib/calendar-dates.ts": {
-    "mtime": 1798478903.8796918,
-    "seen": 1798479006.0208871,
-    "ast_hash": "2011ff9d331f67f5962bbe9dc4e00bd8",
+    "mtime": 1798481960.736374,
+    "seen": 1798482095.4721978,
+    "ast_hash": "928f4ef07492ed5cb3dc3c0e76d01283",
     "semantic_hash": ""
   },
   "src/lib/calendar-ui.ts": {
@@ -1572,9 +1572,9 @@
     "semantic_hash": ""
   },
   "tests/e2e/smoke.spec.ts": {
-    "mtime": 1798448567.8688989,
-    "seen": 1798477895.1320655,
-    "ast_hash": "4256eb3ce87f0150f3465a45f91e8cf7",
+    "mtime": 1798481960.736374,
+    "seen": 1798482095.4723976,
+    "ast_hash": "e8088640fb362ce9644c42894e69e546",
     "semantic_hash": ""
   },
   "tests/stubs/server-only.ts": {
@@ -1716,9 +1716,9 @@
     "semantic_hash": ""
   },
   "docs/calendar-and-plans.md": {
-    "mtime": 1798477971.129061,
-    "seen": 1798479006.021139,
-    "ast_hash": "44baad471d70101f4fd9ba58dd3323d1",
+    "mtime": 1798481960.736374,
+    "seen": 1798482095.4724586,
+    "ast_hash": "09c734549fdc8504cd08ef26a634f6b6",
     "semantic_hash": ""
   },
   "docs/claude-inbox.md": {
@@ -2151,6 +2151,12 @@
     "mtime": 1798481066.7220502,
     "seen": 1798481152.4263763,
     "ast_hash": "2d7932fbceb1f79e66142c7586d86048",
+    "semantic_hash": ""
+  },
+  "tests/unit/calendar-dates.test.ts": {
+    "mtime": 1798481960.7403738,
+    "seen": 1798482095.4724078,
+    "ast_hash": "6d23c6dc73b432b10e02906c41f3b292",
     "semantic_hash": ""
   },
   "package-lock.json": {

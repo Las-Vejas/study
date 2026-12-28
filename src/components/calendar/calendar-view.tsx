@@ -10,7 +10,7 @@ import { Screen } from "@/components/screen";
 import { Thumb } from "@/components/thumb";
 import { Badge } from "@/components/ui/badge";
 import { useUser } from "@/components/user-context";
-import { addDaysKey, addMonthsKey, formatKey, keyToUtc, monthGridKeys, monthStartKey, weekStartKey } from "@/lib/calendar-dates";
+import { addDaysKey, formatKey, keyToUtc, monthGridKeys, stepMonthKey, weekStartKey } from "@/lib/calendar-dates";
 import { BLOCK_STATUS_CLASSES, BLOCK_STATUS_LABELS, type CalendarEvent } from "@/lib/calendar-ui";
 import { api } from "@/lib/client-api";
 import { formatTime } from "@/lib/datetime-input";
@@ -25,9 +25,9 @@ import { subjectColour } from "@/lib/subject-colour";
 type View = "month" | "week" | "agenda";
 const AGENDA_DAYS = 30;
 
-function rangeFor(view: View, anchor: string): [string, string] {
+function rangeFor(view: View, anchor: string, todayKey: string): [string, string] {
   if (view === "month") {
-    const keys = monthGridKeys(anchor);
+    const keys = monthGridKeys(anchor, todayKey);
     return [keys[0], addDaysKey(keys[41], 1)];
   }
   if (view === "week") {
@@ -79,7 +79,9 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
     if (!initialView && window.matchMedia("(max-width: 639px)").matches) setView("agenda"); // eslint-disable-line react-hooks/set-state-in-effect
   }, [initialView]);
 
-  const [fromKey, toKey] = rangeFor(view, anchor);
+  const [fromKey, toKey] = rangeFor(view, anchor, todayKey);
+  // Month view on today runs forward from this week, so it has no single month.
+  const fromToday = view === "month" && anchor === todayKey;
   const load = useCallback(async () => {
     try {
       const from = keyToUtc(fromKey, tz).toISOString();
@@ -105,7 +107,7 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
   }
 
   function step(dir: 1 | -1) {
-    if (view === "month") navigate(view, addMonthsKey(monthStartKey(anchor), dir));
+    if (view === "month") navigate(view, stepMonthKey(anchor, todayKey, dir));
     else navigate(view, addDaysKey(anchor, dir * (view === "week" ? 7 : AGENDA_DAYS)));
   }
 
@@ -119,15 +121,15 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
   }, [events, tz]);
 
   const count = (type: CalendarEvent["type"], one: string) => {
-    const n = (events ?? []).filter((e) => e.type === type && (view !== "month" || dayKey(new Date(e.startsAt), tz).startsWith(anchor.slice(0, 7)))).length;
+    const n = (events ?? []).filter((e) => e.type === type && (view !== "month" || fromToday || dayKey(new Date(e.startsAt), tz).startsWith(anchor.slice(0, 7)))).length;
     return `${n} ${one}${n === 1 ? "" : "s"}`;
   };
   const title =
-    view === "month"
+    view === "month" && !fromToday
       ? formatKey(anchor, { month: "long", year: "numeric" })
       : view === "week"
         ? `Week of ${formatKey(weekStartKey(anchor), { day: "numeric", month: "long" })}`
-        : `From ${formatKey(anchor, { day: "numeric", month: "long" })}`;
+        : `From ${formatKey(fromKey, { day: "numeric", month: "long" })}`;
 
   const startAt = (key: string) => new Date(keyToUtc(key, tz).getTime() + 16 * 3600_000).toISOString();
 
@@ -208,8 +210,9 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
             ))}
           </div>
           <div className="grid grid-cols-7">
-            {monthGridKeys(anchor).map((k) => {
-              const inMonth = k.slice(0, 7) === anchor.slice(0, 7);
+            {monthGridKeys(anchor, todayKey).map((k, i) => {
+              const inMonth = fromToday || k.slice(0, 7) === anchor.slice(0, 7);
+              const named = fromToday && (i === 0 || k.endsWith("-01"));
               const list = byDay.get(k) ?? [];
               return (
                 <div
@@ -217,8 +220,8 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
                   className={cn("min-h-20 min-w-0 border-t border-field-line px-0.5 pt-1.5 pb-2 md:min-h-[118px] md:px-1", !inMonth && "opacity-45")}
                   onDoubleClick={() => setCreating({ kind: "block", start: startAt(k) })}
                 >
-                  <div className={cn("mb-1 grid h-7 w-fit min-w-7 place-items-center rounded-full px-1", k === todayKey && "bg-primary font-[550] text-primary-foreground")}>
-                    {Number(k.slice(8))}
+                  <div className={cn("mb-1 grid h-7 w-fit min-w-7 place-items-center rounded-full px-1 whitespace-nowrap", named && "max-md:px-0.5 max-md:text-[13px] md:px-2", k === todayKey && "bg-primary font-[550] text-primary-foreground")}>
+                    {named ? formatKey(k, { day: "numeric", month: "short" }) : Number(k.slice(8))}
                   </div>
                   {/* On phones a day is too narrow for words: dots there, and a tap opens that week. */}
                   <button

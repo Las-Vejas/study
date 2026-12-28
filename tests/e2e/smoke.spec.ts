@@ -16,7 +16,8 @@ test("main pages load after signing in", async ({ page }) => {
 
   for (const [path, heading] of [
     ["/timer", /^\d+:\d\d$/],
-    ["/calendar?view=month", /^\w+ \d{4}$/],
+    ["/calendar?view=month", /^From \d+ \w+$/],
+    ["/calendar?view=month&date=2020-05-01", "May 2020"],
     ["/tests", "Tests"],
     ["/quiz", "Quiz"],
     ["/quiz/bank", "Question bank"],

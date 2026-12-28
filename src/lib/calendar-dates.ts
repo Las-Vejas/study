@@ -26,10 +26,17 @@ export function addMonthsKey(key: string, months: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** 6 weeks of day keys covering the month, starting on a Monday. */
-export function monthGridKeys(key: string): string[] {
-  const start = weekStartKey(monthStartKey(key));
+/** 6 weeks of day keys, starting on a Monday: from this week when the key is today, otherwise covering the key's month. */
+export function monthGridKeys(key: string, todayKey: string): string[] {
+  const start = weekStartKey(key === todayKey ? key : monthStartKey(key));
   return Array.from({ length: 42 }, (_, i) => addDaysKey(start, i));
+}
+
+/** Where Previous and Next go in month view. Back from today is the whole of this month, unless today's grid already starts with it. */
+export function stepMonthKey(key: string, todayKey: string, dir: 1 | -1): string {
+  const month = monthStartKey(key);
+  if (dir === -1 && key === todayKey && weekStartKey(key) !== weekStartKey(month)) return month;
+  return addMonthsKey(month, dir);
 }
 
 export function keyToUtc(key: string, timeZone: string): Date {

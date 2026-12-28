@@ -1,6 +1,6 @@
 # Calendar and revision plans
 
-**Calendar** shows your tests and study blocks in **month**, **week** or **agenda** view. Phones open the agenda by default. Use **New** to add a study block or a test, and double-click a day (month view) or press **+** (week view) to add a block on that day.
+**Calendar** shows your tests and study blocks in **month**, **week** or **agenda** view. Month view opens on this week and runs six weeks ahead. **Previous** then shows the whole of this month, **Next** shows next month, and **Today** brings you back. Phones open the agenda by default. Use **New** to add a study block or a test, and double-click a day (month view) or press **+** (week view) to add a block on that day.
 
 ## Study blocks
 
