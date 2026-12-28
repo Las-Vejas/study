@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayKey, formatDate, isValidTimeZone, resolveTimeZone, startOfWeek, zonedTimeToUtc } from "@/lib/timezone";
+import { dayKey, formatDate, isValidTimeZone, resolveTimeZone, startOfWeek, weekKey, zonedTimeToUtc } from "@/lib/timezone";
 
 describe("time zones", () => {
   it("validates and falls back to UTC", () => {
@@ -34,5 +34,34 @@ describe("time zones", () => {
     expect(dayKey(d, "UTC")).toBe("2026-11-29");
     expect(dayKey(d, "Asia/Kolkata")).toBe("2026-11-30");
     expect(formatDate(d, "Asia/Kolkata")).toBe("30 Nov 2026");
+  });
+
+  it("gives the Monday of a date's week, across daylight saving and new year", () => {
+    const t = new Date("2026-11-29T23:30:00Z"); // already Monday in Kolkata
+    expect(weekKey(t, "UTC")).toBe("2026-11-23");
+    expect(weekKey(t, "Asia/Kolkata")).toBe("2026-11-30");
+    expect(weekKey(new Date("2026-10-25T23:30:00Z"), "Europe/London")).toBe("2026-10-19");
+    expect(weekKey(new Date("2027-01-01T12:00:00Z"), "Europe/London")).toBe("2026-12-28");
+  });
+
+  it("shows invalid dates as text instead of throwing", () => {
+    expect(formatDate("not a date")).toBe("Invalid Date");
+  });
+
+  it("builds one formatter per zone, not one per date", () => {
+    const Real = Intl.DateTimeFormat;
+    let built = 0;
+    Intl.DateTimeFormat = class extends Real {
+      constructor(...args: ConstructorParameters<typeof Real>) {
+        super(...args);
+        built++;
+      }
+    } as typeof Real;
+    try {
+      for (let i = 0; i < 100; i++) dayKey(new Date(i * 86_400_000), "Pacific/Auckland");
+    } finally {
+      Intl.DateTimeFormat = Real;
+    }
+    expect(built).toBe(1);
   });
 });

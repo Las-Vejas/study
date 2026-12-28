@@ -1,6 +1,6 @@
 // Study time statistics: goal progress, time per subject/topic/day/week,
 // streaks and planned vs actual time. Pure functions, all in the user's time zone.
-import { dayKey, startOfWeek, zonedParts, zonedTimeToUtc } from "./timezone";
+import { dayKey, startOfWeek, weekKey, zonedParts, zonedTimeToUtc } from "./timezone";
 
 export interface SessionLike {
   subjectId: string;
@@ -64,9 +64,9 @@ export function dailySeries(sessions: SessionLike[], timeZone: string, days: num
 
 /** Seconds studied in each of the last `weeks` weeks (Monday start, oldest first). */
 export function weeklySeries(sessions: SessionLike[], timeZone: string, weeks: number, now = new Date()) {
-  const thisWeek = dayKey(startOfWeek(now, timeZone), timeZone);
+  const thisWeek = weekKey(now, timeZone);
   const keys = Array.from({ length: weeks }, (_, i) => addDaysKey(thisWeek, (i - weeks + 1) * 7));
-  const totals = timeByKey(sessions, (s) => dayKey(startOfWeek(new Date(s.startedAt), timeZone), timeZone));
+  const totals = timeByKey(sessions, (s) => weekKey(new Date(s.startedAt), timeZone));
   return keys.map((week) => ({ week, seconds: totals.get(week) ?? 0 }));
 }
 

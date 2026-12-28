@@ -1,6 +1,6 @@
 // Calendar grids work on "YYYY-MM-DD" day keys in the user's time zone.
 import { addDaysKey } from "./study";
-import { zonedTimeToUtc } from "./timezone";
+import { formatWith, zonedTimeToUtc } from "./timezone";
 
 export { addDaysKey };
 
@@ -39,5 +39,5 @@ export function keyToUtc(key: string, timeZone: string): Date {
 
 export function formatKey(key: string, opts: Intl.DateTimeFormatOptions): string {
   const [y, m, d] = parts(key);
-  return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" });
+  return formatWith(new Date(Date.UTC(y, m - 1, d, 12)), { ...opts, timeZone: "UTC" });
 }

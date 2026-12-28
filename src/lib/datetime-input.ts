@@ -1,7 +1,7 @@
 // <input type="datetime-local"> works in wall-clock time. These convert between
 // that and real instants in the user's own time zone (which may differ from
 // the device's).
-import { zonedParts, zonedTimeToUtc } from "./timezone";
+import { formatWith, zonedParts, zonedTimeToUtc } from "./timezone";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -22,5 +22,5 @@ export function toDateInput(date: Date | string, timeZone: string): string {
 }
 
 export function formatTime(date: Date | string, timeZone: string): string {
-  return new Date(date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone });
+  return formatWith(date, { hour: "2-digit", minute: "2-digit", timeZone });
 }

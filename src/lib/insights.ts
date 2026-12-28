@@ -1,6 +1,6 @@
 import type { MistakeTypeValue } from "./constants";
-import { aggregate, percent } from "./stats";
-import { dayKey, startOfWeek } from "./timezone";
+import { aggregate, groupBy, percent } from "./stats";
+import { dayKey, startOfWeek, weekKey } from "./timezone";
 
 export interface InsightQuestion {
   topicId: string;
@@ -88,15 +88,10 @@ export function computeInsights(input: {
   const thisWeek = startOfWeek(now, timeZone);
   const weekKeys: string[] = [];
   for (let i = weeks - 1; i >= 0; i--) {
-    // Step back 7 days at a time, re-snapping to Monday so DST changes don't drift.
-    const d = startOfWeek(new Date(thisWeek.getTime() - i * 7 * DAY + 12 * 60 * 60 * 1000), timeZone);
-    weekKeys.push(dayKey(d, timeZone));
+    // Step back 7 days at a time from midday, so DST changes don't drift.
+    weekKeys.push(weekKey(new Date(thisWeek.getTime() - i * 7 * DAY + 12 * 60 * 60 * 1000), timeZone));
   }
-  const byWeek = new Map<string, InsightQuestion[]>();
-  for (const q of questions) {
-    const key = dayKey(startOfWeek(q.createdAt, timeZone), timeZone);
-    byWeek.set(key, [...(byWeek.get(key) ?? []), q]);
-  }
+  const byWeek = groupBy(questions, (q) => weekKey(q.createdAt, timeZone));
   const weeklyTrend = weekKeys.map((weekStart) => {
     const a = aggregate(byWeek.get(weekStart) ?? []);
     return { weekStart, questions: a.questions, averagePercent: a.averagePercent };
@@ -132,10 +127,7 @@ export function computeInsights(input: {
 
   // Papers
   const paperCode = new Map(papers.map((p) => [p.id, p.code]));
-  const byPaper = new Map<string, InsightQuestion[]>();
-  for (const q of questions) {
-    if (q.paperId && paperCode.has(q.paperId)) byPaper.set(q.paperId, [...(byPaper.get(q.paperId) ?? []), q]);
-  }
+  const byPaper = groupBy(questions.filter((q) => q.paperId && paperCode.has(q.paperId)), (q) => q.paperId!);
   const paperStats = [...byPaper.entries()]
     .map(([paperId, qs]) => {
       const a = aggregate(qs);
@@ -153,8 +145,7 @@ export function computeInsights(input: {
   }).length;
 
   // Topics not practised recently, and topics getting better or worse.
-  const byTopic = new Map<string, InsightQuestion[]>();
-  for (const q of questions) byTopic.set(q.topicId, [...(byTopic.get(q.topicId) ?? []), q]);
+  const byTopic = groupBy(questions, (q) => q.topicId);
   const staleTopics: Insights["staleTopics"] = [];
   const changes: TopicChange[] = [];
   const recentCutoff = now.getTime() - recentDays * DAY;
