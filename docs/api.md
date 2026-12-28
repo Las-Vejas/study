@@ -221,6 +221,10 @@ The tables below are generated from the code. The OpenAPI document has every par
 | `GET /api/settings/bracket` | read | Bracket connection (MCP `settings_bracket_get`) |
 | `PUT /api/settings/bracket` | write | Connect Bracket |
 | `DELETE /api/settings/bracket` | write | Disconnect Bracket (MCP `settings_bracket_disconnect`) |
+| `GET /api/settings/recall` | read | Recall connection (MCP `settings_recall_get`) |
+| `PUT /api/settings/recall` | write | Connect Recall |
+| `PATCH /api/settings/recall` | write | Choose subjects for Recall folders (MCP `settings_recall_folders`) |
+| `DELETE /api/settings/recall` | write | Disconnect Recall (MCP `settings_recall_disconnect`) |
 
 ### Data
 
@@ -230,6 +234,7 @@ The tables below are generated from the code. The OpenAPI document has every par
 | `GET /api/backup` | files | Full backup |
 | `GET /api/export` | read | Export the question log (MCP `data_export_csv`) |
 | `POST /api/bracket/sync` | write | Copy from Bracket (MCP `data_bracket_sync`) |
+| `POST /api/recall/sync` | write | Log time from Recall (MCP `data_recall_sync`) |
 
 
 ### Superadmin

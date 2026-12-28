@@ -300,7 +300,7 @@ Mark the secrets as **secret** so their values are write-only:
 | `NODE_ENV` | `production` (already the image default) | no |
 | `NODE_AUTH_TOKEN` | a GitHub token with `read:packages`, used while building to install `@las-vejas/field` | yes |
 
-Don't hard-code any of these in the repository. Changing `SESSION_SECRET` signs everyone out, and users have to connect Bracket again. Changing `SUPERADMIN_PASSWORD` later does nothing unless you also set `SUPERADMIN_RESET_PASSWORD=true` for one start. Use Settings → Security instead.
+Don't hard-code any of these in the repository. Changing `SESSION_SECRET` signs everyone out, and users have to connect Bracket and Recall again. Changing `SUPERADMIN_PASSWORD` later does nothing unless you also set `SUPERADMIN_RESET_PASSWORD=true` for one start. Use Settings → Security instead.
 
 ### 5b. File storage on Cloudflare R2
 

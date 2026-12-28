@@ -65,6 +65,7 @@ export function SessionsList({
                     .join(", ")}
                 </p>
               </div>
+              {s.origin === "RECALL" && <Badge variant="outline">Recall</Badge>}
               {s.origin === "MANUAL" && <Badge variant="outline">Added</Badge>}
               <span className="font-[550]">{formatDuration(s.focusedSeconds)}</span>
               <DropdownMenu>

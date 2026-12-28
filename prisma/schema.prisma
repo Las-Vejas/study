@@ -47,6 +47,7 @@ model User {
   aiTasks             AiTask[]
   markingDrafts       MarkingDraft[]
   bracket             BracketConnection?
+  recall              RecallConnection?
   /// Overrides the app-wide storage quota for this user (bytes).
   storageQuotaBytes   BigInt?
 }
@@ -280,6 +281,28 @@ model BracketConnection {
   topicLists  Json?
 }
 
+/// A user's Recall account (flashcards). Its reviews are logged as study sessions
+/// with origin RECALL (see services/recall.ts).
+model RecallConnection {
+  userId    String    @id
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The API token, encrypted with a key derived from SESSION_SECRET.
+  /// Empty after disconnecting.
+  keyEnc    String
+  username  String
+  /// Reviews before this are never logged.
+  logFrom   DateTime
+  /// Set while a sync runs, so two never run at once.
+  syncingAt DateTime?
+  triedAt   DateTime?
+  syncedAt  DateTime?
+  error     String?
+  /// { "f<folder id>" or "d<deck id>": { name, decks, subjectId, chosen } }
+  folders   Json      @default("{}")
+  /// { "<deck id>": ms }: everything up to then has been logged.
+  doneTo    Json      @default("{}")
+}
+
 // ---------- Study timer ----------
 
 enum TimerMode {
@@ -291,6 +314,8 @@ enum TimerMode {
 enum SessionOrigin {
   TIMER
   MANUAL
+  /// Flashcards in Recall, see services/recall.ts.
+  RECALL
 }
 
 /// Per-user preferences. Created lazily with the defaults below.

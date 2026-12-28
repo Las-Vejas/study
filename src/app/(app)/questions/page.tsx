@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Screen } from "@/components/screen";
 import { PlusIcon } from "lucide-react";
-import { BracketAutoSync } from "@/components/bracket-auto-sync";
+import { AutoSync } from "@/components/auto-sync";
 import { FilterLinks } from "@/components/filter-links";
 import { EmptyState } from "@/components/empty-state";
 import { NewQuestionButton } from "@/components/question-dialog";
@@ -54,7 +54,7 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
         </NewQuestionButton>
       }
     >
-      {bracket.stale && <BracketAutoSync />}
+      {bracket.stale && <AutoSync from="bracket" />}
       <FilterLinks
         label="Which questions"
         className="mb-5"

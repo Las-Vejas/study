@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InboxIcon, PlayIcon, SparklesIcon } from "lucide-react";
+import { AutoSync } from "@/components/auto-sync";
 import { GoalSummary } from "@/components/goal-summary";
 import { Screen } from "@/components/screen";
 import { Section } from "@/components/section";
@@ -20,6 +21,7 @@ import { formatDate } from "@/lib/timezone";
 import { requireUser } from "@/server/auth";
 import { loadStats } from "@/server/data";
 import { listEvents, listPlans } from "@/server/services/calendar";
+import { isRecallStale } from "@/server/services/recall";
 import { listSessions } from "@/server/services/sessions";
 import { getStudyToday } from "@/server/services/study-stats";
 import { listTasks } from "@/server/services/tasks";
@@ -32,7 +34,7 @@ export default async function TodayPage() {
   const now = new Date();
   const from = startOfDay(now, user.timeZone);
   const to = new Date(from.getTime() + 86400_000);
-  const [today, sessions, stats, events, upcoming, completed, drafts, review, open] = await Promise.all([
+  const [today, sessions, stats, events, upcoming, completed, drafts, review, open, recallStale] = await Promise.all([
     getStudyToday(user),
     listSessions(user.id, { from: from.toISOString(), limit: 50 }),
     loadStats(user, null),
@@ -42,6 +44,7 @@ export default async function TodayPage() {
     listPlans(user.id, { status: "DRAFT" }),
     listTasks(user.id, { status: "NEEDS_REVIEW" }),
     listTasks(user.id, { status: "open" }),
+    isRecallStale(user.id),
   ]);
   const blocks = events.flatMap((e) => (e.type === "block" ? [e.block] : []));
   const nextTests = upcoming.filter((t) => t.startsAt >= from);
@@ -130,6 +133,7 @@ export default async function TodayPage() {
         </div>
       }
     >
+      {recallStale && <AutoSync from="recall" />}
       <div className="grid gap-9">
         {drafts.length + tasks.length > 0 && (
           <Section title="From Claude">

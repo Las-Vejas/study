@@ -256,6 +256,9 @@ Every tool calls the same code as the app and the HTTP API, so the same rules ap
 | `settings_calendar_feed_disable` | write (destructive) | Turn off the private iCal feed. |
 | `settings_bracket_get` | read (read-only) | Whether the user's Bracket account (past papers) is connected, when it was last copied, how many questions came from it, and any problem. |
 | `settings_bracket_disconnect` | write (destructive) | Forget the Bracket API key. Questions that were copied stay in the log. Confirm with the user first. |
+| `settings_recall_get` | read (read-only) | Whether the user's Recall account (flashcards) is connected, which subject each Recall folder is logged under, when it was last read, and any problem. |
+| `settings_recall_folders` | write | Choose the subject that time in a Recall folder is logged under, or null to not log it. Sessions already logged stay as they are. |
+| `settings_recall_disconnect` | write (destructive) | Forget the Recall API token. Sessions that were logged stay. Confirm with the user first. |
 
 ### Data
 
@@ -264,12 +267,13 @@ Every tool calls the same code as the app and the HTTP API, so the same rules ap
 | `data_import_csv` | write | Import question-log rows in the export format. Bad rows are skipped and listed; exact duplicates are ignored. |
 | `data_export_csv` | read (read-only) | The question log as CSV in the import format. |
 | `data_bracket_sync` | write | Copy new and changed scores from the connected Bracket account into the question log now. This also happens by itself, at most once an hour, when the user opens the question log or Progress. |
+| `data_recall_sync` | write | Log new flashcard time from the connected Recall account as study sessions now. This also happens by itself, at most every 10 minutes, when the user opens Today, the timer or Progress. A session counts as finished 10 minutes after its last card. |
 
 ### Docs
 
 | Tool | Scope | What it does |
 | --- | --- | --- |
-| `docs_read` | read (read-only) | Read a Study Tracker docs page. Pages: index, getting-started, timer, calendar-and-plans, tests, claude-inbox, quiz, files, offline, logging-questions, bracket, subjects-topics-papers, dashboard-and-insights, import-export, mcp, api, account, superadmin, self-hosting. Leave out page for the list. |
+| `docs_read` | read (read-only) | Read a Study Tracker docs page. Pages: index, getting-started, timer, calendar-and-plans, tests, claude-inbox, quiz, files, offline, logging-questions, bracket, recall, subjects-topics-papers, dashboard-and-insights, import-export, mcp, api, account, superadmin, self-hosting. Leave out page for the list. |
 
 ### Superadmin
 

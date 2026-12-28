@@ -9,6 +9,7 @@ import {
   ClockIcon,
   DatabaseIcon,
   FileCheckIcon,
+  LayersIcon,
   LogOutIcon,
   PaletteIcon,
   PlugIcon,
@@ -23,7 +24,7 @@ import { useUser } from "@/components/user-context";
 const ITEM =
   "flex h-11 flex-none items-center gap-2.5 rounded-xl px-3 font-[550] whitespace-nowrap text-field-ink hover:bg-field-sunk/60 aria-[current=page]:hover:bg-transparent md:h-10 [&_svg]:text-field-muted aria-[current=page]:[&_svg]:text-field-accent-text";
 
-export type SettingsSection = "profile" | "study" | "appearance" | "security" | "connections" | "bracket" | "subjects" | "data" | "admin";
+export type SettingsSection = "profile" | "study" | "appearance" | "security" | "connections" | "bracket" | "recall" | "subjects" | "data" | "admin";
 
 /** Every settings page: its name on the colour, and the sections as a menu beside the content (above it on phones). */
 export function SettingsScreen({
@@ -61,6 +62,7 @@ export function SettingsScreen({
         { key: "study", href: "/settings?tab=study", label: "Timer and goals", icon: ClockIcon },
         { key: "subjects", href: "/subjects", label: "Subjects", icon: BookOpenIcon },
         { key: "bracket", href: "/settings?tab=bracket", label: "Bracket", icon: FileCheckIcon },
+        { key: "recall", href: "/settings?tab=recall", label: "Recall", icon: LayersIcon },
         { key: "data", href: "/data", label: "Data", icon: DatabaseIcon },
       ],
     },

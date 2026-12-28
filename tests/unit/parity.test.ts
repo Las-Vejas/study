@@ -15,6 +15,8 @@ const ALLOWLIST: Record<string, string> = {
   "data.topicScores": "Summary figures of the topic page; topic_get returns the same average and most common mistake.",
   // services/bracket.ts
   "bracket.savedTopicLists": "Read by the topic page and topic_add_bracket, which adds from these lists.",
+  // services/recall.ts
+  "recall.isRecallStale": "Tells the web UI whether to run data_recall_sync after showing a page.",
   // services/common.ts
   "common.assertSubjectTopic": "Validation helper.",
   "common.assertStudyBlock": "Validation helper.",
