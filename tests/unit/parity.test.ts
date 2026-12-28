@@ -11,6 +11,7 @@ const root = path.resolve(__dirname, "../..");
 const ALLOWLIST: Record<string, string> = {
   // data.ts
   "data.assertQuestionRelations": "Validation helper used by createQuestion/updateQuestion.",
+  "data.findQuestionPage": "One page of the question log for the web UI; question_list returns the same questions.",
   // services/common.ts
   "common.assertSubjectTopic": "Validation helper.",
   "common.assertStudyBlock": "Validation helper.",

@@ -23,6 +23,7 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
 
   function update(changes: Record<string, string | null>) {
     const next = new URLSearchParams(params);
+    next.delete("page"); // other questions match now, so start from the first page
     for (const [k, v] of Object.entries(changes)) {
       if (v === null || v === "" || v === ANY) next.delete(k);
       else next.set(k, v);
@@ -33,6 +34,8 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
 
   function applyRange(e: React.FormEvent) {
     e.preventDefault();
+    // Also runs when a field is left without a change.
+    if (minScore === (params.get("min") ?? "") && maxScore === (params.get("max") ?? "")) return;
     update({ min: minScore, max: maxScore });
   }
 

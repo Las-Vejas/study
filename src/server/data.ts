@@ -7,6 +7,7 @@ import type { z } from "zod";
 import { PREFIX } from "@/lib/bracket";
 import type { QuestionSourceValue } from "@/lib/constants";
 import { computeInsights } from "@/lib/insights";
+import { pageOf } from "@/lib/paging";
 import { checkQuestionRelations } from "@/lib/question-rules";
 import { computeStats } from "@/lib/stats";
 import type { CatalogSubject } from "@/lib/types";
@@ -189,35 +190,69 @@ export interface QuestionFilters {
   lostMarks?: boolean;
 }
 
-export async function findQuestions(
-  userId: string,
-  filters: QuestionFilters,
-  sort: "newest" | "oldest" = "newest",
-  limit?: number,
-) {
+function questionWhere(userId: string, filters: QuestionFilters): Prisma.QuestionLogWhereInput {
   const where: Prisma.QuestionLogWhereInput = { subject: { userId } };
   if (filters.subjectId) where.subjectId = filters.subjectId;
   if (filters.topicId) where.topicId = filters.topicId;
   if (filters.paperId) where.paperId = filters.paperId;
   if (filters.mistakeType) where.mistakeType = filters.mistakeType as Prisma.EnumMistakeTypeFilter["equals"];
   if (filters.lostMarks) where.scoreGained = { lt: db.questionLog.fields.marks };
-  const rows = await db.questionLog.findMany({
-    where,
-    include: questionInclude,
-    orderBy: { createdAt: sort === "newest" ? "desc" : "asc" },
-  });
-  // The score range is a ratio of two columns, which Prisma's where cannot
-  // express, so it is applied here after the indexed filters.
+  return where;
+}
+
+// The id settles ties: questions imported together share a createdAt.
+function questionOrder(sort: "newest" | "oldest") {
+  const dir = sort === "newest" ? "desc" : "asc";
+  return [{ createdAt: dir }, { id: dir }] satisfies Prisma.QuestionLogOrderByWithRelationInput[];
+}
+
+/**
+ * The score range is a ratio of two columns, which Prisma's where cannot
+ * express, so it is applied after the indexed filters. Null when any score will do.
+ */
+function scoreFilter(filters: QuestionFilters) {
   const min = filters.minScore ?? 0;
   const max = filters.maxScore ?? 100;
-  const filtered =
-    min <= 0 && max >= 100
-      ? rows
-      : rows.filter((q) => {
-          const pct = (q.scoreGained / q.marks) * 100;
-          return pct >= min && pct <= max;
-        });
+  if (min <= 0 && max >= 100) return null;
+  return (q: { scoreGained: number; marks: number }) => {
+    const pct = (q.scoreGained / q.marks) * 100;
+    return pct >= min && pct <= max;
+  };
+}
+
+export async function findQuestions(
+  userId: string,
+  filters: QuestionFilters,
+  sort: "newest" | "oldest" = "newest",
+  limit?: number,
+) {
+  const rows = await db.questionLog.findMany({
+    where: questionWhere(userId, filters),
+    include: questionInclude,
+    orderBy: questionOrder(sort),
+  });
+  const inRange = scoreFilter(filters);
+  const filtered = inRange ? rows.filter(inRange) : rows;
   return limit ? filtered.slice(0, limit) : filtered;
+}
+
+/** One page of the matching questions, and how many match in total. */
+export async function findQuestionPage(userId: string, filters: QuestionFilters, sort: "newest" | "oldest", page: number, size: number) {
+  const where = questionWhere(userId, filters);
+  const orderBy = questionOrder(sort);
+  const inRange = scoreFilter(filters);
+  if (!inRange) {
+    const total = await db.questionLog.count({ where });
+    const at = pageOf(total, page, size);
+    const questions = await db.questionLog.findMany({ where, include: questionInclude, orderBy, skip: at.skip, take: size });
+    return { questions, total, ...at };
+  }
+  // Work out which questions match from their scores alone, then load only this page in full.
+  const matching = (await db.questionLog.findMany({ where, select: { id: true, marks: true, scoreGained: true }, orderBy })).filter(inRange);
+  const at = pageOf(matching.length, page, size);
+  const ids = matching.slice(at.skip, at.skip + size).map((q) => q.id);
+  const questions = await db.questionLog.findMany({ where: { ...where, id: { in: ids } }, include: questionInclude, orderBy });
+  return { questions, total: matching.length, ...at };
 }
 
 export async function getQuestion(userId: string, id: string) {

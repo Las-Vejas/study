@@ -6,6 +6,8 @@ Questions also arrive in the log from elsewhere: Claude's marking (after you acc
 
 Questions logged offline are saved on your device and synced when you're back online.
 
+The log shows 100 questions at a time, with **Previous** and **Next** below the table. The filters and the sort order cover all of your questions, not just the ones on screen.
+
 ## Fields
 
 | Field | Required | Notes |

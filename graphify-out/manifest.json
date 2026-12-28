@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "src/app/(app)/questions/page.tsx": {
-    "mtime": 1798475348.7607546,
-    "seen": 1798477895.1316323,
-    "ast_hash": "9db009b2687bcaa890442fc389ab2042",
+    "mtime": 1798480571.3211963,
+    "seen": 1798480656.1105263,
+    "ast_hash": "7f8fbb853204e113c95dc2b32066db97",
     "semantic_hash": ""
   },
   "src/app/(app)/quiz/[id]/page.tsx": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "src/components/questions/question-filters.tsx": {
-    "mtime": 1798448567.864899,
-    "seen": 1798477895.1317832,
-    "ast_hash": "440966a031aebd898cd02299e2068c19",
+    "mtime": 1798480571.3211963,
+    "seen": 1798480656.1107075,
+    "ast_hash": "609b5644415e9c1be19032dbb07917d5",
     "semantic_hash": ""
   },
   "src/components/questions/questions-table.tsx": {
@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "src/server/data.ts": {
-    "mtime": 1798475348.7647545,
-    "seen": 1798477895.1319785,
-    "ast_hash": "c6b580e65332c5ce867d6082a023ce86",
+    "mtime": 1798480571.3211963,
+    "seen": 1798480656.1109836,
+    "ast_hash": "5a6b7028177f6aa40c90a1d55f85951f",
     "semantic_hash": ""
   },
   "src/server/db.ts": {
@@ -1614,9 +1614,9 @@
     "semantic_hash": ""
   },
   "tests/unit/parity.test.ts": {
-    "mtime": 1798477971.1370609,
-    "seen": 1798479006.0210998,
-    "ast_hash": "13f670ff491eb313e25917a767b8d7d3",
+    "mtime": 1798480630.3088217,
+    "seen": 1798480656.1111026,
+    "ast_hash": "91ce190285051f176da3d136e72049ad",
     "semantic_hash": ""
   },
   "tests/unit/question-rules.test.ts": {
@@ -1758,9 +1758,9 @@
     "semantic_hash": ""
   },
   "docs/logging-questions.md": {
-    "mtime": 1797586742.276829,
-    "seen": 1798477895.132135,
-    "ast_hash": "4d31bb36ec57ec7380eaaf30c1c63b00",
+    "mtime": 1798480571.3211963,
+    "seen": 1798480656.1111562,
+    "ast_hash": "c61bab2f8253c4b9c0d6ef4495b827b6",
     "semantic_hash": ""
   },
   "docs/mcp.md": {
@@ -2097,6 +2097,30 @@
     "mtime": 1798477971.1370609,
     "seen": 1798479006.0210392,
     "ast_hash": "65b5f85399f0de7cae9d3575d0101686",
+    "semantic_hash": ""
+  },
+  "src/components/pager.tsx": {
+    "mtime": 1798480694.4244144,
+    "seen": 1798480920.1719422,
+    "ast_hash": "e94df0b15072f5baa7d51f9c0b425f43",
+    "semantic_hash": ""
+  },
+  "src/lib/paging.ts": {
+    "mtime": 1798480571.3211963,
+    "seen": 1798480656.1109161,
+    "ast_hash": "49f90ced20124ef9f662dda8345b989e",
+    "semantic_hash": ""
+  },
+  "tests/e2e/question-pages.spec.ts": {
+    "mtime": 1798480904.0950828,
+    "seen": 1798480920.1723287,
+    "ast_hash": "377e57632cb3f2d8ad633d1835dc4727",
+    "semantic_hash": ""
+  },
+  "tests/unit/paging.test.ts": {
+    "mtime": 1798480571.3211963,
+    "seen": 1798480656.1111004,
+    "ast_hash": "cc9a6dbdd9520595c8f70cf13276280d",
     "semantic_hash": ""
   },
   "package-lock.json": {

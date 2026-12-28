@@ -5,11 +5,13 @@ import { BracketAutoSync } from "@/components/bracket-auto-sync";
 import { FilterLinks } from "@/components/filter-links";
 import { EmptyState } from "@/components/empty-state";
 import { NewQuestionButton } from "@/components/question-dialog";
+import { Pager } from "@/components/pager";
 import { QuestionFilters } from "@/components/questions/question-filters";
 import { QuestionsTable } from "@/components/questions/questions-table";
+import { QUESTIONS_PER_PAGE } from "@/lib/paging";
 import { questionFiltersSchema } from "@/lib/validation";
 import { requireUser } from "@/server/auth";
-import { findQuestions, loadCatalog } from "@/server/data";
+import { findQuestionPage, loadCatalog } from "@/server/data";
 import { getBracket } from "@/server/services/bracket";
 
 export const metadata: Metadata = { title: "Questions" };
@@ -28,19 +30,25 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
     lostMarks: first(sp.lost),
     sort: first(sp.sort),
   });
-  const [catalog, questions, bracket] = await Promise.all([loadCatalog(user.id), findQuestions(user.id, filters, sort), getBracket(user.id)]);
+  const wanted = Math.trunc(Number(first(sp.page))) || 1;
+  const [catalog, { questions, total, page, pages, skip }, bracket] = await Promise.all([
+    loadCatalog(user.id),
+    findQuestionPage(user.id, filters, sort, wanted, QUESTIONS_PER_PAGE),
+    getBracket(user.id),
+  ]);
   const filtered = Object.values(filters).some((v) => v !== undefined);
 
-  const href = (lost: boolean) => {
-    const p = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (k === "lost" || !first(v) ? [] : [[k, first(v)!]])));
-    if (lost) p.set("lost", "1");
+  // The current filters with one parameter changed. Changing a filter goes back to the first page.
+  const href = (key: "lost" | "page", value: string | null) => {
+    const p = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (k === key || k === "page" || !first(v) ? [] : [[k, first(v)!]])));
+    if (value) p.set(key, value);
     return p.size ? `/questions?${p}` : "/questions";
   };
 
   return (
     <Screen
       title="Question log"
-      detail={`${questions.length} question${questions.length === 1 ? "" : "s"}${filtered ? " match your filters" : " logged"}`}
+      detail={`${total} question${total === 1 ? "" : "s"}${filtered ? " match your filters" : " logged"}`}
       actions={
         <NewQuestionButton defaults={filters.subjectId ? { subjectId: filters.subjectId, topicId: filters.topicId } : undefined}>
           <PlusIcon /> New question
@@ -52,8 +60,8 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
         label="Which questions"
         className="mb-5"
         items={[
-          { key: "all", href: href(false), label: "All questions", active: !filters.lostMarks },
-          { key: "lost", href: href(true), label: "Lost marks", active: !!filters.lostMarks },
+          { key: "all", href: href("lost", null), label: "All questions", active: !filters.lostMarks },
+          { key: "lost", href: href("lost", "1"), label: "Lost marks", active: !!filters.lostMarks },
         ]}
       />
       <QuestionFilters catalog={catalog} />
@@ -70,7 +78,10 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
           }
         />
       ) : (
-        <QuestionsTable questions={questions} showSubject={!filters.subjectId} />
+        <>
+          <QuestionsTable questions={questions} showSubject={!filters.subjectId} />
+          <Pager page={page} pages={pages} from={skip + 1} to={skip + questions.length} total={total} href={(n) => href("page", n > 1 ? String(n) : null)} />
+        </>
       )}
     </Screen>
   );
