@@ -5,7 +5,7 @@
 ## Connecting
 
 1. In Recall, open **Account settings → API tokens** and create a token.
-2. Here, open **Settings → Recall**, paste the token and choose **Connect**. Time is logged from that moment. Tick **Also log the last 30 days** to include earlier cards.
+2. Here, open **Settings → Recall**, paste the token and choose **Connect**. Time is logged from that moment. Tick **Also log the last 30 days** to include earlier cards. If you forgot, disconnect and connect again with it ticked: only time that isn't logged yet is added.
 
 Each user connects their own account. The token is stored encrypted, never shown again, and only used to read when you studied.
 

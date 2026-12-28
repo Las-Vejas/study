@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GAP_MS, matchSubject, recallConnectSchema, sessionsFrom } from "@/lib/recall";
+import { addSpan, firstOutside, GAP_MS, inSpans, matchSubject, recallConnectSchema, sessionsFrom } from "@/lib/recall";
 
 const MIN = 60_000;
 const T = Date.UTC(2026, 11, 28, 18);
@@ -58,6 +58,21 @@ describe("sessions from reviews", () => {
     expect(s.focusedSeconds * 1000).toBeLessThanOrEqual(s.endedAt.getTime() - s.startedAt.getTime());
     expect(sessionsFrom([{ at: T, ms: 59_000 }], [], late).sessions).toEqual([]);
     expect(GAP_MS).toBe(10 * MIN);
+  });
+});
+
+describe("remembering what is logged", () => {
+  it("joins spans that touch and keeps gaps", () => {
+    expect(addSpan([[10, 20]], [21, 30])).toEqual([[10, 30]]);
+    expect(addSpan([[10, 20]], [40, 50])).toEqual([[10, 20], [40, 50]]);
+    expect(addSpan([[10, 20], [40, 50]], [5, 45])).toEqual([[5, 50]]);
+    expect(addSpan([[10, 20]], [30, 25])).toEqual([[10, 20]]);
+  });
+  it("finds what is left to log", () => {
+    const spans = addSpan([[10, 20]], [40, 50]);
+    expect([5, 10, 20, 21, 50].map((t) => inSpans(spans, t))).toEqual([false, true, true, false, true]);
+    expect([5, 10, 30, 40].map((t) => firstOutside(spans, t))).toEqual([5, 21, 30, 51]);
+    expect(firstOutside([], 7)).toBe(7);
   });
 });
 

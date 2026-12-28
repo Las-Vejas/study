@@ -299,8 +299,9 @@ model RecallConnection {
   error     String?
   /// { "f<folder id>" or "d<deck id>": { name, decks, subjectId, chosen } }
   folders   Json      @default("{}")
-  /// { "<deck id>": ms }: everything up to then has been logged.
-  doneTo    Json      @default("{}")
+  /// { "<deck id>": [[from, to], …] } in ms: the time that has been logged, so
+  /// that no card is ever logged twice. Until 28 Dec 2026 it was one number, the end.
+  logged    Json      @default("{}") @map("doneTo")
 }
 
 // ---------- Study timer ----------

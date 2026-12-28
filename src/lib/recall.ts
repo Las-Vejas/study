@@ -40,6 +40,26 @@ export function matchSubject(name: string, subjects: { id: string; name: string;
   return named.sort((a, b) => b.name.length - a.name.length)[0]?.id ?? null;
 }
 
+/** A stretch of time that was dealt with, both ends included. */
+export type Span = [from: number, to: number];
+
+export const inSpans = (spans: Span[], at: number) => spans.some(([from, to]) => from <= at && at <= to);
+
+/** The spans with one more, in order, and joined where they touch. */
+export function addSpan(spans: Span[], span: Span): Span[] {
+  if (span[1] < span[0]) return spans;
+  const joined: Span[] = [];
+  for (const [from, to] of [...spans, span].sort((a, b) => a[0] - b[0])) {
+    const last = joined.at(-1);
+    if (last && from <= last[1] + 1) last[1] = Math.max(last[1], to);
+    else joined.push([from, to]);
+  }
+  return joined;
+}
+
+/** The first moment from `at` on that is in none of the (ordered) spans. */
+export const firstOutside = (spans: Span[], at: number) => spans.reduce((t, [from, to]) => (from <= t && t <= to ? to + 1 : t), at);
+
 export interface RecallSession {
   startedAt: Date;
   endedAt: Date;

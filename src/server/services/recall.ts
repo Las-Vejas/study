@@ -3,7 +3,7 @@ import "server-only";
 // only read. Each user connects their own account with an API token.
 import { Prisma } from "@prisma/client";
 import type { z } from "zod";
-import { folderOf, GAP_MS, matchSubject, type recallConnectSchema, type recallFoldersSchema, type RecallTime, recallTimeSchema, sessionsFrom } from "@/lib/recall";
+import { addSpan, firstOutside, folderOf, GAP_MS, inSpans, matchSubject, type recallConnectSchema, type recallFoldersSchema, type RecallTime, recallTimeSchema, sessionsFrom, type Span } from "@/lib/recall";
 import { ApiError } from "../api";
 import { db } from "../db";
 import { seal, unseal } from "../secret-box";
@@ -18,8 +18,12 @@ const STUCK_MS = 3 * 60 * 1000;
 /** `chosen`: the user picked it, so it is never matched by name again. */
 type Folder = { name: string; decks: number; subjectId: string | null; chosen: boolean };
 type Folders = Record<string, Folder>;
-/** Deck id → everything up to this time has been logged. */
-type DoneTo = Record<string, number>;
+/** Deck id → the time that has been logged. */
+type Logged = Record<string, Span[]>;
+
+/** Reads what older versions saved too: one number, up to which everything since `logFrom` was logged. */
+const loggedOf = (c: { logged: Prisma.JsonValue; logFrom: Date }): Logged =>
+  Object.fromEntries(Object.entries(c.logged as Record<string, Span[] | number>).map(([id, v]) => [id, typeof v === "number" ? addSpan([], [c.logFrom.getTime(), v]) : v]));
 
 const site = () => (process.env.RECALL_URL || "https://recall.vejas.zip").replace(/\/+$/, "");
 
@@ -92,9 +96,12 @@ export async function connectRecall(userId: string, input: z.output<typeof recal
   const { username } = await ask(input.key, now);
   const logFrom = new Date(input.past ? now - PAST_DAYS * DAY_MS : now);
   const old = await db.recallConnection.findUnique({ where: { userId } });
-  // Connecting again: never log the same time twice, nor the time in between unless asked to.
-  const doneTo = Object.fromEntries(Object.entries((old?.doneTo ?? {}) as DoneTo).map(([id, at]) => [id, Math.max(at, logFrom.getTime())]));
-  const data = { keyEnc: seal(input.key, PURPOSE), username, logFrom, doneTo, error: null, triedAt: null, syncingAt: null };
+  // Connecting again: what was logged before is remembered, so that `past` only fills in the rest.
+  let logged = old ? loggedOf(old) : {};
+  // Older versions also marked time as logged that they had skipped when connecting again.
+  const unsure = !!old && Object.values(old.logged as object).some((v) => typeof v === "number");
+  if (unsure && !(await db.studySession.count({ where: { userId, origin: "RECALL" } }))) logged = {};
+  const data = { keyEnc: seal(input.key, PURPOSE), username, logFrom, logged, error: null, triedAt: null, syncingAt: null };
   await db.recallConnection.upsert({ where: { userId }, create: { userId, ...data }, update: data });
   try {
     await syncRecall(userId);
@@ -178,8 +185,9 @@ async function log(userId: string, choices: Record<string, string | null>, now: 
     folders[id] = { name, decks: 1, subjectId, chosen };
   }
 
-  const doneTo = { ...(c.doneTo as DoneTo) };
-  const from = (deck: number) => doneTo[deck] ?? c.logFrom.getTime();
+  const logged = loggedOf(c);
+  const logFrom = c.logFrom.getTime();
+  const spans = (deck: number) => logged[deck] ?? [];
   const decksOf = new Map<string, number[]>();
   const ignored: number[] = [];
   for (const d of decks) {
@@ -192,7 +200,7 @@ async function log(userId: string, choices: Record<string, string | null>, now: 
   const mapped = [...decksOf.values()].flat();
   let until = now - GAP_MS;
   if (mapped.length) {
-    const since = Math.min(...mapped.map(from));
+    const since = Math.min(...mapped.map((id) => firstOutside(spans(id), logFrom)));
     const [{ reviews }, timer] = await Promise.all([ask(key, since), db.activeTimer.findUnique({ where: { userId }, select: { startedAt: true } })]);
     // What the running timer covers is only known once it stops.
     if (timer) until = Math.min(until, timer.startedAt.getTime());
@@ -210,7 +218,7 @@ async function log(userId: string, choices: Record<string, string | null>, now: 
     const busy = others.map((s): [number, number] => [s.startedAt.getTime(), s.endedAt.getTime()]);
     for (const [subjectId, ids] of decksOf) {
       const own = new Set(ids);
-      const items = reviews.filter(([at, , deck]) => own.has(deck) && at > from(deck)).map(([at, ms]) => ({ at, ms }));
+      const items = reviews.filter(([at, , deck]) => own.has(deck) && at >= logFrom && !inSpans(spans(deck), at)).map(([at, ms]) => ({ at, ms }));
       const found = sessionsFrom(items, busy, until);
       for (const s of found.sessions) {
         // Flashcards during a planned block of that subject count towards the block.
@@ -219,14 +227,14 @@ async function log(userId: string, choices: Record<string, string | null>, now: 
         );
         data.push({ ...s, userId, subjectId, studyBlockId: block?.id ?? null, origin: "RECALL", clientId: `recall:${subjectId}:${s.startedAt.getTime()}` });
       }
-      for (const id of ids) doneTo[id] = Math.max(from(id), found.doneTo);
+      for (const id of ids) logged[id] = addSpan(spans(id), [logFrom, found.doneTo]);
     }
   }
-  for (const id of ignored) doneTo[id] = Math.max(from(id), until);
+  for (const id of ignored) logged[id] = addSpan(spans(id), [logFrom, until]);
 
   const [{ count }] = await db.$transaction([
     db.studySession.createMany({ data, skipDuplicates: true }),
-    db.recallConnection.update({ where: { userId }, data: { username, folders, doneTo } }),
+    db.recallConnection.update({ where: { userId }, data: { username, folders, logged } }),
   ]);
   return count;
 }
