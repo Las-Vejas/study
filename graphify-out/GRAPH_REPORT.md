@@ -1,17 +1,17 @@
 # Graph Report - study  (2026-12-28)
 
 ## Corpus Check
-- 359 files · ~153,131 words
+- 361 files · ~153,447 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .example 1, .toml 1)
 
 ## Summary
-- 2257 nodes · 7625 edges · 115 communities (105 shown, 10 thin omitted)
+- 2261 nodes · 7653 edges · 117 communities (107 shown, 10 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 39 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7e522321`
+- Built from commit: `b667d9b6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,57 +21,57 @@
 - services/recall.ts
 - question-dialog.tsx
 - schemas/inbox.ts
-- server-only
-- lucide-react
-- (app)/page.tsx
+- admin-users.ts
+- users-table.tsx
+- timer/page.tsx
 - csv.ts
-- tests/[id]/page.tsx
+- schemas/calendar.ts
 - dependencies
 - oauth.ts
 - api.ts
 - ops/study.ts
-- Input
+- Button
 - package.json
-- api
+- topics-manager.tsx
 - "User"
 - lib/study.ts
-- insights.ts
+- ApiError
 - charts.tsx
 - profile-menu.tsx
 - api.ts
-- next
+- files/page.tsx
 - getBaseUrl
 - services/files.ts
-- (app)/layout.tsx
+- app-frame.tsx
 - helpers.ts
 - tasks.ts
-- zod
+- db.ts
 - services/quiz.ts
 - docs.ts
 - data.ts
 - Routes
 - services/calendar.ts
-- topic-combobox.tsx
+- offline-timer.ts
 - cn
 - components.json
 - lib/bracket-topics.ts
-- auth.ts
+- welcome/page.tsx
 - validation.ts
-- stats.ts
+- constants.ts
 - Tools
 - compilerOptions
 - quiz-figures.ts
 - Prompt: Pivot Study Tracker into a study companion
 - services/bracket.ts
 - calendar-dates.ts
-- idb-queue.ts
+- schemas/quiz.ts
 - tests.ts
-- app-shell.tsx
+- services/bracket.ts
 - Field
 - scripts
 - Study Tracker
-- Section
-- proxy.ts
+- (app)/page.tsx
+- auth.ts
 - timer-provider.tsx
 - event-sheet.tsx
 - lib/timer.ts
@@ -80,7 +80,7 @@
 - topics/page.tsx
 - Quiz
 - upload-client.ts
-- authorize/page.tsx
+- Section
 - ConfirmDialog
 - timezone.ts
 - app
@@ -97,7 +97,7 @@
 - Subjects, topics and papers
 - Superadmin
 - sw.js
-- question-dialog.tsx
+- api
 - lib/quiz.ts
 - minio-init
 - Question log
@@ -119,127 +119,129 @@
 - new-migration.sh
 - .claude/CLAUDE.md
 - vitest
-- index.ts
-- services/timer.ts
-- mini-player.tsx
-- stats.test.ts
+- openapi.ts
+- sessions.ts
+- csv.test.ts
+- toggle-group.tsx
 - bank/page.tsx
-- MistakeTypeValue
+- compileExpression
 - Recall
-- getCurrentUser
+- backup.ts
+- PlanReview
+- validation.test.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `Button()` - 136 edges
 2. `ApiError` - 130 edges
 3. `api()` - 109 edges
-4. `next` - 107 edges
+4. `next` - 109 edges
 5. `react` - 82 edges
 6. `Input()` - 57 edges
-7. `lucide-react` - 54 edges
-8. `server-only` - 54 edges
+7. `server-only` - 54 edges
+8. `lucide-react` - 54 edges
 9. `requireUser()` - 53 edges
 10. `db` - 52 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `10. Data model (propose, then build)` --references--> `CalendarEvent`  [INFERRED]
   prompts/pivot-study-companion.md → src/lib/calendar-ui.ts
+- `ctx()` --calls--> `effectiveScopes()`  [EXTRACTED]
+  tests/unit/scopes.test.ts → src/lib/scopes.ts
 - `op()` --calls--> `defineOp()`  [EXTRACTED]
   tests/unit/scopes.test.ts → src/server/ops/types.ts
 - `createPaper()` --calls--> `ApiError`  [EXTRACTED]
   src/server/data.ts → src/server/api.ts
-- `AuthorizeRequest` --references--> `Scope`  [EXTRACTED]
-  src/server/oauth.ts → src/lib/scopes.ts
 - `adminSetUserQuota()` --calls--> `ApiError`  [EXTRACTED]
   src/server/services/admin-storage.ts → src/server/api.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (115 total, 10 thin omitted)
+## Communities (117 total, 10 thin omitted)
 
 ### Community 0 - "topics/[id]/page.tsx"
-Cohesion: 0.27
-Nodes (12): metadata, QuestionsPage(), metadata, TopicDetailPage(), Pager(), NewQuestionButton(), MISTAKE_LABELS, pageOf() (+4 more)
+Cohesion: 0.19
+Nodes (19): NotFound(), metadata, QuestionsPage(), metadata, TopicDetailPage(), AutoSync(), EmptyState(), Pager() (+11 more)
 
 ### Community 1 - "question-dialog.tsx"
-Cohesion: 0.11
-Nodes (39): sonner, DataPage(), metadata, AdminExtras(), Stat(), ImportExport(), ImportResponse, QuizMarkdown() (+31 more)
+Cohesion: 0.09
+Nodes (49): metadata, SettingsPage(), AdminExtras(), Stat(), Draft, DraftReview(), FilePicker(), Kind (+41 more)
 
 ### Community 2 - "services/recall.ts"
-Cohesion: 0.12
-Nodes (27): folderOf(), GAP_MS, matchSubject(), RECALL_KEY, recallConnectSchema, recallFoldersSchema, RecallSession, RecallTime (+19 more)
+Cohesion: 0.05
+Nodes (49): lines, Topic, cell(), flags(), GROUPS, prompts, routes, tools (+41 more)
 
 ### Community 3 - "question-dialog.tsx"
-Cohesion: 0.11
-Nodes (44): @hookform/resolvers, react-hook-form, metadata, SettingsPage(), Defaults, emptyValues(), QuestionDialogApi, QuestionDialogContext (+36 more)
+Cohesion: 0.14
+Nodes (37): @hookform/resolvers, react-hook-form, Defaults, emptyValues(), QuestionDialogContext, QuestionForm(), readLastUsed(), TextField() (+29 more)
 
 ### Community 4 - "schemas/inbox.ts"
-Cohesion: 0.13
-Nodes (24): refineFigures(), draftAcceptSchema, draftItemUpdateSchema, draftListSchema, draftRejectSchema, markingItemSchema, markingSubmitSchema, TASK_KINDS (+16 more)
+Cohesion: 0.20
+Nodes (14): refineFigures(), draftAcceptSchema, draftItemUpdateSchema, draftListSchema, draftRejectSchema, markingItemSchema, markingSubmitSchema, TASK_KINDS (+6 more)
 
-### Community 5 - "server-only"
-Cohesion: 0.07
-Nodes (41): @prisma/client@^6.19.3, db, main(), nameFromEmail(), @prisma/client, server-only, POST, dynamic (+33 more)
+### Community 5 - "admin-users.ts"
+Cohesion: 0.17
+Nodes (21): db, main(), nameFromEmail(), POST, DUMMY_HASH, hashPassword(), scrypt, verifyPassword() (+13 more)
 
-### Community 6 - "lucide-react"
-Cohesion: 0.12
-Nodes (44): lucide-react, CatalogContext, useCatalog(), DocsNav(), hrefFor(), FileViewer(), ViewerFile, UploadButton() (+36 more)
+### Community 6 - "users-table.tsx"
+Cohesion: 0.14
+Nodes (50): AdminUserRow, CreateUserDialog(), Pending, SetPasswordDialog(), BlockDialog(), EventDialog(), CatalogContext, useCatalog() (+42 more)
 
-### Community 7 - "(app)/page.tsx"
-Cohesion: 0.16
-Nodes (26): metadata, TodayPage(), metadata, TimerPage(), AutoSync(), CalendarView(), EventChip(), Amount() (+18 more)
+### Community 7 - "timer/page.tsx"
+Cohesion: 0.30
+Nodes (9): metadata, TimerPage(), Amount(), GoalSummary(), TodayProgress, BlockOption, startOfDay(), listSessions() (+1 more)
 
 ### Community 8 - "csv.ts"
-Cohesion: 0.08
-Nodes (29): fflate@^0.8.3, papaparse@^5.7.1, fflate, papaparse, POST, createdAtSchema, CSV_COLUMNS, CsvColumn (+21 more)
+Cohesion: 0.16
+Nodes (13): createdAtSchema, CsvColumn, CsvRow, describe(), ImportResult, ImportRowError, importRows(), ImportStore (+5 more)
 
-### Community 9 - "tests/[id]/page.tsx"
-Cohesion: 0.21
-Nodes (17): metadata, TestPage(), metadata, Row(), TestsPage(), day(), GRID, SubjectSeries (+9 more)
+### Community 9 - "schemas/calendar.ts"
+Cohesion: 0.12
+Nodes (27): availabilitySchema, BLOCK_STATUSES, blockCreateSchema, blockDeleteSchema, blockFields, blockUpdateSchema, boundary, planContextSchema (+19 more)
 
 ### Community 10 - "dependencies"
-Cohesion: 0.11
-Nodes (19): dependencies, aws4fetch@^1.0.20, class-variance-authority@^0.7.1, @hookform/resolvers@^7.0.9, lucide-react@^1.83.0, next@16.4.6, radix-ui@^1.8.1, react@19.3.0 (+11 more)
+Cohesion: 0.06
+Nodes (36): dependencies, aws4fetch@^1.0.20, cmdk@^1.1.1, cn@^0.5.2, fflate@^0.8.3, heic2any@^0.0.4, @hookform/resolvers@^7.0.9, katex@^0.19.1 (+28 more)
 
 ### Community 11 - "oauth.ts"
-Cohesion: 0.12
-Nodes (27): RFC-6749, RFC-7009, RFC-7591, GET, POST, POST(), POST(), POST() (+19 more)
+Cohesion: 0.16
+Nodes (19): RFC-7009, RFC-7591, GET, POST, POST(), POST(), POST(), POST() (+11 more)
 
 ### Community 12 - "api.ts"
 Cohesion: 0.10
-Nodes (33): @modelcontextprotocol/sdk@^1.32.2, @modelcontextprotocol/sdk, DELETE, dynamic, GET, handle(), POST, RFC-9728 (+25 more)
+Nodes (34): @modelcontextprotocol/sdk@^1.32.2, @modelcontextprotocol/sdk, DELETE, dynamic, GET, handle(), POST, RFC-9728 (+26 more)
 
 ### Community 13 - "ops/study.ts"
-Cohesion: 0.13
-Nodes (25): dateTime(), id(), optionalDateTime(), optionalText(), qBool, qInt(), subjectRef, topicRef (+17 more)
+Cohesion: 0.18
+Nodes (15): eventAt, expectedVersion, sessionCreateSchema, sessionListSchema, sessionUpdateSchema, SettingsInput, settingsSchema, TIMER_MODES (+7 more)
 
-### Community 14 - "Input"
-Cohesion: 0.13
-Nodes (44): react, DocsLayout(), CreateUserDialog(), SetPasswordDialog(), BlockDialog(), save(), View, EventDialog() (+36 more)
+### Community 14 - "Button"
+Cohesion: 0.11
+Nodes (24): nextConfig, lucide-react, next, react, sonner, LoginForm(), LoginPage(), metadata (+16 more)
 
 ### Community 15 - "package.json"
 Cohesion: 0.08
 Nodes (33): eslintConfig, devDependencies, esbuild@^0.28.2, eslint@^9, eslint-config-next@16.4.6, @playwright/test@^1.65.1, prisma@^6.19.3, tailwindcss@4.3.3 (+25 more)
 
-### Community 16 - "api"
-Cohesion: 0.07
-Nodes (57): ACTION_LABELS, AdminPage(), formatBytes(), formatUptime(), metadata, StorageAdmin(), saveLimits(), saveUser() (+49 more)
+### Community 16 - "topics-manager.tsx"
+Cohesion: 0.17
+Nodes (28): ACTION_LABELS, AdminPage(), formatBytes(), formatUptime(), metadata, metadata, TestPage(), StorageAdmin() (+20 more)
 
 ### Community 17 - ""User""
 Cohesion: 0.05
 Nodes (71): "Paper", Paper_subjectId_code_key, "QuestionLog", QuestionLog_subjectId_createdAt_idx, QuestionLog_topicId_idx, "Subject", Subject_name_key, "Subtopic" (+63 more)
 
 ### Community 18 - "lib/study.ts"
-Cohesion: 0.22
-Nodes (17): BLOCK_DONE_RATIO, BlockStatus, blockStatus(), dailySeries(), goalProgress(), missingBlockTime(), plannedVsActual(), SessionLike (+9 more)
+Cohesion: 0.19
+Nodes (19): Plan, BLOCK_STATUS_CLASSES, BlockItem, addDaysKey(), BLOCK_DONE_RATIO, BlockStatus, dailySeries(), goalProgress() (+11 more)
 
-### Community 19 - "insights.ts"
-Cohesion: 0.24
-Nodes (12): addDays(), computeInsights(), computeStreak(), daysBetween(), InsightQuestion, TopicChange, aggregate(), percent() (+4 more)
+### Community 19 - "ApiError"
+Cohesion: 0.18
+Nodes (21): ApiError, createTopic(), Plain, resolvePaper(), resolveRefs(), resolveSubject(), resolveTask(), resolveTopic() (+13 more)
 
 ### Community 20 - "charts.tsx"
-Cohesion: 0.14
-Nodes (26): metadata, ProgressPage(), VIEWS, Axis(), BarPoint, Bars(), edge(), Grow() (+18 more)
+Cohesion: 0.12
+Nodes (34): metadata, ProgressPage(), VIEWS, Axis(), BarPoint, Bars(), edge(), Grow() (+26 more)
 
 ### Community 21 - "profile-menu.tsx"
 Cohesion: 0.24
@@ -247,83 +249,83 @@ Nodes (8): next-themes@^0.4.6, next-themes, metadata, RootLayout(), viewport, Pw
 
 ### Community 22 - "api.ts"
 Cohesion: 0.12
-Nodes (24): Ctx, DELETE, DELETE, dynamic, GET, PATCH, POST, PUT (+16 more)
+Nodes (26): POST, GET, PATCH, DELETE, dynamic, GET, PATCH, POST (+18 more)
 
-### Community 23 - "next"
-Cohesion: 0.11
-Nodes (25): nextConfig, next, FilePage(), metadata, FilesPage(), metadata, metadata, NewTaskPage() (+17 more)
+### Community 23 - "files/page.tsx"
+Cohesion: 0.22
+Nodes (17): FilesPage(), metadata, metadata, NewTaskPage(), FileList(), FileRow, Meter(), FileOption (+9 more)
 
 ### Community 24 - "getBaseUrl"
 Cohesion: 0.11
-Nodes (19): RFC-8414, dynamic, GET(), dynamic, GET(), GET(), GET(), GET() (+11 more)
+Nodes (20): RFC-6749, RFC-8414, dynamic, GET(), GET(), AuthorizePage(), dynamic, metadata (+12 more)
 
 ### Community 25 - "services/files.ts"
-Cohesion: 0.17
-Nodes (28): adminSetStorageLimits(), assertTest(), cleanupPending(), confirmUpload(), createUpload(), DEFAULT_MAX_FILE_BYTES, DEFAULT_QUOTA_BYTES, fileContent() (+20 more)
+Cohesion: 0.11
+Nodes (40): zod, storageLimitsSchema, userQuotaSchema, ALLOWED_MIME_TYPES, fileListSchema, filePagesSchema, fileUpdateSchema, MAX_PAGES_PER_CALL (+32 more)
 
-### Community 26 - "(app)/layout.tsx"
-Cohesion: 0.24
-Nodes (11): AppLayout(), dynamic, AppShell(), find(), CatalogProvider(), ClaudeContext, ClaudeStatusProvider(), UserProvider() (+3 more)
+### Community 26 - "app-frame.tsx"
+Cohesion: 0.12
+Nodes (22): @las-vejas/field@^0.3.0, @las-vejas/field, AppLayout(), dynamic, DocsLayout(), dynamic, AppFrame(), AppShell() (+14 more)
 
 ### Community 27 - "helpers.ts"
 Cohesion: 0.19
 Nodes (8): port, @playwright/test, ADMIN_EMAIL, ADMIN_PASSWORD, createToken(), expectToday(), login(), mcpCall()
 
 ### Community 28 - "tasks.ts"
-Cohesion: 0.22
-Nodes (17): hasMarkScheme(), submitMarking(), cancelTask(), createTask(), failTask(), getTask(), getTaskRow(), HOW_TO (+9 more)
+Cohesion: 0.14
+Nodes (21): server-only, metadata, TaskPage(), TaskActions(), act(), shellFeatures(), cancelTask(), createTask() (+13 more)
 
-### Community 29 - "zod"
-Cohesion: 0.18
-Nodes (15): zod, storageLimitsSchema, userQuotaSchema, ALLOWED_MIME_TYPES, fileListSchema, filePagesSchema, fileUpdateSchema, MAX_PAGES_PER_CALL (+7 more)
+### Community 29 - "db.ts"
+Cohesion: 0.13
+Nodes (10): dynamic, Ctx, DELETE, Ctx, DELETE, POST, Ctx, DELETE (+2 more)
 
 ### Community 30 - "services/quiz.ts"
-Cohesion: 0.10
-Nodes (36): BankQuestion, clientId, answerSchema, attemptStartSchema, checkFiguresIn(), checkQuestion(), DIFFICULTIES, extractedSaveSchema (+28 more)
+Cohesion: 0.14
+Nodes (24): AttemptPage(), metadata, assertQuestionRefs(), attemptInclude, attemptView(), createQuiz(), createQuizQuestion(), createRetryWrongQuiz() (+16 more)
 
 ### Community 31 - "docs.ts"
-Cohesion: 0.15
-Nodes (17): react-markdown@^10.1.0, remark-gfm@^4.0.1, react-markdown, remark-gfm, GET(), DocsHome(), metadata, DocPage() (+9 more)
+Cohesion: 0.14
+Nodes (18): react-markdown@^10.1.0, remark-gfm@^4.0.1, react-markdown, remark-gfm, GET(), DocsHome(), metadata, DocPage() (+10 more)
 
 ### Community 32 - "data.ts"
-Cohesion: 0.12
-Nodes (29): assertQuestionRelations(), assertQuestionTest(), createPaper(), createQuestion(), deletePaper(), deleteQuestion(), deleteSubject(), deleteTopic() (+21 more)
+Cohesion: 0.15
+Nodes (22): assertQuestionRelations(), assertQuestionTest(), createPaper(), createQuestion(), deletePaper(), deleteQuestion(), deleteSubject(), deleteTopic() (+14 more)
 
 ### Community 33 - "Routes"
 Cohesion: 0.08
 Nodes (23): Account and other routes, Authentication, Calendar, Claude inbox, Data, Files, HTTP API, Marking (+15 more)
 
 ### Community 34 - "services/calendar.ts"
-Cohesion: 0.07
-Nodes (49): RFC-5545, availabilitySchema, BLOCK_STATUSES, blockCreateSchema, blockDeleteSchema, blockFields, blockUpdateSchema, boundary (+41 more)
+Cohesion: 0.11
+Nodes (33): RFC-5545, blockStatus(), missingBlockTime(), doneClientId(), logDoneBlocks(), replaceDoneTime(), unlogDoneBlocks(), acceptPlan() (+25 more)
 
-### Community 35 - "topic-combobox.tsx"
-Cohesion: 0.14
-Nodes (21): cmdk@^1.1.1, cmdk, TimeZonePicker(), TopicCombobox(), Command(), CommandEmpty(), CommandGroup(), CommandInput() (+13 more)
+### Community 35 - "offline-timer.ts"
+Cohesion: 0.06
+Nodes (53): OfflineBanner(), subscribe(), useOnline(), QuestionDialogApi, TimeZonePicker(), send(), SyncManager(), ActionResult (+45 more)
 
 ### Community 36 - "cn"
-Cohesion: 0.10
-Nodes (11): cn@^0.5.2, class-variance-authority, cn, radix-ui, badgeVariants, ScrollArea(), ScrollBar(), ToggleGroupContext (+3 more)
+Cohesion: 0.15
+Nodes (4): cn, radix-ui, ScrollArea(), ScrollBar()
 
 ### Community 37 - "components.json"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
 ### Community 38 - "lib/bracket-topics.ts"
-Cohesion: 0.20
-Nodes (13): bracketTopics(), bracketTopicsSchema, BUNDLED, TopicLists, topicListsFrom(), physicsTopics, SEED_SUBJECTS, SeedSubject (+5 more)
+Cohesion: 0.21
+Nodes (11): bracketTopics(), bracketTopicsSchema, BUNDLED, TopicLists, physicsTopics, SEED_SUBJECTS, SeedSubject, CUSTOM_SUBJECT_COLOURS (+3 more)
 
-### Community 39 - "auth.ts"
-Cohesion: 0.17
-Nodes (15): CalendarPage(), metadata, metadata, PlanPage(), metadata, SubjectsPage(), dynamic, metadata (+7 more)
+### Community 39 - "welcome/page.tsx"
+Cohesion: 0.31
+Nodes (7): metadata, SubjectsPage(), dynamic, metadata, WelcomePage(), listSubjects(), listSubjectPresets()
 
 ### Community 40 - "validation.ts"
-Cohesion: 0.07
-Nodes (31): adminUserCreateSchema, adminUserUpdateSchema, changePasswordSchema, colour, emailSchema, loginSchema, optionalPercent, paperUpdateSchema (+23 more)
+Cohesion: 0.08
+Nodes (27): QUESTION_SOURCES, SUBJECT_PRESETS, adminUserUpdateSchema, changePasswordSchema, colour, emailSchema, loginSchema, optionalPercent (+19 more)
 
-### Community 41 - "stats.ts"
-Cohesion: 0.14
-Nodes (17): COMMAND_WORDS, QUESTION_SOURCE_LABELS, QUESTION_SOURCES, QuestionSourceValue, SESSION_MAX_AGE_SECONDS, WEAK_TOPIC_COUNT, WEAK_TOPIC_MIN_QUESTIONS, Aggregate (+9 more)
+### Community 41 - "constants.ts"
+Cohesion: 0.07
+Nodes (41): vitest, DraftItem, FormValues, Logged, COMMAND_WORDS, MistakeTypeValue, QUESTION_SOURCE_LABELS, QuestionSourceValue (+33 more)
 
 ### Community 42 - "Tools"
 Cohesion: 0.11
@@ -334,32 +336,32 @@ Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 44 - "quiz-figures.ts"
-Cohesion: 0.13
-Nodes (23): axis, checkFigures(), CompiledExpression, compileExpression(), expr(), power(), primary(), term() (+15 more)
+Cohesion: 0.15
+Nodes (15): axis, checkFigures(), CompiledExpression, CONSTANTS, FIGURES_GUIDE, finite, FUNCTIONS, GraphSpec (+7 more)
 
 ### Community 45 - "Prompt: Pivot Study Tracker into a study companion"
-Cohesion: 0.12
-Nodes (16): 10. Data model (propose, then build), 11. Docs, superadmin, deployment, 12. Tests and quality checks, 1. Study timer, 2. Calendar and planning, 3. Tests and results, 4. Files (S3-compatible storage), 5. AI marking and extraction through MCP ("Claude inbox") (+8 more)
+Cohesion: 0.11
+Nodes (17): 10. Data model (propose, then build), 11. Docs, superadmin, deployment, 12. Tests and quality checks, 1. Study timer, 2. Calendar and planning, 3. Tests and results, 4. Files (S3-compatible storage), 5. AI marking and extraction through MCP ("Claude inbox") (+9 more)
 
 ### Community 46 - "services/bracket.ts"
-Cohesion: 0.13
-Nodes (30): BRACKET_KEY, BracketAnswer, bracketConnectSchema, bracketMeSchema, bracketPageSchema, changesTo(), clientIdOf(), entryFrom() (+22 more)
+Cohesion: 0.19
+Nodes (17): BRACKET_KEY, bracketConnectSchema, bracketPageSchema, changesTo(), clientIdOf(), entryFrom(), findTopic(), mistakeFrom() (+9 more)
 
 ### Community 47 - "calendar-dates.ts"
-Cohesion: 0.28
-Nodes (13): navigate(), step(), rangeFor(), addMonthsKey(), formatKey(), keyToUtc(), monthGridKeys(), monthStartKey() (+5 more)
+Cohesion: 0.26
+Nodes (16): CalendarView(), navigate(), step(), EventChip(), rangeFor(), View, addMonthsKey(), formatKey() (+8 more)
 
-### Community 48 - "idb-queue.ts"
-Cohesion: 0.16
-Nodes (14): send(), SyncManager(), notifyQueueChanged(), QUEUE_EVENT, queueStore(), run(), SYNC_EVENT, memoryStore() (+6 more)
+### Community 48 - "schemas/quiz.ts"
+Cohesion: 0.17
+Nodes (17): BankQuestion, id(), answerSchema, attemptStartSchema, checkFiguresIn(), checkQuestion(), DIFFICULTIES, extractedSaveSchema (+9 more)
 
 ### Community 49 - "tests.ts"
-Cohesion: 0.16
-Nodes (19): GradeBoundary, gradeFor(), parseBoundaries(), TEST_KINDS, TestKindValue, TestLike, testTotals(), assertTopics() (+11 more)
+Cohesion: 0.15
+Nodes (20): @prisma/client, GradeBoundary, gradeFor(), parseBoundaries(), TEST_KINDS, TestKindValue, TestLike, testTotals() (+12 more)
 
-### Community 50 - "app-shell.tsx"
-Cohesion: 0.16
-Nodes (13): @las-vejas/field@^0.3.0, @las-vejas/field, HIT_ICONS, MORE, PAGES, SETTINGS, ShellFeatures, WITH_TIMER_BUTTON (+5 more)
+### Community 50 - "services/bracket.ts"
+Cohesion: 0.20
+Nodes (17): BracketAnswer, bracketMeSchema, PREFIX, topicListsFrom(), keyFor(), seal(), unseal(), allAnswers() (+9 more)
 
 ### Community 52 - "Field"
 Cohesion: 0.32
@@ -373,49 +375,49 @@ Nodes (16): scripts, build, build:seed, db:deploy, db:migrate, db:seed, dev, doc
 Cohesion: 0.13
 Nodes (14): Docs for people and agents, Environment variables, Local setup with Docker, Local setup without Docker, MCP server, Notes, One definition per operation, Project structure (+6 more)
 
-### Community 56 - "Section"
-Cohesion: 0.13
-Nodes (23): metadata, TaskPage(), InboxPage(), metadata, TaskList, TaskRows(), NotFound(), metadata (+15 more)
+### Community 56 - "(app)/page.tsx"
+Cohesion: 0.11
+Nodes (35): CalendarPage(), metadata, InboxPage(), metadata, TaskList, TaskRows(), metadata, TodayPage() (+27 more)
 
-### Community 57 - "proxy.ts"
-Cohesion: 0.18
-Nodes (14): SESSION_COOKIE, createSessionToken(), encoder, getSessionSecret(), hmacKey(), verifySessionToken(), config, isPublic() (+6 more)
+### Community 57 - "auth.ts"
+Cohesion: 0.15
+Nodes (22): POST, POST(), SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, createSessionToken(), encoder, getSessionSecret(), hmacKey() (+14 more)
 
 ### Community 58 - "timer-provider.tsx"
-Cohesion: 0.22
-Nodes (12): OfflineContext, alertText(), TimerContext, TimerProvider(), onStart(), notificationsSupported(), notify(), playChime() (+4 more)
+Cohesion: 0.17
+Nodes (19): Avatar(), initials(), ClockDigits(), MiniPlayer(), alertText(), TimerContext, useTimer(), MODES (+11 more)
 
 ### Community 59 - "event-sheet.tsx"
 Cohesion: 0.40
 Nodes (4): Bracket, Connecting, What is copied, When
 
 ### Community 60 - "lib/timer.ts"
-Cohesion: 0.17
-Nodes (18): TimerApi, computeTimerState(), advance(), ms(), Phase, phaseAt(), phaseDuration(), TimerConfig (+10 more)
+Cohesion: 0.12
+Nodes (32): TimerApi, allowedEvents(), computeTimerState(), advance(), ms(), Phase, phaseAt(), phaseDuration() (+24 more)
 
 ### Community 61 - "quiz-markdown.tsx"
-Cohesion: 0.12
-Nodes (22): katex@^0.19.1, rehype-katex@^7.0.1, remark-breaks@^4.0.0, remark-math@^6.0.0, katex, rehype-katex, remark-breaks, remark-math (+14 more)
+Cohesion: 0.20
+Nodes (14): COLOURS, FigureError(), fmt(), niceStep(), PAD, padRange(), QuizDrawing(), QuizGraph() (+6 more)
 
 ### Community 62 - "AI assistants (MCP)"
 Cohesion: 0.18
 Nodes (10): AI assistants (MCP), claude.ai and Claude Desktop, Claude Code and other CLI clients, How OAuth works (for client developers), Naming things, Permissions (scopes), Resources, Security (+2 more)
 
 ### Community 63 - "topics/page.tsx"
-Cohesion: 0.30
-Nodes (12): metadata, TopicsPage(), Tabs(), TabsContent(), TabsList(), tabsListVariants, TabsTrigger(), missingTopics() (+4 more)
+Cohesion: 0.32
+Nodes (11): metadata, TopicsPage(), Tabs(), TabsContent(), TabsList(), tabsListVariants, TabsTrigger(), missingTopics() (+3 more)
 
 ### Community 64 - "Quiz"
 Cohesion: 0.18
 Nodes (10): Drawings, Formatting, maths, graphs and drawings, Getting quizzes, Graphs, Maths, Quiz, Results and stats, Taking a quiz (+2 more)
 
 ### Community 65 - "upload-client.ts"
-Cohesion: 0.25
-Nodes (9): heic2any@^0.0.4, heic2any, isHeic(), prepareFile(), put(), toJpeg(), UploadedFile, uploadFile() (+1 more)
-
-### Community 66 - "authorize/page.tsx"
 Cohesion: 0.20
-Nodes (11): LoginForm(), onSubmit(), LoginPage(), metadata, AuthorizePage(), dynamic, metadata, metadata (+3 more)
+Nodes (11): FilePage(), metadata, isHeic(), prepareFile(), put(), toJpeg(), UploadedFile, uploadFile() (+3 more)
+
+### Community 66 - "Section"
+Cohesion: 0.25
+Nodes (10): AppearancePanel(), MODES, FilterLink, FilterLinks(), PlannedVsActual(), dayLabel(), StudyTimeSection(), Section() (+2 more)
 
 ### Community 67 - "ConfirmDialog"
 Cohesion: 0.30
@@ -423,7 +425,7 @@ Nodes (11): ConfirmDialog(), AlertDialog(), AlertDialogAction(), AlertDialogCanc
 
 ### Community 68 - "timezone.ts"
 Cohesion: 0.23
-Nodes (12): pad(), toDateInput(), formatDate(), formatter(), formatters, formatWith(), isValidTimeZone(), offsetMs() (+4 more)
+Nodes (13): pad(), toDateInput(), toLocalInput(), formatter(), formatters, formatWith(), isValidTimeZone(), offsetMs() (+5 more)
 
 ### Community 69 - "app"
 Cohesion: 0.29
@@ -434,7 +436,7 @@ Cohesion: 0.20
 Nodes (9): Alerts, Daily goal and streak, Modes, Offline, Sessions, Stats, Study timer, Tags (+1 more)
 
 ### Community 71 - "pdf.ts"
-Cohesion: 0.29
+Cohesion: 0.26
 Nodes (11): CACHE_DIR, cachedPdf(), exists(), forgetPdf(), pdfPageCount(), pdfText(), pruneCache(), renderPdfPage() (+3 more)
 
 ### Community 72 - "db"
@@ -452,6 +454,10 @@ Nodes (8): Claude inbox, If Claude can't do it, Mark schemes, Step by step (clau
 ### Community 75 - "Deploying on Orchard"
 Cohesion: 0.22
 Nodes (9): 1. Create the GitHub repository, 2. Connect GitHub to Orchard, 3. Create the PostgreSQL database, 4. Create the deployment, 5. Set the environment variables, 5b. File storage on Cloudflare R2, 6. Deploy and expose it, 7. Migrations after changes (+1 more)
+
+### Community 76 - "dropdown-menu.tsx"
+Cohesion: 0.15
+Nodes (8): SubjectsManager(), SessionRow, SessionsList(), DropdownMenu(), DropdownMenuContent(), DropdownMenuItem(), DropdownMenuSeparator(), DropdownMenuTrigger()
 
 ### Community 77 - "Your account"
 Cohesion: 0.25
@@ -477,13 +483,13 @@ Nodes (7): API and MCP, Dashboard, Managing users, Privacy, Storage limits, Supe
 Cohesion: 0.29
 Nodes (6): cacheFirst(), DATA_PATHS, FILE_PATHS, OFFLINE_PAGES, PRECACHE, trim()
 
-### Community 83 - "question-dialog.tsx"
-Cohesion: 0.19
-Nodes (18): onSubmit(), PracticeButtons(), make(), saveAnswer(), ActionResult, labels(), offline(), offlineAware() (+10 more)
+### Community 83 - "api"
+Cohesion: 0.06
+Nodes (39): onSubmit(), saveLimits(), saveUser(), submit(), submit(), confirmPending(), patch(), save() (+31 more)
 
 ### Community 84 - "lib/quiz.ts"
-Cohesion: 0.21
-Nodes (13): AttemptPage(), metadata, attemptTotals(), buildAttemptOrder(), displayedToOriginal(), markMcq(), OrderEntry, seededRandom() (+5 more)
+Cohesion: 0.40
+Nodes (8): attemptTotals(), buildAttemptOrder(), displayedToOriginal(), markMcq(), OrderEntry, seededRandom(), shuffle(), answerQuestion()
 
 ### Community 85 - "minio-init"
 Cohesion: 0.29
@@ -542,40 +548,44 @@ Cohesion: 0.40
 Nodes (5): depends_on, condition, db, minio-init, condition
 
 ### Community 105 - "vitest"
-Cohesion: 0.25
-Nodes (5): vitest, checkQuestionRelations(), csTopic, kinematics, physics
+Cohesion: 0.40
+Nodes (4): checkQuestionRelations(), csTopic, kinematics, physics
 
-### Community 106 - "index.ts"
-Cohesion: 0.09
-Nodes (21): lines, Topic, cell(), flags(), GROUPS, prompts, routes, tools (+13 more)
+### Community 106 - "openapi.ts"
+Cohesion: 0.29
+Nodes (8): dynamic, GET(), ERROR, Json, jsonSchema(), MANUAL, openApiDocument(), operation()
 
-### Community 107 - "services/timer.ts"
-Cohesion: 0.23
-Nodes (23): allowedEvents(), ApiError, replaceDoneTime(), assertStudyBlock(), assertSubjectTopic(), isUniqueViolation(), setupSubjects(), createSession() (+15 more)
+### Community 107 - "sessions.ts"
+Cohesion: 0.38
+Nodes (10): assertStudyBlock(), assertSubjectTopic(), isUniqueViolation(), createSession(), deleteSession(), focusedSeconds(), getSession(), sessionInclude (+2 more)
 
-### Community 108 - "mini-player.tsx"
-Cohesion: 0.39
-Nodes (6): ClockDigits(), MiniPlayer(), useTimer(), formatClock(), MODE_LABELS, describeTimer()
+### Community 108 - "csv.test.ts"
+Cohesion: 0.22
+Nodes (7): DataPage(), metadata, CSV_COLUMNS, parseCsv(), header, question(), row()
 
-### Community 109 - "stats.test.ts"
-Cohesion: 0.25
-Nodes (6): lastWeek, now, questions, subjects, thisWeek, topics
+### Community 109 - "toggle-group.tsx"
+Cohesion: 0.33
+Nodes (6): class-variance-authority@^0.7.1, class-variance-authority, ToggleGroupContext, ToggleGroupItem(), Toggle(), toggleVariants
 
 ### Community 110 - "bank/page.tsx"
 Cohesion: 0.38
 Nodes (6): BankPage(), metadata, stripQuizMarkdown(), DIFFICULTY_LABELS, ORIGIN_LABELS, listQuizQuestions()
 
-### Community 111 - "MistakeTypeValue"
-Cohesion: 0.29
-Nodes (7): DraftItem, FormValues, Logged, MistakeTypeValue, ExportData, Insights, StatQuestion
+### Community 111 - "compileExpression"
+Cohesion: 0.46
+Nodes (8): compileExpression(), expr(), power(), primary(), term(), unary(), expression, tokenize()
 
 ### Community 112 - "Recall"
 Cohesion: 0.33
 Nodes (5): Connecting, Recall, Subjects, What counts as a session, When
 
-### Community 113 - "getCurrentUser"
-Cohesion: 0.83
-Nodes (3): POST(), cookieOptions(), getCurrentUser
+### Community 113 - "backup.ts"
+Cohesion: 0.60
+Nodes (5): toCsv(), buildBackup(), cell(), csv(), exportQuestionsCsv()
+
+### Community 115 - "PlanReview"
+Cohesion: 0.50
+Nodes (4): metadata, PlanPage(), PlanReview(), decide()
 
 ## Knowledge Gaps
 - **8 isolated node(s):** `RFC-6749`, `RFC-7009`, `RFC-7591`, `RFC-9728`, `RFC-8414` (+3 more)
@@ -585,17 +595,17 @@ Nodes (3): POST(), cookieOptions(), getCurrentUser
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `topics/[id]/page.tsx`, `question-dialog.tsx`, `question-dialog.tsx`, `server-only`, `lucide-react`, `(app)/page.tsx`, `csv.ts`, `tests/[id]/page.tsx`, `dependencies`, `oauth.ts`, `Input`, `package.json`, `api`, `charts.tsx`, `profile-menu.tsx`, `api.ts`, `(app)/layout.tsx`, `docs.ts`, `auth.ts`, `idb-queue.ts`, `app-shell.tsx`, `Section`, `proxy.ts`, `timer-provider.tsx`, `topics/page.tsx`, `authorize/page.tsx`, `lib/quiz.ts`, `mini-player.tsx`, `bank/page.tsx`, `getCurrentUser`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
+- **Why does `next` connect `Button` to `topics/[id]/page.tsx`, `question-dialog.tsx`, `question-dialog.tsx`, `admin-users.ts`, `users-table.tsx`, `timer/page.tsx`, `dependencies`, `oauth.ts`, `package.json`, `topics-manager.tsx`, `charts.tsx`, `profile-menu.tsx`, `api.ts`, `files/page.tsx`, `getBaseUrl`, `app-frame.tsx`, `tasks.ts`, `db.ts`, `services/quiz.ts`, `docs.ts`, `offline-timer.ts`, `welcome/page.tsx`, `calendar-dates.ts`, `(app)/page.tsx`, `auth.ts`, `timer-provider.tsx`, `topics/page.tsx`, `upload-client.ts`, `Section`, `dropdown-menu.tsx`, `csv.test.ts`, `bank/page.tsx`, `PlanReview`?**
+  _High betweenness centrality (0.083) - this node is a cross-community bridge._
 - **What connects `RFC-6749`, `RFC-7009`, `RFC-7591` to the rest of the system?**
   _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `question-dialog.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.10586811857229281 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `Input` to `question-dialog.tsx`, `question-dialog.tsx`, `lucide-react`, `(app)/page.tsx`, `dependencies`, `package.json`, `api`, `charts.tsx`, `profile-menu.tsx`, `next`, `(app)/layout.tsx`, `topic-combobox.tsx`, `cn`, `auth.ts`, `idb-queue.ts`, `app-shell.tsx`, `Field`, `Section`, `timer-provider.tsx`, `quiz-markdown.tsx`, `topics/page.tsx`, `authorize/page.tsx`, `ConfirmDialog`, `dropdown-menu.tsx`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+  _Cohesion score 0.08893360160965795 - nodes in this community are weakly interconnected._
+- **Why does `Button()` connect `Button` to `topics/[id]/page.tsx`, `question-dialog.tsx`, `question-dialog.tsx`, `users-table.tsx`, `topics-manager.tsx`, `charts.tsx`, `files/page.tsx`, `getBaseUrl`, `tasks.ts`, `docs.ts`, `offline-timer.ts`, `calendar-dates.ts`, `(app)/page.tsx`, `timer-provider.tsx`, `topics/page.tsx`, `ConfirmDialog`, `dropdown-menu.tsx`, `api`, `bank/page.tsx`, `PlanReview`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `services/recall.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12298387096774194 - nodes in this community are weakly interconnected._
-- **Why does `zod` connect `zod` to `services/recall.ts`, `question-dialog.tsx`, `schemas/inbox.ts`, `server-only`, `csv.ts`, `dependencies`, `api.ts`, `ops/study.ts`, `package.json`, `api.ts`, `getBaseUrl`, `services/files.ts`, `tasks.ts`, `services/quiz.ts`, `data.ts`, `services/calendar.ts`, `lib/bracket-topics.ts`, `validation.ts`, `quiz-figures.ts`, `services/bracket.ts`, `tests.ts`, `services/timer.ts`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+  _Cohesion score 0.053410893707033315 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `Button` to `question-dialog.tsx`, `question-dialog.tsx`, `users-table.tsx`, `dependencies`, `package.json`, `topics-manager.tsx`, `charts.tsx`, `profile-menu.tsx`, `app-frame.tsx`, `offline-timer.ts`, `cn`, `calendar-dates.ts`, `Field`, `(app)/page.tsx`, `auth.ts`, `timer-provider.tsx`, `quiz-markdown.tsx`, `topics/page.tsx`, `Section`, `ConfirmDialog`, `dropdown-menu.tsx`, `toggle-group.tsx`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Should `question-dialog.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11312764670296431 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13876040703052728 - nodes in this community are weakly interconnected._

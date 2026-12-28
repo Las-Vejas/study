@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { Markdown } from "@/components/docs/markdown";
-import { readDoc } from "@/server/docs";
+import { DocScreen } from "@/components/docs/doc-screen";
 
 export const metadata: Metadata = { title: "Docs" };
 
-export default async function DocsHome() {
-  const doc = await readDoc("index");
-  return <Markdown>{doc!.markdown}</Markdown>;
+export default function DocsHome() {
+  return <DocScreen slug="index" />;
 }

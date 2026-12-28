@@ -1,32 +1,23 @@
 import Link from "next/link";
-import { DocsNav } from "@/components/docs/docs-nav";
-import { Button } from "@/components/ui/button";
+import { SheetApp } from "@las-vejas/field/sheet";
+import { AppFrame } from "@/components/app-frame";
+import { getCurrentUser } from "@/server/auth";
+
+// Signed in, the docs are a page of the app like any other.
+export const dynamic = "force-dynamic";
 
 // Public: no session needed, so people and agents can read the docs.
-export default function DocsLayout({ children }: LayoutProps<"/docs">) {
+export default async function DocsLayout({ children }: LayoutProps<"/docs">) {
+  const user = await getCurrentUser();
+  if (user) return <AppFrame user={user}>{children}</AppFrame>;
   return (
-    <div className="min-h-dvh bg-field-accent pt-[env(safe-area-inset-top)]">
-      <header data-on-hero className="mx-auto flex max-w-6xl items-center justify-between px-[22px] py-5 text-field-on-accent md:py-7">
-        <Link href="/docs" className="text-[clamp(26px,3vw,34px)] leading-none font-[550] tracking-[-0.03em]">
-          Docs
+    <SheetApp data-mode="rest">
+      <header className="absolute inset-x-0 top-[env(safe-area-inset-top)] z-3 flex h-14 items-center px-[22px]">
+        <Link href="/docs" className="text-[16px] font-semibold tracking-[-0.01em]">
+          Study
         </Link>
-        <Button asChild variant="outline">
-          <Link href="/">Open the app</Link>
-        </Button>
       </header>
-      <div className="min-h-[calc(100dvh-90px)] rounded-t-[28px] bg-field-sheet text-field-ink">
-        <div className="mx-auto flex max-w-6xl gap-12 px-[22px] py-7 md:py-10">
-          <div className="hidden md:block">
-            <DocsNav />
-          </div>
-          <main className="min-w-0 flex-1">
-            <div className="md:hidden">
-              <DocsNav />
-            </div>
-            {children}
-          </main>
-        </div>
-      </div>
-    </div>
+      {children}
+    </SheetApp>
   );
 }

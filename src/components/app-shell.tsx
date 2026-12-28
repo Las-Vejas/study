@@ -46,7 +46,7 @@ const PAGES = [
   { href: "/progress", label: "Progress", icon: BarChart3Icon, also: ["/questions", "/insights"] },
   { href: "/files", label: "Files", icon: FolderIcon },
 ];
-const SETTINGS = { href: "/settings", label: "Settings", icon: SettingsIcon, also: ["/subjects", "/topics", "/data", "/admin"] };
+const SETTINGS = { href: "/settings", label: "Settings", icon: SettingsIcon, also: ["/subjects", "/topics", "/data", "/admin", "/docs"] };
 
 /** Pages that have no tab. In the sidebar, below the ones that do. */
 const MORE = [

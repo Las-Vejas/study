@@ -84,6 +84,19 @@ test("docs render without signing in", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "AI assistants (MCP)" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "question_create", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "file_get_pages", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the app" })).toBeVisible();
+});
+
+test("signed in, the docs are inside the app", async ({ page, isMobile }) => {
+  await login(page);
+  await page.goto("/docs/timer");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Study timer");
+  await expect(page.getByRole("link", { name: "Open the app" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Calendar", exact: true }).filter({ visible: true }).first()).toBeVisible();
+  if (!isMobile) {
+    await page.getByRole("navigation", { name: "Docs" }).getByRole("link", { name: "Quiz" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quiz");
+  }
 });
 
 test("phone navigation: bottom bar and the rest behind it", async ({ page, isMobile }) => {

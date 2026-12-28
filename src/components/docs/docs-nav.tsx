@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { Thumb } from "@/components/thumb";
 import { DOCS } from "@/lib/docs-manifest";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -18,7 +18,7 @@ export function DocsNav() {
   return (
     <>
       {/* Phone: a select at the top */}
-      <div className="mb-6 md:hidden">
+      <div className="md:hidden">
         <Select value={current.slug} onValueChange={(slug) => router.push(hrefFor(slug))}>
           <SelectTrigger className="w-full" aria-label="Docs page">
             <SelectValue>{current.title}</SelectValue>
@@ -32,36 +32,34 @@ export function DocsNav() {
           </SelectContent>
         </Select>
       </div>
-      {/* Desktop: a list on the left */}
-      <nav aria-label="Docs" className="sticky top-6 hidden w-56 shrink-0 self-start md:block">
-        <ul className="grid gap-0.5">
+      {/* Desktop: a list on the left, like the one in Settings. It scrolls by itself where it is taller than the window. */}
+      <div className="no-scrollbar hidden self-start md:sticky md:top-5 md:block md:max-h-[calc(100cqh-40px)] md:overflow-y-auto">
+        <Thumb current="[aria-current=page]" aria-label="Docs" className="grid gap-0.5 [--thumb-shadow:none] [--thumb:var(--field-sunk)]">
           {DOCS.map((d) => (
-            <li key={d.slug}>
-              <Link
-                href={hrefFor(d.slug)}
-                className={cn(
-                  "flex h-10 items-center rounded-xl px-3 font-[550] hover:bg-muted",
-                  d.slug === current.slug && "bg-muted",
-                )}
-              >
-                {d.title}
-              </Link>
-            </li>
+            <Link
+              key={d.slug}
+              href={hrefFor(d.slug)}
+              transitionTypes={["day"]}
+              aria-current={d.slug === current.slug ? "page" : undefined}
+              className="flex h-10 items-center rounded-xl px-3 font-[550] text-field-ink hover:bg-field-sunk/60 aria-[current=page]:hover:bg-transparent"
+            >
+              {d.title}
+            </Link>
           ))}
-        </ul>
-        <div className="mt-4 grid gap-1.5 border-t border-field-line px-3 pt-4 text-muted-foreground">
-          <p className="text-xs">For AI agents</p>
-          <a className="block hover:text-foreground" href="/llms.txt">
+        </Thumb>
+        <div className="mt-3 grid gap-1.5 border-t border-field-line px-3 pt-4 text-muted-foreground">
+          <p className="text-[13px]">For AI agents</p>
+          <a className="hover:text-foreground" href="/llms.txt">
             /llms.txt
           </a>
-          <a className="block hover:text-foreground" href="/llms-full.txt">
+          <a className="hover:text-foreground" href="/llms-full.txt">
             /llms-full.txt
           </a>
-          <a className="block hover:text-foreground" href={`/docs/${current.slug}.md`}>
+          <a className="hover:text-foreground" href={`/docs/${current.slug}.md`}>
             This page as Markdown
           </a>
         </div>
-      </nav>
+      </div>
     </>
   );
 }
