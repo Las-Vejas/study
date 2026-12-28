@@ -127,6 +127,19 @@ export function blockStatus(
   return end < now.getTime() ? "SKIPPED" : "PLANNED";
 }
 
+/**
+ * The time to log when a block is marked done by hand: whatever is missing from
+ * the planned time. It ends with the block, or now if the block isn't over yet.
+ * Null when less than a minute is missing.
+ */
+export function missingBlockTime(block: { startsAt: Date | string; durationMinutes: number }, actualSeconds: number, now = new Date()) {
+  const seconds = block.durationMinutes * 60 - actualSeconds;
+  if (seconds < 60) return null;
+  const blockEnd = new Date(block.startsAt).getTime() + block.durationMinutes * 60_000;
+  const end = Math.min(blockEnd, now.getTime());
+  return { startedAt: new Date(end - seconds * 1000), endedAt: new Date(end), focusedSeconds: seconds };
+}
+
 /** Planned vs actual seconds for blocks that have already ended. */
 export function plannedVsActual(
   blocks: { id: string; startsAt: Date | string; durationMinutes: number; proposed: boolean }[],

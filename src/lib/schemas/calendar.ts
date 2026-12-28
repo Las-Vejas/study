@@ -38,7 +38,7 @@ export const blockUpdateSchema = z.object({
   startsAt: optionalDateTime("startsAt"),
   durationMinutes: z.number().int().min(5).max(720).optional(),
   notes: optionalText(1000).optional(),
-  status: z.enum(BLOCK_STATUSES).nullish().describe("Set the status by hand; null goes back to working it out from sessions"),
+  status: z.enum(BLOCK_STATUSES).nullish().describe("Set the status by hand. DONE logs any planned time not yet studied; null goes back to working it out from sessions"),
   scope: z.enum(["one", "following"]).default("one").describe("For weekly repeats: this block only, or this and later ones"),
 });
 

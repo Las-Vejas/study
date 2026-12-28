@@ -5,6 +5,7 @@ import type { timerEventSchema, timerStartSchema, timerStopSchema, timerTagsSche
 import { allowedEvents, computeTimerState, type TimerConfig, type TimerEvent, type TimerMode } from "@/lib/timer";
 import { ApiError } from "../api";
 import { db } from "../db";
+import { replaceDoneTime } from "./block-time";
 import { assertStudyBlock, assertSubjectTopic, isUniqueViolation } from "./common";
 import { getSettings, timerConfigFrom } from "./settings";
 
@@ -195,5 +196,6 @@ export async function stopTimer(userId: string, input: z.output<typeof timerStop
       clientId: input.clientId ?? null,
     },
   });
+  await replaceDoneTime(db, userId, session.studyBlockId, session.focusedSeconds);
   return { session, discarded: false };
 }

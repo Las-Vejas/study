@@ -59,7 +59,7 @@ export const calendarOps = [
   defineOp({
     name: "calendar_block_update",
     title: "Edit a study block",
-    description: "Move or change a study block, or set its status by hand. scope \"following\" changes this and later blocks of a weekly series.",
+    description: "Move or change a study block, or set its status by hand. Status DONE also logs the planned time that was not timed as a study session, so do not add a session for it as well; changing the status again removes it. scope \"following\" changes this and later blocks of a weekly series.",
     scope: "write",
     input: blockUpdateSchema,
     http: { method: "PATCH", path: "/api/blocks/:id" },

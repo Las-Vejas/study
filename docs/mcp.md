@@ -148,7 +148,7 @@ Every tool calls the same code as the app and the HTTP API, so the same rules ap
 | `calendar_list` | read (read-only) | Tests and study blocks between two dates. Blocks include their status (PROPOSED, PLANNED, DONE, PARTLY_DONE, SKIPPED) and planned vs actual seconds. |
 | `calendar_block_get` | read (read-only) | One study block with its linked study sessions, planned and actual time and status. |
 | `calendar_block_create` | write | Plan a study block (subject, optional topic, start, duration). repeatWeeks repeats it weekly. Use plan_propose instead for a whole revision plan the user should review. |
-| `calendar_block_update` | write | Move or change a study block, or set its status by hand. scope "following" changes this and later blocks of a weekly series. |
+| `calendar_block_update` | write | Move or change a study block, or set its status by hand. Status DONE also logs the planned time that was not timed as a study session, so do not add a session for it as well; changing the status again removes it. scope "following" changes this and later blocks of a weekly series. |
 | `calendar_block_delete` | write (destructive) | Delete a study block (or this and later blocks of a series). Linked sessions are kept. Confirm with the user first. |
 | `calendar_planned_vs_actual` | read (read-only) | For study blocks that have ended in the last N days: planned vs actually studied seconds, and how many were done, partly done or skipped. |
 

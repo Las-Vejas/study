@@ -19,6 +19,7 @@ import { generateToken, hashToken } from "@/lib/tokens";
 import { ApiError } from "../api";
 import { loadStats } from "../data";
 import { db } from "../db";
+import { logDoneBlocks, unlogDoneBlocks } from "./block-time";
 import { assertSubjectTopic } from "./common";
 import { listTests } from "./tests";
 
@@ -150,6 +151,14 @@ export async function updateBlock(userId: string, input: z.output<typeof blockUp
           data: { startsAt: new Date(r.startsAt.getTime() + shiftMs), ...(input.scope === "one" ? { seriesId: null } : {}) },
         });
       }
+    }
+    if (input.status === "DONE") {
+      // Later blocks of a series haven't been studied yet, so only the chosen one and past ones log time.
+      const now = new Date();
+      const started = await tx.studyBlock.findMany({ where: { id: { in: ids }, OR: [{ id: block.id }, { startsAt: { lte: now } }] }, select: { id: true } });
+      await logDoneBlocks(tx, userId, started.map((r) => r.id), now);
+    } else if (input.status !== undefined) {
+      await unlogDoneBlocks(tx, userId, ids);
     }
   });
   return getBlock(userId, block.id);

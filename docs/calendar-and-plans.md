@@ -16,7 +16,9 @@ A block's status is worked out from the timed sessions linked to it (start the t
 | **Skipped** | Ended with no time studied |
 | **Proposed** | Suggested by Claude, not accepted yet |
 
-You can also set Done, Partly done or Skipped by hand, and go back to **Automatic**. **Progress → Study time → Planned vs actual** adds up the blocks of the last 30 days.
+You can also set Done, Partly done or Skipped by hand, and go back to **Automatic**. Marking a block **Done** logs the planned time you didn't time as a study session, so it counts towards your goal and stats. If you timed 20 of 45 minutes, it logs the other 25. Changing the status again removes that session, and you can edit or delete it like any other.
+
+**Progress → Study time → Planned vs actual** adds up the blocks of the last 30 days.
 
 ## Tests on the calendar
 

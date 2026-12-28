@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockStatus, dailySeries, goalProgress, plannedVsActual, studyStreak } from "@/lib/study";
+import { blockStatus, dailySeries, goalProgress, missingBlockTime, plannedVsActual, studyStreak } from "@/lib/study";
 
 const sess = (iso: string, minutes: number) => ({ subjectId: "s", topicId: null, startedAt: iso, focusedSeconds: minutes * 60 });
 
@@ -62,6 +62,20 @@ describe("planned vs actual", () => {
     expect(blockStatus(block("2026-11-04T18:00:00Z"), 0, now)).toBe("PLANNED");
     expect(blockStatus(block("2026-11-04T18:00:00Z", 60, { proposed: true }), 0, now)).toBe("PROPOSED");
     expect(blockStatus(block("2026-11-04T08:00:00Z", 60, { manualStatus: "DONE" }), 0, now)).toBe("DONE");
+  });
+
+  it("finds the time to log when a block is marked done", () => {
+    const at = (iso: string) => new Date(iso);
+    expect(missingBlockTime(block("2026-11-04T08:00:00Z", 45), 0, now)).toEqual({
+      startedAt: at("2026-11-04T08:00:00Z"),
+      endedAt: at("2026-11-04T08:45:00Z"),
+      focusedSeconds: 45 * 60,
+    });
+    // Only the part that wasn't timed.
+    expect(missingBlockTime(block("2026-11-04T08:00:00Z", 45), 20 * 60, now)).toMatchObject({ focusedSeconds: 25 * 60, startedAt: at("2026-11-04T08:20:00Z") });
+    expect(missingBlockTime(block("2026-11-04T08:00:00Z", 45), 45 * 60, now)).toBeNull();
+    // Done early: never logs time in the future.
+    expect(missingBlockTime(block("2026-11-04T18:00:00Z", 45), 0, now)).toMatchObject({ startedAt: at("2026-11-04T11:15:00Z"), endedAt: now });
   });
 
   it("sums only blocks that have ended", () => {

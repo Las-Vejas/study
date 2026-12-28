@@ -24,11 +24,11 @@ export function EventDialog({ event, onClose, onChanged }: { event: CalendarEven
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  async function act(fn: () => Promise<unknown>, message: string) {
+  async function act<T>(fn: () => Promise<T>, message: string | ((result: T) => string)) {
     setBusy(true);
     try {
-      await fn();
-      toast.success(message);
+      const result = await fn();
+      toast.success(typeof message === "string" ? message : message(result));
       onChanged();
       router.refresh();
       onClose();
@@ -94,7 +94,7 @@ export function EventDialog({ event, onClose, onChanged }: { event: CalendarEven
                     )}
                     {!b.proposed && (
                       <div className="flex flex-wrap gap-2 pt-3">
-                        <span className="w-full text-xs text-muted-foreground">Set the status by hand</span>
+                        <span className="w-full text-xs text-muted-foreground">Set the status by hand. Done logs the planned time.</span>
                         {(["DONE", "PARTLY_DONE", "SKIPPED"] as const).map((s) => (
                           <Button
                             key={s}
@@ -103,7 +103,15 @@ export function EventDialog({ event, onClose, onChanged }: { event: CalendarEven
                             className="aria-pressed:ring-2 aria-pressed:ring-primary"
                             variant="outline"
                             disabled={busy}
-                            onClick={() => act(() => api(`/api/blocks/${b.id}`, { method: "PATCH", body: { status: s } }), `Marked ${BLOCK_STATUS_LABELS[s].toLowerCase()}`)}
+                            onClick={() =>
+                              act(
+                                () => api<{ actualSeconds: number }>(`/api/blocks/${b.id}`, { method: "PATCH", body: { status: s } }),
+                                (saved) => {
+                                  const logged = s === "DONE" ? (saved?.actualSeconds ?? 0) - b.actualSeconds : 0;
+                                  return `Marked ${BLOCK_STATUS_LABELS[s].toLowerCase()}${logged > 0 ? `, ${formatDuration(logged)} logged` : ""}`;
+                                },
+                              )
+                            }
                           >
                             {BLOCK_STATUS_LABELS[s]}
                           </Button>

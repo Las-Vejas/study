@@ -22,6 +22,10 @@ const ALLOWLIST: Record<string, string> = {
   "timer-page.todayBlockOptions": "Dropdown options for the timer page; calendar_list returns the same blocks.",
   // calendar.ts
   "calendar.calendarFeed": "Public iCal feed at /api/calendar/feed/<token>.ics, authenticated by the URL token, not by a user session or token.",
+  // block-time.ts
+  "block-time.logDoneBlocks": "Runs inside calendar_block_update when a block is marked done.",
+  "block-time.unlogDoneBlocks": "Runs inside calendar_block_update when that status is changed.",
+  "block-time.replaceDoneTime": "Runs inside timer_stop and session_create for a block already marked done.",
   // tasks.ts
   "tasks.taskLabel": "Formats T-<number>.",
   // marking.ts

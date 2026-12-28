@@ -4,6 +4,7 @@ import type { z } from "zod";
 import type { sessionCreateSchema, sessionListSchema, sessionUpdateSchema } from "@/lib/schemas/study";
 import { ApiError } from "../api";
 import { db } from "../db";
+import { replaceDoneTime } from "./block-time";
 import { assertStudyBlock, assertSubjectTopic, isUniqueViolation } from "./common";
 
 export const sessionInclude = {
@@ -48,22 +49,26 @@ export async function createSession(userId: string, input: z.output<typeof sessi
   const startedAt = new Date(input.startedAt);
   const endedAt = new Date(input.endedAt);
   try {
-    return await db.studySession.create({
-      data: {
-        userId,
-        subjectId: input.subjectId,
-        topicId: input.topicId ?? null,
-        studyBlockId: input.studyBlockId ?? null,
-        startedAt,
-        endedAt,
-        focusedSeconds: focusedSeconds(startedAt, endedAt, input.focusedMinutes),
-        pomodoros: input.pomodoros ?? 0,
-        mode: input.mode ?? null,
-        origin: "MANUAL",
-        note: input.note,
-        clientId: input.clientId ?? null,
-      },
-      include: sessionInclude,
+    return await db.$transaction(async (tx) => {
+      const session = await tx.studySession.create({
+        data: {
+          userId,
+          subjectId: input.subjectId,
+          topicId: input.topicId ?? null,
+          studyBlockId: input.studyBlockId ?? null,
+          startedAt,
+          endedAt,
+          focusedSeconds: focusedSeconds(startedAt, endedAt, input.focusedMinutes),
+          pomodoros: input.pomodoros ?? 0,
+          mode: input.mode ?? null,
+          origin: "MANUAL",
+          note: input.note,
+          clientId: input.clientId ?? null,
+        },
+        include: sessionInclude,
+      });
+      await replaceDoneTime(tx, userId, session.studyBlockId, session.focusedSeconds);
+      return session;
     });
   } catch (err) {
     // Two replays racing each other: the other one won.
