@@ -22,6 +22,7 @@ import type {
 } from "@/lib/validation";
 import { ApiError } from "./api";
 import { db } from "./db";
+import { savedTopicLists } from "./services/bracket";
 import { isUniqueViolation } from "./services/common";
 
 // ---------- Subjects ----------
@@ -97,7 +98,7 @@ export async function addBracketTopics(userId: string, subjectId: string) {
   });
   if (!subject) throw new ApiError(404, "Subject not found");
   const last = Math.max(0, ...subject.topics.map((t) => t.number));
-  const missing = missingTopics(subject.code, subject.topics);
+  const missing = missingTopics(subject.code, subject.topics, await savedTopicLists(userId));
   try {
     const { count } = await db.topic.createMany({
       data: missing.map((t, i) => ({ subjectId, number: last + i + 1, name: t.name, level: t.level })),

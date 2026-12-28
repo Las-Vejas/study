@@ -37,7 +37,9 @@ Every paper counts, so a question you did twice is there twice. Scores that Brac
 
 Right after connecting, with **Copy now**, and by itself when you open the question log or Progress, at most once an hour.
 
+Each time, Bracket's current topic lists come along too. **Add … from Bracket** on a subject's [topics](/docs/subjects-topics-papers) page uses them.
+
 - A score you **change** in Bracket changes here too. One you **clear** there is removed here.
 - Your own **topic, mistake type and notes** on a copied question stay as you set them.
 - A copied question you **delete** here stays deleted, also after connecting again.
-- **Disconnecting** deletes the key. The copied questions stay.
+- **Disconnecting** deletes the key and those topic lists. The copied questions stay.

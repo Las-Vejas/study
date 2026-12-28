@@ -27,7 +27,7 @@ A topic's subject cannot be changed, because its questions would end up in the w
 
 Click a topic's name to open its **topic page**: average score, number of questions, most common mistake and the questions on that topic, 100 at a time.
 
-**Add … from Bracket** adds the syllabus topics that [Bracket](/docs/bracket) has for the subject's **code** and you don't have yet, after your own. Topics you already have stay as they are, and you don't need a Bracket account. The button is only there when something is missing.
+**Add … from Bracket** adds the syllabus topics that [Bracket](/docs/bracket) has for the subject's **code** and you don't have yet, after your own. Topics you already have stay as they are, and you don't need a Bracket account. If yours is connected, the list is as new as your last copy from Bracket; otherwise it is the one that came with this version of the app. The button is only there when something is missing.
 
 ## Papers
 

@@ -1,6 +1,7 @@
 import "server-only";
 // Copies the past-paper questions a user scored in Bracket into their question
 // log. Bracket is only read. Each user connects their own account with an API key.
+import { Prisma } from "@prisma/client";
 import type { z } from "zod";
 import {
   type BracketAnswer,
@@ -14,6 +15,7 @@ import {
   readPaperCode,
   topicKey,
 } from "@/lib/bracket";
+import { bracketTopicsSchema, type TopicLists, topicListsFrom } from "@/lib/bracket-topics";
 import { ApiError } from "../api";
 import { db } from "../db";
 import { seal, unseal } from "../secret-box";
@@ -60,6 +62,22 @@ async function allAnswers(key: string): Promise<BracketAnswer[]> {
   throw new ApiError(502, "Bracket did not send all your questions. Try again later.");
 }
 
+/** Null when they can't be had. The scores matter more, so that never stops a sync. */
+async function currentTopics(key: string): Promise<TopicLists | null> {
+  try {
+    return topicListsFrom(await ask(key, "topics", bracketTopicsSchema));
+  } catch (err) {
+    if (err instanceof ApiError) return null;
+    throw err;
+  }
+}
+
+/** Bracket's topics as the user's last sync found them. Undefined without a connected account. */
+export async function savedTopicLists(userId: string): Promise<TopicLists | undefined> {
+  const row = await db.bracketConnection.findUnique({ where: { userId }, select: { topicLists: true } });
+  return (row?.topicLists as TopicLists | null | undefined) ?? undefined;
+}
+
 export interface BracketStatus {
   connected: boolean;
   site: string;
@@ -75,7 +93,7 @@ export interface BracketStatus {
 
 export async function getBracket(userId: string): Promise<BracketStatus> {
   const [row, questions] = await Promise.all([
-    db.bracketConnection.findUnique({ where: { userId } }),
+    db.bracketConnection.findUnique({ where: { userId }, omit: { topicLists: true, topicMap: true } }),
     db.questionLog.count({ where: { subject: { userId }, clientId: { startsWith: PREFIX } } }),
   ]);
   const c = row?.keyEnc ? row : null;
@@ -109,7 +127,7 @@ export async function connectBracket(userId: string, key: string): Promise<Brack
  * of deleted ones, so connecting again with a new key does not bring those back.
  */
 export async function disconnectBracket(userId: string): Promise<BracketStatus> {
-  await db.bracketConnection.updateMany({ where: { userId }, data: { keyEnc: "", error: null, missing: [] } });
+  await db.bracketConnection.updateMany({ where: { userId }, data: { keyEnc: "", error: null, missing: [], topicLists: Prisma.DbNull } });
   return getBracket(userId);
 }
 
@@ -135,9 +153,9 @@ export async function syncBracket(userId: string): Promise<BracketSyncResult> {
     const { keyEnc } = await db.bracketConnection.findUniqueOrThrow({ where: { userId } });
     const key = unseal(keyEnc, PURPOSE);
     if (!key) throw new ApiError(400, "The saved Bracket key can't be read any more. Connect again with a new key.");
-    const answers = await allAnswers(key);
+    const [answers, topicLists] = await Promise.all([allAnswers(key), currentTopics(key)]);
     const result = await copy(userId, answers);
-    await db.bracketConnection.updateMany({ where: { userId }, data: { syncingAt: null, syncedAt: new Date(), error: null } });
+    await db.bracketConnection.updateMany({ where: { userId }, data: { syncingAt: null, syncedAt: new Date(), error: null, ...(topicLists && { topicLists }) } });
     return { ...result, busy: false };
   } catch (err) {
     const error = err instanceof ApiError ? err.message : "Something went wrong while copying from Bracket.";

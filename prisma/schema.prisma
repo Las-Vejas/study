@@ -275,6 +275,9 @@ model BracketConnection {
   skipped     String[]  @default([])
   /// { "<syllabus>|<Bracket topic>": topicId }, so that renaming a topic here is safe.
   topicMap    Json      @default("{}")
+  /// Bracket's topics as of the last sync, in the shape of src/lib/bracket-topics.json.
+  /// Null when there are none, and then that file is used.
+  topicLists  Json?
 }
 
 // ---------- Study timer ----------

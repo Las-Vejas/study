@@ -13,6 +13,8 @@ const ALLOWLIST: Record<string, string> = {
   "data.assertQuestionRelations": "Validation helper used by createQuestion/updateQuestion.",
   "data.findQuestionPage": "One page of the question log for the web UI; question_list returns the same questions.",
   "data.topicScores": "Summary figures of the topic page; topic_get returns the same average and most common mistake.",
+  // services/bracket.ts
+  "bracket.savedTopicLists": "Read by the topic page and topic_add_bracket, which adds from these lists.",
   // services/common.ts
   "common.assertSubjectTopic": "Validation helper.",
   "common.assertStudyBlock": "Validation helper.",

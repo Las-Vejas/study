@@ -11,6 +11,7 @@ import { missingTopics } from "@/lib/bracket-topics";
 import { requireUser } from "@/server/auth";
 import { listPapers, listTopics } from "@/server/data";
 import { db } from "@/server/db";
+import { savedTopicLists } from "@/server/services/bracket";
 
 export const metadata: Metadata = { title: "Topics" };
 
@@ -38,7 +39,7 @@ export default async function TopicsPage({ searchParams }: PageProps<"/topics">)
     );
   }
   const subject = subjects.find((s) => s.id === subjectParam) ?? subjects[0];
-  const [topics, papers] = await Promise.all([listTopics(user.id, subject.id), listPapers(user.id, subject.id)]);
+  const [topics, papers, lists] = await Promise.all([listTopics(user.id, subject.id), listPapers(user.id, subject.id), savedTopicLists(user.id)]);
 
   return (
     <Screen title={subject.name} detail={`${topics.length} topic${topics.length === 1 ? "" : "s"}, ${papers.length} paper${papers.length === 1 ? "" : "s"}`}>
@@ -51,7 +52,7 @@ export default async function TopicsPage({ searchParams }: PageProps<"/topics">)
           <SubjectSwitcher subjects={subjects} value={subject.id} />
         </div>
         <TabsContent value="topics">
-          <TopicsManager key={subject.id} subjectId={subject.id} topics={topics} fromBracket={missingTopics(subject.code, topics).length} />
+          <TopicsManager key={subject.id} subjectId={subject.id} topics={topics} fromBracket={missingTopics(subject.code, topics, lists).length} />
         </TabsContent>
         <TabsContent value="papers">
           <PapersManager key={subject.id} subjectId={subject.id} papers={papers} />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bracketTopics, missingTopics } from "@/lib/bracket-topics";
+import { bracketTopics, bracketTopicsSchema, missingTopics, topicListsFrom } from "@/lib/bracket-topics";
 import lists from "@/lib/bracket-topics.json";
 import { SEED_SUBJECTS } from "@/lib/seed-data";
 import { SUBJECT_PRESETS } from "@/lib/subject-presets";
@@ -29,6 +29,29 @@ describe("Bracket's topics", () => {
     expect(physics).toContain("Practical skills (Paper 3)");
     expect(physics).not.toContain("Capacitors");
     expect(physics).not.toContain("Units and uncertainty");
+  });
+
+  it("uses the lists Bracket sent instead, without topics that are no longer examined", () => {
+    const topic = { id: "x", papers: [1], until: null };
+    const sent = {
+      subjects: [
+        {
+          syllabus: "9702",
+          name: "Physics",
+          hidden: false,
+          topics: [
+            { ...topic, name: "Units and uncertainty", level: "AS" },
+            { ...topic, name: "Communication (old syllabus)", level: "A2", until: 2021 },
+            { ...topic, name: "Brand new", level: "All" },
+          ],
+        },
+      ],
+    };
+    const lists = topicListsFrom(bracketTopicsSchema.parse(sent));
+    expect(lists).toEqual({ "9702": [["Units and uncertainty", "AS"], ["Brand new", null]] });
+    expect(missingTopics("9702", ids([{ name: "Physical quantities and units" }]), lists)).toEqual([{ number: 2, name: "Brand new", level: null }]);
+    expect(bracketTopics("9709", lists)).toEqual([]);
+    expect(bracketTopicsSchema.safeParse({ subjects: [] }).success).toBe(false);
   });
 
   it("fills the subjects offered to new users", () => {
