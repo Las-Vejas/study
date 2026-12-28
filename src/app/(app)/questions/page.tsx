@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Screen } from "@/components/screen";
 import { PlusIcon } from "lucide-react";
+import { BracketAutoSync } from "@/components/bracket-auto-sync";
+import { FilterLinks } from "@/components/filter-links";
 import { EmptyState } from "@/components/empty-state";
 import { NewQuestionButton } from "@/components/question-dialog";
 import { QuestionFilters } from "@/components/questions/question-filters";
@@ -8,6 +10,7 @@ import { QuestionsTable } from "@/components/questions/questions-table";
 import { questionFiltersSchema } from "@/lib/validation";
 import { requireUser } from "@/server/auth";
 import { findQuestions, loadCatalog } from "@/server/data";
+import { getBracket } from "@/server/services/bracket";
 
 export const metadata: Metadata = { title: "Questions" };
 
@@ -22,10 +25,17 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
     mistakeType: first(sp.mistake),
     minScore: first(sp.min),
     maxScore: first(sp.max),
+    lostMarks: first(sp.lost),
     sort: first(sp.sort),
   });
-  const [catalog, questions] = await Promise.all([loadCatalog(user.id), findQuestions(user.id, filters, sort)]);
+  const [catalog, questions, bracket] = await Promise.all([loadCatalog(user.id), findQuestions(user.id, filters, sort), getBracket(user.id)]);
   const filtered = Object.values(filters).some((v) => v !== undefined);
+
+  const href = (lost: boolean) => {
+    const p = new URLSearchParams(Object.entries(sp).flatMap(([k, v]) => (k === "lost" || !first(v) ? [] : [[k, first(v)!]])));
+    if (lost) p.set("lost", "1");
+    return p.size ? `/questions?${p}` : "/questions";
+  };
 
   return (
     <Screen
@@ -37,6 +47,15 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
         </NewQuestionButton>
       }
     >
+      {bracket.stale && <BracketAutoSync />}
+      <FilterLinks
+        label="Which questions"
+        className="mb-5"
+        items={[
+          { key: "all", href: href(false), label: "All questions", active: !filters.lostMarks },
+          { key: "lost", href: href(true), label: "Lost marks", active: !!filters.lostMarks },
+        ]}
+      />
       <QuestionFilters catalog={catalog} />
       {questions.length === 0 ? (
         <EmptyState

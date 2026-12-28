@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { ExternalLinkIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useQuestionDialog } from "@/components/question-dialog";
@@ -76,6 +76,7 @@ export function QuestionsTable({ questions, showSubject = true }: { questions: Q
                       </span>
                       {q.commandWord && <Badge variant="outline">{q.commandWord}</Badge>}
                     </div>
+                    {q.notes && <p className="mt-1 text-xs text-muted-foreground">{q.notes}</p>}
                   </TableCell>
                   <TableCell className="hidden max-w-56 whitespace-normal md:table-cell">
                     <Link href={`/topics/${q.topic.id}`} className="hover:underline">
@@ -99,6 +100,13 @@ export function QuestionsTable({ questions, showSubject = true }: { questions: Q
                   <TableCell className="hidden text-muted-foreground sm:table-cell">{formatDate(q.createdAt, timeZone)}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-0.5">
+                      {q.sourceUrl && (
+                        <Button variant="ghost" size="icon-sm" asChild>
+                          <a href={q.sourceUrl} target="_blank" rel="noreferrer" aria-label="Open in Bracket">
+                            <ExternalLinkIcon />
+                          </a>
+                        </Button>
+                      )}
                       <Button variant="ghost" size="icon-sm" aria-label="Edit question" onClick={() => openEdit(q)}>
                         <PencilIcon />
                       </Button>

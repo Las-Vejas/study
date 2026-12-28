@@ -203,5 +203,7 @@ export const questionFiltersSchema = z.object({
   mistakeType: z.enum(MISTAKE_TYPES).optional().catch(undefined),
   minScore: optionalPercent,
   maxScore: optionalPercent,
+  /** Only questions that did not get full marks. */
+  lostMarks: z.union([z.boolean(), z.enum(["true", "1"]).transform(() => true)]).optional().catch(undefined),
   sort: z.enum(["newest", "oldest"]).default("newest").catch("newest"),
 });

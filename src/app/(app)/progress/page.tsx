@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BracketAutoSync } from "@/components/bracket-auto-sync";
 import { FilterLinks } from "@/components/filter-links";
 import { Count } from "@/components/graphs/count";
 import { InsightsSection } from "@/components/progress/insights-section";
@@ -12,6 +13,7 @@ import { formatDuration } from "@/lib/timer";
 import { requireUser } from "@/server/auth";
 import { loadInsights, loadStats } from "@/server/data";
 import { db } from "@/server/db";
+import { getBracket } from "@/server/services/bracket";
 import { getStudyStats } from "@/server/services/study-stats";
 import { testProgress } from "@/server/services/tests";
 
@@ -26,11 +28,12 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
   const subjectId = typeof sp.subject === "string" && subjects.some((s) => s.id === sp.subject) ? sp.subject : null;
   const view = VIEWS.find((v) => v === sp.view) ?? "overview";
   const source = (QUESTION_SOURCES as readonly string[]).includes(String(sp.source)) ? (sp.source as QuestionSourceValue) : null;
-  const [stats, insights, study, tests] = await Promise.all([
+  const [stats, insights, study, tests, bracket] = await Promise.all([
     loadStats(user, subjectId, source),
     loadInsights(user, subjectId, source),
     getStudyStats(user, { days: 30, subjectId: subjectId ?? undefined }),
     testProgress(user.id, subjectId),
+    getBracket(user.id),
   ]);
   const lastTest = tests.flatMap((s) => s.points).sort((a, b) => b.date.localeCompare(a.date))[0];
   const weakest = stats.weakestTopics[0];
@@ -68,6 +71,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
         answer("insights", "Mistakes", mistake ? MISTAKE_LABELS[mistake.type] : "–", mistake ? `${mistake.share}% of your mistakes` : "none recorded yet"),
       ]}
     >
+      {bracket.stale && <BracketAutoSync />}
       <div className="mb-8 flex flex-wrap items-center gap-3">
         <SubjectSwitcher subjects={subjects} value={subjectId} allowAll />
         {(view === "overview" || view === "insights") && (

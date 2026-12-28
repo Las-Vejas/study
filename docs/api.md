@@ -217,6 +217,9 @@ The tables below are generated from the code. The OpenAPI document has every par
 | `GET /api/settings/calendar-feed` | read | Calendar feed status (MCP `settings_calendar_feed`) |
 | `POST /api/settings/calendar-feed` | write | New calendar feed URL |
 | `DELETE /api/settings/calendar-feed` | write | Turn off the calendar feed (MCP `settings_calendar_feed_disable`) |
+| `GET /api/settings/bracket` | read | Bracket connection (MCP `settings_bracket_get`) |
+| `PUT /api/settings/bracket` | write | Connect Bracket |
+| `DELETE /api/settings/bracket` | write | Disconnect Bracket (MCP `settings_bracket_disconnect`) |
 
 ### Data
 
@@ -225,6 +228,7 @@ The tables below are generated from the code. The OpenAPI document has every par
 | `POST /api/import` | write | Import questions from CSV (MCP `data_import_csv`) |
 | `GET /api/backup` | files | Full backup |
 | `GET /api/export` | read | Export the question log (MCP `data_export_csv`) |
+| `POST /api/bracket/sync` | write | Copy from Bracket (MCP `data_bracket_sync`) |
 
 
 ### Superadmin

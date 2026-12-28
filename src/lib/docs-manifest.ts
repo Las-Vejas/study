@@ -10,6 +10,7 @@ export const DOCS = [
   { slug: "files", title: "Files", description: "Uploading, viewing, storage limits and backups." },
   { slug: "offline", title: "Offline and the app", description: "Installing the app and what works without a connection." },
   { slug: "logging-questions", title: "Question log", description: "Logging past paper questions: every field and the rules it checks." },
+  { slug: "bracket", title: "Bracket", description: "Copy your scores and mistakes from Bracket, the past-paper app." },
   { slug: "subjects-topics-papers", title: "Subjects, topics and papers", description: "Organise what you study." },
   { slug: "dashboard-and-insights", title: "Progress and insights", description: "How every number and chart is calculated." },
   { slug: "import-export", title: "Import and export (CSV)", description: "The CSV format and how imports handle bad rows." },

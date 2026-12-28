@@ -4,6 +4,7 @@ import "server-only";
 // for the API routes, the pages and the MCP tools alike.
 import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
+import { PREFIX } from "@/lib/bracket";
 import type { QuestionSourceValue } from "@/lib/constants";
 import { computeInsights } from "@/lib/insights";
 import { checkQuestionRelations } from "@/lib/question-rules";
@@ -97,6 +98,7 @@ export async function deleteTopic(userId: string, id: string, deleteQuestions: b
   if (count > 0 && !deleteQuestions) {
     throw new ApiError(409, `This topic has ${count} logged question(s). Confirm to delete them too.`);
   }
+  await keepDeleted(userId, { topicId: id });
   await db.$transaction([db.questionLog.deleteMany({ where: { topicId: id } }), db.topic.delete({ where: { id } })]);
   return { deletedQuestions: count };
 }
@@ -184,6 +186,7 @@ export interface QuestionFilters {
   /** Score range as a percentage, 0-100. */
   minScore?: number | null;
   maxScore?: number | null;
+  lostMarks?: boolean;
 }
 
 export async function findQuestions(
@@ -197,6 +200,7 @@ export async function findQuestions(
   if (filters.topicId) where.topicId = filters.topicId;
   if (filters.paperId) where.paperId = filters.paperId;
   if (filters.mistakeType) where.mistakeType = filters.mistakeType as Prisma.EnumMistakeTypeFilter["equals"];
+  if (filters.lostMarks) where.scoreGained = { lt: db.questionLog.fields.marks };
   const rows = await db.questionLog.findMany({
     where,
     include: questionInclude,
@@ -254,8 +258,16 @@ export async function updateQuestion(userId: string, id: string, data: QuestionI
   return db.questionLog.update({ where: { id }, data: { ...rest, testId, source }, include: questionInclude });
 }
 
+/** Remembers questions that came from Bracket before they are deleted, so the next sync does not bring them back. */
+async function keepDeleted(userId: string, where: Prisma.QuestionLogWhereInput) {
+  const copied = await db.questionLog.findMany({ where: { ...where, clientId: { startsWith: PREFIX } }, select: { clientId: true } });
+  if (!copied.length) return;
+  await db.bracketConnection.updateMany({ where: { userId }, data: { skipped: { push: copied.map((q) => q.clientId!) } } });
+}
+
 export async function deleteQuestion(userId: string, id: string) {
   await getQuestion(userId, id);
+  await keepDeleted(userId, { id });
   await db.questionLog.delete({ where: { id } });
 }
 

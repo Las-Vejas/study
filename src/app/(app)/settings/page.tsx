@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { SettingsScreen } from "@/components/settings/settings-screen";
 import { AppearancePanel } from "@/components/appearance/appearance-panel";
+import { BracketPanel } from "@/components/settings/bracket-panel";
 import { ConnectionsPanel, type ConnectionItem } from "@/components/settings/connections-panel";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { SecurityPanel } from "@/components/settings/security-panel";
 import { StudyExtras } from "@/components/settings/study-extras";
 import { StudySettingsForm } from "@/components/settings/study-settings-form";
+import { getBracket } from "@/server/services/bracket";
 import { getSettings } from "@/server/services/settings";
 import { requireUser } from "@/server/auth";
 import { getBaseUrlFromHeaders } from "@/server/base-url";
@@ -17,7 +19,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const user = await requireUser();
   const { tab } = await searchParams;
   const now = new Date();
-  const [row, sessions, tokens, oauthTokens, baseUrl, studySettings] = await Promise.all([
+  const [row, sessions, tokens, oauthTokens, baseUrl, studySettings, bracket] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: user.id }, select: { name: true, email: true, timezone: true } }),
     db.session.findMany({ where: { userId: user.id, expiresAt: { gt: now } }, orderBy: { lastSeenAt: "desc" } }),
     db.accessToken.findMany({
@@ -32,6 +34,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
     }),
     getBaseUrlFromHeaders(),
     getSettings(user.id),
+    getBracket(user.id),
   ]);
 
   const connections = new Map<string, ConnectionItem>();
@@ -59,6 +62,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </div>
       ),
     },
+    { key: "bracket", title: "Bracket", detail: "Your scores and mistakes from past papers", content: <BracketPanel initial={bracket} /> },
     { key: "appearance", title: "Appearance", detail: "Light, dark, or the same as your device", content: <AppearancePanel /> },
     {
       key: "security",

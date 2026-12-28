@@ -25,6 +25,7 @@ export interface QuestionRow {
   commandWord: string | null;
   mistakeType: MistakeTypeValue;
   notes: string | null;
+  sourceUrl: string | null;
   createdAt: string | Date;
   subject: { id: string; name: string; colour: string | null };
   topic: { id: string; number: number; name: string };

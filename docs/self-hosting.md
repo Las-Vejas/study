@@ -18,6 +18,7 @@ Study Tracker is a Next.js app with a PostgreSQL database, shipped as a Docker i
 | `S3_REGION` | for files | `auto` for R2; any region for MinIO (e.g. `us-east-1`) |
 | `S3_BUCKET` | for files | Bucket name |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | for files | Keys with read/write access to the bucket |
+| `BRACKET_URL` | no | Address of [Bracket](/docs/bracket); default `https://bracketpapers.study` |
 | `S3_PUBLIC_ENDPOINT` | no | The endpoint browsers upload to, when it differs from `S3_ENDPOINT` (docker-compose sets `http://localhost:9000`) |
 
 Without the `S3_*` variables the app works, but file uploads and the Claude inbox are unavailable.

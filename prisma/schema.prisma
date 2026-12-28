@@ -46,6 +46,7 @@ model User {
   files               File[]
   aiTasks             AiTask[]
   markingDrafts       MarkingDraft[]
+  bracket             BracketConnection?
   /// Overrides the app-wide storage quota for this user (bytes).
   storageQuotaBytes   BigInt?
 }
@@ -245,10 +246,35 @@ model QuestionLog {
   fileId   String?
   file     File?   @relation(fields: [fileId], references: [id], onDelete: SetNull)
   filePage Int?
+  /// Where this question can be opened in the app it was copied from (Bracket).
+  sourceUrl String?
 
   @@unique([subjectId, clientId])
   @@index([subjectId, createdAt])
   @@index([topicId])
+}
+
+/// A user's Bracket account (past papers). Its scored questions are copied into the
+/// question log with clientId "bracket-<result>-<question>" (see services/bracket.ts).
+model BracketConnection {
+  userId      String    @id
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The API key, encrypted with a key derived from SESSION_SECRET.
+  /// Empty after disconnecting.
+  keyEnc      String
+  username    String
+  connectedAt DateTime  @default(now())
+  /// Set while a sync runs, so two never run at once.
+  syncingAt   DateTime?
+  triedAt     DateTime?
+  syncedAt    DateTime?
+  error       String?
+  /// Syllabus codes that Bracket has scores for but the user has no subject for.
+  missing     String[]  @default([])
+  /// clientIds the user deleted here; they are not copied again.
+  skipped     String[]  @default([])
+  /// { "<syllabus>|<Bracket topic>": topicId }, so that renaming a topic here is safe.
+  topicMap    Json      @default("{}")
 }
 
 // ---------- Study timer ----------
