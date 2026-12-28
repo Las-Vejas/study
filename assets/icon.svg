@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="15" fill="#0a0a0a"/>
-  <circle cx="32" cy="32" r="17" fill="none" stroke="#efefef" stroke-width="8"/>
-  <path d="M32 15 A17 17 0 0 1 49 32" fill="none" stroke="#d71a33" stroke-width="8"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Study</title><rect width="64" height="64" rx="15" fill="#ff637e"/><path d="M8 19a5 5 0 0 1 5-5c8 0 14 1.8 17.75 5.5V52C27 48.8 21 47.5 13 47.5a5 5 0 0 1-5-5z" fill="#fff"/><path d="M56 19a5 5 0 0 0-5-5c-8 0-14 1.800-17.75 5.5V52C37 48.8 43 47.5 51 47.5a5 5 0 0 0 5-5z" fill="#fff"/><path d="M41 15.1c2.700-.6 5.500-.9 8.500-1.05V37l-4.250-4L41 37z" fill="#4d0218"/></svg>
