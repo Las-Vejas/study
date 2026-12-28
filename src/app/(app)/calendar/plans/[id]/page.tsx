@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlanReview } from "@/components/calendar/plan-review";
-import { PageHeader } from "@/components/page-header";
 import { ApiError } from "@/server/api";
 import { requireUser } from "@/server/auth";
 import { getPlan } from "@/server/services/calendar";
@@ -16,9 +15,6 @@ export default async function PlanPage({ params }: PageProps<"/calendar/plans/[i
     throw err;
   });
   return (
-    <>
-      <PageHeader title={plan.title} description={plan.test ? `Revision plan for ${plan.test.title}` : "Revision plan"} />
-      <PlanReview plan={JSON.parse(JSON.stringify(plan))} />
-    </>
+    <PlanReview plan={JSON.parse(JSON.stringify(plan))} />
   );
 }

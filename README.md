@@ -27,7 +27,7 @@ The user documentation lives in [`docs/`](docs). This README covers development 
 | Area | Choice |
 | --- | --- |
 | Framework | Next.js 16 (App Router, standalone output), TypeScript |
-| UI | Tailwind CSS 4, shadcn/ui (Radix), lucide icons, Recharts (dashboard, insights, superadmin) |
+| UI | Tailwind CSS 4, shadcn/ui (Radix), lucide icons, Field Sheet (`@las-vejas/field`: colours, layout, navigation) |
 | Database | PostgreSQL 16 |
 | ORM | Prisma 6 |
 | Validation | Zod 4, shared by forms, API routes, MCP tools and CSV import |
@@ -124,6 +124,8 @@ cp .env.example .env
 docker compose up --build
 ```
 
+The design package `@las-vejas/field` is a private GitHub package. Export `NODE_AUTH_TOKEN` (a GitHub token with `read:packages`) in the shell first; it is only mounted while installing and is not stored in the image.
+
 Open http://localhost:3000 and sign in as the superadmin. On every start the container:
 
 1. runs `prisma migrate deploy`
@@ -143,11 +145,13 @@ Needs Node.js 20.9+ (the image uses Node 24) and PostgreSQL. The easiest way to 
 ```bash
 cp .env.example .env              # DATABASE_URL should point at localhost
 docker compose up -d minio minio-init  # storage for uploads
-npm install                       # also runs `prisma generate`
+npm install                       # also runs `prisma generate`; needs a GitHub token in ~/.npmrc (see below)
 npm run db:migrate                # apply migrations
 npx tsx --env-file=.env prisma/seed.ts   # create the superadmin (same as on container start)
 npm run dev                       # http://localhost:3000
 ```
+
+For `npm install`, `~/.npmrc` needs `//npm.pkg.github.com/:_authToken=<token>` with a GitHub token that has `read:packages`.
 
 | Script | What it does |
 | --- | --- |
@@ -241,10 +245,10 @@ Unit tests (`tests/unit`):
 
 End-to-end tests (`tests/e2e`; desktop, with the smoke tests also on a phone viewport):
 
-- Login redirect and wrong password. Every main page loads. The profile menu opens Insights and Settings.
+- Login redirect and wrong password. Every main page loads. Settings lists every section and signs out.
 - Health and docs (`/llms.txt`, `.md` pages, rendered pages) are public; the API is not.
 - Full flow: add a subject, a topic and a question. Score > marks is refused, the dashboard shows the data, and the API refuses a topic from another subject.
-- Multi-user: the superadmin adds a user in the admin UI. That user gets the starting subjects and cannot read the admin's subjects (404) or admin routes (403/404), and has no Superadmin menu item. Disabling the account ends their session.
+- Multi-user: the superadmin adds a user in the admin UI. That user gets the starting subjects and cannot read the admin's subjects (404) or admin routes (403/404), and has no Superadmin item in Settings. Disabling the account ends their session.
 - MCP: create a token in Settings, `initialize` and `tools/list`, a rule violation comes back as a tool error, and revoking in the UI makes the token stop working.
 
 ## Deploying on Orchard
@@ -294,6 +298,7 @@ Mark the secrets as **secret** so their values are write-only:
 | `SUPERADMIN_PASSWORD` | your first password (8+ characters) | yes |
 | `APP_URL` | the public HTTPS URL from step 6, e.g. `https://study.example.com` | no |
 | `NODE_ENV` | `production` (already the image default) | no |
+| `NODE_AUTH_TOKEN` | a GitHub token with `read:packages`, used while building to install `@las-vejas/field` | yes |
 
 Don't hard-code any of these in the repository. Changing `SESSION_SECRET` signs everyone out. Changing `SUPERADMIN_PASSWORD` later does nothing unless you also set `SUPERADMIN_RESET_PASSWORD=true` for one start. Use Settings → Security instead.
 
@@ -353,4 +358,4 @@ One replica is enough. With more than one, sign-in rate limiting is counted per 
 
 - Cambridge 9702 has five papers (P1–P5). P6 is seeded as requested, named "Paper 6", and can be renamed or deleted.
 - Importing the same export twice does not duplicate questions: a question that matches an existing one exactly, including `created_at`, is skipped.
-- Dark mode follows your system setting. Change it in the profile menu → Theme.
+- Dark mode follows your system setting. Change it in Settings → Appearance.

@@ -9,7 +9,7 @@ On your first sign-in the app saves your device's **time zone**. It decides what
 ## 2. Set up your study
 
 - **Subjects & topics** (under **More**): on first sign-in you pick your subjects from a list of Cambridge A Levels or type your own (see [Subjects, topics and papers](/docs/subjects-topics-papers)). Add or change them here any time; the timer, tests, quizzes and Claude all use them.
-- **Settings → Study**: timer lengths, your **daily goal**, and the times you're free each week (Claude plans revision inside them).
+- **Settings → Timer and goals**: timer lengths, your **daily goal**, and the times you're free each week (Claude plans revision inside them).
 
 ## 3. Study
 
@@ -35,8 +35,10 @@ Add it to your home screen for a full-screen app that works offline. See [Offlin
 | **Quiz** | Quizzes and the question bank |
 | **Progress** | Topic mastery, test results over time, insights, study time |
 | **Files** | Papers, mark schemes and answers |
-| **Claude inbox** | Work for Claude and results to review |
-| **More** | Question log, Subjects & topics, Data (CSV import/export) |
-| Profile card (bottom of the sidebar, or your initials on a phone) | Settings, AI connections, docs, superadmin, theme, sign out |
+| **Claude** | Work for Claude and results to review |
+| **Question log** | Every question you logged. In the sidebar, or from Progress |
+| **Settings** (the gear) | Profile, theme, security, timer and goals, subjects and topics, data (CSV import/export), AI connections, docs, superadmin, sign out |
 
-On a phone the bottom bar has Today, Timer, Calendar, Quiz and **More** for everything else. While a timer runs, a small player with pause and stop sits above the bottom bar.
+The button at the top left turns the tabs into a sidebar. **Search** (top right) finds pages, subjects, topics, tests, quizzes and files.
+
+On a phone the bottom bar has Today, Calendar and Quiz, with **•••** for everything else and a round button that opens the timer. While a timer runs, a small player with pause and stop sits above the bottom bar.

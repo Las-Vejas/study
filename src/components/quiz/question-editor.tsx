@@ -137,18 +137,18 @@ export function QuestionEditor({ question, trigger }: { question?: BankQuestion;
               </p>
               {errors.prompt && <p className="text-sm text-destructive">{errors.prompt}</p>}
               {prompt.trim() && /[*_`$#|\[\]]|\n/.test(prompt) && (
-                <div className="rounded-xl bg-muted/60 p-3 text-sm">
-                  <p className="mb-2 text-xs font-medium text-muted-foreground">Preview</p>
+                <div className="rounded-xl bg-muted p-3.5">
+                  <p className="mb-2 text-xs font-[550] text-muted-foreground">Preview</p>
                   <QuizMarkdown>{prompt}</QuizMarkdown>
                 </div>
               )}
             </div>
             {type === "MCQ" ? (
               <fieldset className="grid gap-2">
-                <legend className="mb-1 text-sm font-medium">Options (tick the right one)</legend>
+                <legend className="mb-1 text-sm font-[550]">Options (tick the right one)</legend>
                 {options.map((o, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <input type="radio" name="qq-correct" aria-label={`Option ${i + 1} is right`} checked={correct === i} onChange={() => setCorrect(i)} />
+                    <input type="radio" className="size-[18px] flex-none accent-(--primary)" name="qq-correct" aria-label={`Option ${i + 1} is right`} checked={correct === i} onChange={() => setCorrect(i)} />
                     <Input aria-label={`Option ${i + 1}`} value={o} onChange={(e) => setOptions((x) => x.map((y, j) => (j === i ? e.target.value : y)))} />
                   </div>
                 ))}

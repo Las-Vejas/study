@@ -5,7 +5,7 @@
 // - Opened PDF pages and images: cache first, keeping the most recent ones.
 // Writes are never cached here; the app queues them in IndexedDB instead.
 
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = `shell-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 const DATA = `data-${VERSION}`;

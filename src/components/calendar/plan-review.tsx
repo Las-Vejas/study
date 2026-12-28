@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckIcon, PencilIcon, XIcon } from "lucide-react";
+import { CheckIcon, PencilIcon } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
+import { Screen } from "@/components/screen";
+import { Section } from "@/components/section";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useUser } from "@/components/user-context";
 import type { BlockItem } from "@/lib/calendar-ui";
@@ -51,77 +51,72 @@ export function PlanReview({ plan }: { plan: Plan }) {
   const days = [...new Set(plan.blocks.map((b) => dayKey(new Date(b.startsAt), tz)))];
 
   return (
-    <div className="grid gap-6">
-      {plan.rationale && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Why this plan</CardTitle>
-            <CardDescription className="whitespace-pre-wrap">{plan.rationale}</CardDescription>
-          </CardHeader>
-        </Card>
-      )}
-      {!draft && <Badge className="w-fit">{plan.status === "ACCEPTED" ? "Accepted" : "Rejected"}</Badge>}
-      <Card>
-        <CardHeader>
-          <CardTitle>{plan.blocks.length} proposed block{plan.blocks.length === 1 ? "" : "s"}</CardTitle>
-          <CardDescription>
-            {draft ? `Untick blocks you don't want. ${Math.round((total / 60) * 10) / 10} h selected.` : "This plan has been decided."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-5">
-          {days.map((d) => (
-            <section key={d}>
-              <h3 className="mb-2 text-sm font-medium">{formatKey(d, { weekday: "long", day: "numeric", month: "long" })}</h3>
-              <ul className="grid gap-1.5">
-                {plan.blocks
-                  .filter((b) => dayKey(new Date(b.startsAt), tz) === d)
-                  .map((b) => (
-                    <li key={b.id} className="flex items-start gap-3 rounded-xl bg-muted p-3">
-                      {draft && (
-                        <Checkbox
-                          className="mt-0.5"
-                          aria-label="Keep this block"
-                          checked={keep.has(b.id)}
-                          onCheckedChange={(c) =>
-                            setKeep((s) => {
-                              const n = new Set(s);
-                              if (c === true) n.add(b.id);
-                              else n.delete(b.id);
-                              return n;
-                            })
-                          }
-                        />
-                      )}
-                      <div className="min-w-0 flex-1 text-sm">
-                        <p className="font-medium">
-                          {formatTime(b.startsAt, tz)}–{formatTime(b.endsAt, tz)} · {b.subject.name}
-                          {b.topic && <span className="font-normal text-muted-foreground"> · {b.topic.number}. {b.topic.name}</span>}
-                        </p>
-                        {b.notes && <p className="text-muted-foreground">{b.notes}</p>}
-                      </div>
-                      {draft && (
-                        <Button size="icon" variant="ghost" aria-label="Edit block" onClick={() => setEditing(b)}>
-                          <PencilIcon />
-                        </Button>
-                      )}
-                    </li>
-                  ))}
-              </ul>
-            </section>
-          ))}
-        </CardContent>
-      </Card>
-      {draft && (
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={busy || keep.size === 0} onClick={() => decide("accept")}>
-            <CheckIcon /> {keep.size === plan.blocks.length ? "Accept all" : `Accept ${keep.size} selected`}
-          </Button>
-          <Button variant="outline" disabled={busy} onClick={() => decide("reject")}>
-            <XIcon /> Reject plan
-          </Button>
-        </div>
-      )}
+    <Screen
+      title={plan.title}
+      detail={draft ? `${Math.round((total / 60) * 10) / 10} h in ${keep.size} block${keep.size === 1 ? "" : "s"}` : plan.status === "ACCEPTED" ? "Accepted" : "Rejected"}
+      actions={
+        draft && (
+          <>
+            <Button variant="outline" disabled={busy} onClick={() => decide("reject")}>
+              Reject
+            </Button>
+            <Button disabled={busy || keep.size === 0} onClick={() => decide("accept")}>
+              <CheckIcon /> {keep.size === plan.blocks.length ? "Accept all" : `Accept ${keep.size}`}
+            </Button>
+          </>
+        )
+      }
+      aside={
+        plan.rationale && (
+          <Section title="Why this plan" className="max-md:mt-10">
+            <p className="whitespace-pre-wrap text-muted-foreground">{plan.rationale}</p>
+          </Section>
+        )
+      }
+    >
+      <div className="grid gap-7">
+        {draft && <p className="text-muted-foreground">Untick the blocks you don&apos;t want. Nothing is on your calendar until you accept.</p>}
+        {days.map((d) => (
+          <section key={d}>
+            <h2 className="mb-1 text-[17px]">{formatKey(d, { weekday: "long", day: "numeric", month: "long" })}</h2>
+            <ul className="rows">
+              {plan.blocks
+                .filter((b) => dayKey(new Date(b.startsAt), tz) === d)
+                .map((b) => (
+                  <li key={b.id} className="flex items-center gap-3.5 py-2.5">
+                    {draft && (
+                      <Checkbox
+                        aria-label="Keep this block"
+                        checked={keep.has(b.id)}
+                        onCheckedChange={(c) =>
+                          setKeep((s) => {
+                            const n = new Set(s);
+                            if (c === true) n.add(b.id);
+                            else n.delete(b.id);
+                            return n;
+                          })
+                        }
+                      />
+                    )}
+                    <span className="w-11 shrink-0 text-muted-foreground">{formatTime(b.startsAt, tz)}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-[550]">{b.topic?.name ?? b.subject.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {b.subject.name}, {b.durationMinutes} min{b.notes && `, ${b.notes}`}
+                      </p>
+                    </div>
+                    {draft && (
+                      <Button size="icon" variant="ghost" aria-label="Edit block" onClick={() => setEditing(b)}>
+                        <PencilIcon />
+                      </Button>
+                    )}
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ))}
+      </div>
       {editing && <BlockDialog open block={editing} onOpenChange={(o) => !o && setEditing(null)} onSaved={() => router.refresh()} />}
-    </div>
+    </Screen>
   );
 }

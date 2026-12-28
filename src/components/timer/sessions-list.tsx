@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { MoreHorizontalIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { Section } from "@/components/section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -16,7 +17,18 @@ import { formatDate } from "@/lib/timezone";
 import { SessionDialog, type SessionRow } from "./session-dialog";
 import { subjectColour } from "@/lib/subject-colour";
 
-export function SessionsList({ sessions, showDate = false, emptyText = "No sessions yet." }: { sessions: SessionRow[]; showDate?: boolean; emptyText?: string }) {
+/** Timed sessions and time added by hand, with a heading and an add button. */
+export function SessionsList({
+  title,
+  sessions,
+  showDate = false,
+  emptyText = "No sessions yet.",
+}: {
+  title: string;
+  sessions: SessionRow[];
+  showDate?: boolean;
+  emptyText?: string;
+}) {
   const user = useUser();
   const router = useRouter();
   const [editing, setEditing] = useState<SessionRow | null>(null);
@@ -24,34 +36,37 @@ export function SessionsList({ sessions, showDate = false, emptyText = "No sessi
   const [deleting, setDeleting] = useState<SessionRow | null>(null);
 
   return (
-    <div>
-      <div className="mb-2 flex justify-end">
-        <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+    <Section
+      title={title}
+      action={
+        <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>
           <PlusIcon /> Add session
         </Button>
-      </div>
+      }
+    >
       {sessions.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">{emptyText}</p>
+        <p className="text-muted-foreground">{emptyText}</p>
       ) : (
-        <ul className="band-list">
+        <ul className="rows">
           {sessions.map((s) => (
-            <li key={s.id} className="flex items-center gap-3 py-2.5">
-              <span className="size-2.5 shrink-0" style={{ background: subjectColour(s.subject) }} />
+            <li key={s.id} className="flex items-center gap-3.5 py-2">
+              <span aria-hidden className="h-9 w-1 shrink-0 rounded-full" style={{ background: subjectColour(s.subject) }} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">
-                  {s.subject.name}
-                  {s.topic && <span className="font-normal text-muted-foreground"> · {s.topic.number}. {s.topic.name}</span>}
-                </p>
+                <p className="truncate font-[550]">{s.subject.name}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {showDate && `${formatDate(s.startedAt, user.timeZone)}, `}
-                  {formatTime(s.startedAt, user.timeZone)}–{formatTime(s.endedAt, user.timeZone)}
-                  {s.mode && ` · ${MODE_LABELS[s.mode as TimerMode]}`}
-                  {s.pomodoros > 0 && ` · ${s.pomodoros} 🍅`}
-                  {s.note && ` · ${s.note}`}
+                  {[
+                    `${formatTime(s.startedAt, user.timeZone)} to ${formatTime(s.endedAt, user.timeZone)}`,
+                    s.topic?.name,
+                    s.mode && (s.pomodoros > 0 ? `${s.pomodoros} pomodoro${s.pomodoros === 1 ? "" : "s"}` : MODE_LABELS[s.mode as TimerMode].toLowerCase()),
+                    s.note,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
                 </p>
               </div>
               {s.origin === "MANUAL" && <Badge variant="outline">Added</Badge>}
-              <span className="text-sm font-medium tabular-nums">{formatDuration(s.focusedSeconds)}</span>
+              <span className="font-[550]">{formatDuration(s.focusedSeconds)}</span>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button size="icon" variant="ghost" aria-label="Session actions">
@@ -85,6 +100,6 @@ export function SessionsList({ sessions, showDate = false, emptyText = "No sessi
           router.refresh();
         }}
       />
-    </div>
+    </Section>
   );
 }

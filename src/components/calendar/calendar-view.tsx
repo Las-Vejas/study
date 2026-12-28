@@ -3,20 +3,22 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeftIcon, ChevronRightIcon, ClipboardCheckIcon, PlusIcon, SparklesIcon } from "lucide-react";
+import { CalendarPlusIcon, ChevronLeftIcon, ChevronRightIcon, ClipboardCheckIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Screen } from "@/components/screen";
+import { Thumb } from "@/components/thumb";
+import { Badge } from "@/components/ui/badge";
 import { useUser } from "@/components/user-context";
 import { addDaysKey, addMonthsKey, formatKey, keyToUtc, monthGridKeys, monthStartKey, weekStartKey } from "@/lib/calendar-dates";
-import { BLOCK_STATUS_CLASSES, type CalendarEvent } from "@/lib/calendar-ui";
+import { BLOCK_STATUS_CLASSES, BLOCK_STATUS_LABELS, type CalendarEvent } from "@/lib/calendar-ui";
 import { api } from "@/lib/client-api";
 import { formatTime } from "@/lib/datetime-input";
 import { dayKey } from "@/lib/timezone";
 import { cn } from "@/lib/utils";
 import { AskClaudeButton } from "@/components/claude/ask-claude-button";
 import { BlockDialog } from "./block-dialog";
-import { EventSheet } from "./event-sheet";
+import { EventDialog } from "./event-dialog";
 import { TestDialog } from "@/components/tests/test-dialog";
 import { subjectColour } from "@/lib/subject-colour";
 
@@ -35,36 +37,27 @@ function rangeFor(view: View, anchor: string): [string, string] {
   return [anchor, addDaysKey(anchor, AGENDA_DAYS)];
 }
 
-function EventChip({ event, tz, compact, onClick, asSpan }: { event: CalendarEvent; tz: string; compact?: boolean; onClick?: () => void; asSpan?: boolean }) {
+function EventChip({ event, tz, compact, onClick }: { event: CalendarEvent; tz: string; compact?: boolean; onClick?: () => void }) {
+  const test = event.type === "test";
+  const { subject } = test ? event.test : event.block;
+  const title = test ? event.test.title : (event.block.topic?.name ?? subject.name);
   const time = formatTime(event.startsAt, tz);
-  const Tag = asSpan ? "span" : "button";
-  const tagProps = asSpan ? {} : { type: "button" as const, onClick };
-  if (event.type === "test") {
-    return (
-      <Tag
-        {...tagProps}
-        className="flex w-full items-center gap-1 truncate rounded-md bg-foreground px-1.5 py-0.5 text-left text-xs font-medium text-background transition-opacity hover:opacity-85"
-      >
-        <ClipboardCheckIcon className="size-3 shrink-0" />
-        <span className="truncate">
-          {!compact && `${time} `}
-          {event.test.title}
-        </span>
-      </Tag>
-    );
-  }
-  const b = event.block;
   return (
-    <Tag
-      {...tagProps}
-      className={cn("flex w-full items-center gap-1.5 truncate rounded-md border px-1.5 py-0.5 text-left text-xs", BLOCK_STATUS_CLASSES[b.status])}
+    <button
+      type="button"
+      onClick={onClick}
+      title={`${time} ${title}`}
+      className={cn(
+        "flex w-full min-w-0 gap-1.5 rounded-[7px] px-1.5 py-1 text-left text-[13px] leading-tight transition-[scale] duration-field-press active:scale-97",
+        test ? "bg-field-ink text-field-sheet" : BLOCK_STATUS_CLASSES[event.block.status],
+      )}
     >
-      <span className="size-2 shrink-0 rounded-full" style={{ background: subjectColour(b.subject) }} />
-      <span className="truncate">
-        {!compact && `${time} `}
-        {b.topic?.name ?? b.subject.name}
+      <span aria-hidden className="w-[3px] shrink-0 self-stretch rounded-full" style={{ background: test ? "currentColor" : subjectColour(subject) }} />
+      <span className="min-w-0">
+        {!compact && <span className="block opacity-75">{time}</span>}
+        <span className="block truncate font-[550]">{title}</span>
       </span>
-    </Tag>
+    </button>
   );
 }
 
@@ -125,22 +118,77 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
     return m;
   }, [events, tz]);
 
+  const count = (type: CalendarEvent["type"], one: string) => {
+    const n = (events ?? []).filter((e) => e.type === type && (view !== "month" || dayKey(new Date(e.startsAt), tz).startsWith(anchor.slice(0, 7)))).length;
+    return `${n} ${one}${n === 1 ? "" : "s"}`;
+  };
   const title =
     view === "month"
       ? formatKey(anchor, { month: "long", year: "numeric" })
       : view === "week"
-        ? `Week of ${formatKey(weekStartKey(anchor), { day: "numeric", month: "long", year: "numeric" })}`
+        ? `Week of ${formatKey(weekStartKey(anchor), { day: "numeric", month: "long" })}`
         : `From ${formatKey(anchor, { day: "numeric", month: "long" })}`;
 
   const startAt = (key: string) => new Date(keyToUtc(key, tz).getTime() + 16 * 3600_000).toISOString();
 
   return (
-    <div className="grid gap-4">
+    <Screen
+      title={title}
+      detail={events ? `${count("block", "study block")}, ${count("test", "test")}` : " "}
+      actions={
+        <>
+          <Button variant="outline" size="icon" aria-label="Previous" onClick={() => step(-1)}>
+            <ChevronLeftIcon />
+          </Button>
+          <Button variant="outline" size="icon" aria-label="Next" onClick={() => step(1)}>
+            <ChevronRightIcon />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button>
+                <PlusIcon /> New
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem onSelect={() => setCreating({ kind: "block" })}>
+                <CalendarPlusIcon /> Study block
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setCreating({ kind: "test" })}>
+                <ClipboardCheckIcon /> Test
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </>
+      }
+    >
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <Thumb current="[aria-pressed=true]" role="group" aria-label="Calendar view" className="flex rounded-xl bg-muted p-1 max-sm:w-full">
+          {(["month", "week", "agenda"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => navigate(v, anchor)}
+              className="h-9 flex-1 rounded-md px-4 font-[550] text-muted-foreground capitalize transition-colors aria-pressed:text-foreground"
+            >
+              {v}
+            </button>
+          ))}
+        </Thumb>
+        <Button variant="ghost" onClick={() => navigate(view, todayKey)}>
+          Today
+        </Button>
+        <AskClaudeButton className="ml-auto" kind="plan" label="Plan with Claude" variant="ghost" />
+      </div>
+
       {draftPlans.map((p) => (
-        <div key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-[color-mix(in_srgb,var(--primary)_14%,var(--card))] p-3.5 text-base">
-          <SparklesIcon className="size-4 text-primary-text" />
-          <span className="flex-1">
-            Claude proposed <strong>{p.title}</strong> ({p.blocks} block{p.blocks === 1 ? "" : "s"}). Nothing is on your calendar until you accept it.
+        <div key={p.id} className="mb-5 flex items-center gap-3 rounded-xl bg-muted py-2.5 pr-2.5 pl-3.5">
+          <SparklesIcon aria-hidden className="text-primary-text" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-[550]">{p.title}</span>
+            <span className="block text-xs text-muted-foreground">
+              Claude proposed {p.blocks} block{p.blocks === 1 ? "" : "s"}. They are not on your calendar yet.
+            </span>
           </span>
           <Button asChild size="sm">
             <Link href={`/calendar/plans/${p.id}`}>Review</Link>
@@ -148,69 +196,52 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
         </div>
       ))}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1">
-          <Button variant="outline" size="icon" aria-label="Previous" onClick={() => step(-1)}>
-            <ChevronLeftIcon />
-          </Button>
-          <Button variant="outline" onClick={() => navigate(view, todayKey)}>
-            Today
-          </Button>
-          <Button variant="outline" size="icon" aria-label="Next" onClick={() => step(1)}>
-            <ChevronRightIcon />
-          </Button>
-        </div>
-        <h2 className="order-first w-full truncate text-lg font-semibold sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">{title}</h2>
-        <ToggleGroup className="order-2 sm:order-none" type="single" variant="outline" size="sm" value={view} onValueChange={(v) => v && navigate(v as View, anchor)} aria-label="Calendar view">
-          <ToggleGroupItem value="month">Month</ToggleGroupItem>
-          <ToggleGroupItem value="week">Week</ToggleGroupItem>
-          <ToggleGroupItem value="agenda">Agenda</ToggleGroupItem>
-        </ToggleGroup>
-        <AskClaudeButton className="order-2 sm:order-none" kind="plan" label="Plan with Claude" variant="outline" size="sm" />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="sm" className="order-1 ml-auto sm:order-none sm:ml-0">
-              <PlusIcon /> New
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={() => setCreating({ kind: "block" })}>Study block</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setCreating({ kind: "test" })}>Test</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && <p className="mb-4 text-destructive">{error}</p>}
 
       {view === "month" && (
-        <div className="overflow-hidden">
-          <div className="grid grid-cols-7 gap-1 text-center text-sm text-muted-foreground">
+        <div className="-mx-3 md:mx-0">
+          <div aria-hidden className="grid grid-cols-7 text-xs text-muted-foreground">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-              <div key={d} className="py-2">
+              <div key={d} className="px-1.5 pb-2">
                 {d}
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1">
+          <div className="grid grid-cols-7">
             {monthGridKeys(anchor).map((k) => {
               const inMonth = k.slice(0, 7) === anchor.slice(0, 7);
               const list = byDay.get(k) ?? [];
               return (
                 <div
                   key={k}
-                  className={cn("min-h-24 rounded-lg bg-card p-1.5", !inMonth && "bg-muted/40 text-muted-foreground")}
+                  className={cn("min-h-20 min-w-0 border-t border-field-line px-0.5 pt-1.5 pb-2 md:min-h-[118px] md:px-1", !inMonth && "opacity-45")}
                   onDoubleClick={() => setCreating({ kind: "block", start: startAt(k) })}
                 >
-                  <div className={cn("mb-1 ml-auto w-fit rounded-full px-1.5 text-right figures text-lg leading-tight", k === todayKey ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+                  <div className={cn("mb-1 grid h-7 w-fit min-w-7 place-items-center rounded-full px-1", k === todayKey && "bg-primary font-[550] text-primary-foreground")}>
                     {Number(k.slice(8))}
                   </div>
-                  <div className="grid gap-0.5">
+                  {/* On phones a day is too narrow for words: dots there, and a tap opens that week. */}
+                  <button
+                    type="button"
+                    aria-label={`${list.length} on ${formatKey(k, { day: "numeric", month: "long" })}`}
+                    className="flex min-h-8 w-full flex-wrap content-start gap-1 px-1 md:hidden"
+                    onClick={() => navigate("week", k)}
+                  >
+                    {list.slice(0, 6).map((e) => (
+                      <span
+                        key={e.id}
+                        className={cn("h-1.5 rounded-full", e.type === "test" ? "w-4" : "w-1.5")}
+                        style={{ background: e.type === "test" ? "var(--field-ink)" : subjectColour(e.block.subject) }}
+                      />
+                    ))}
+                  </button>
+                  <div className="hidden gap-[3px] md:grid">
                     {list.slice(0, 3).map((e) => (
                       <EventChip key={e.id} event={e} tz={tz} compact onClick={() => setSelected(e)} />
                     ))}
                     {list.length > 3 && (
-                      <button type="button" className="text-left text-xs text-muted-foreground hover:underline" onClick={() => navigate("week", k)}>
-                        +{list.length - 3} more
+                      <button type="button" className="px-1.5 text-left text-[13px] text-muted-foreground hover:underline" onClick={() => navigate("week", k)}>
+                        {list.length - 3} more
                       </button>
                     )}
                   </div>
@@ -222,14 +253,16 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
       )}
 
       {view === "week" && (
-        <div className="grid gap-2 md:grid-cols-7">
+        <div className="grid md:grid-cols-7">
           {Array.from({ length: 7 }, (_, i) => addDaysKey(weekStartKey(anchor), i)).map((k) => (
-            <div key={k} className={cn("min-h-40 rounded-xl bg-card p-2", k === todayKey && "bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))]")}>
-              <div className="mb-2 flex items-center justify-between text-xs">
-                <span className={cn("font-medium", k === todayKey && "text-primary-text")}>{formatKey(k, { weekday: "short", day: "numeric" })}</span>
-                <button type="button" aria-label={`Add a block on ${k}`} className="text-muted-foreground hover:text-foreground" onClick={() => setCreating({ kind: "block", start: startAt(k) })}>
-                  <PlusIcon className="size-3.5" />
-                </button>
+            <div key={k} className="min-w-0 border-t border-field-line py-3 md:min-h-72 md:px-1 md:py-2">
+              <div className="mb-2 flex items-center justify-between">
+                <span className={cn("rounded-full px-2 py-0.5 font-[550]", k === todayKey && "bg-primary text-primary-foreground")}>
+                  {formatKey(k, { weekday: "short", day: "numeric" })}
+                </span>
+                <Button size="icon-xs" variant="ghost" aria-label={`Add a block on ${formatKey(k, { weekday: "long", day: "numeric", month: "long" })}`} onClick={() => setCreating({ kind: "block", start: startAt(k) })}>
+                  <PlusIcon />
+                </Button>
               </div>
               <div className="grid gap-1">
                 {(byDay.get(k) ?? []).map((e) => (
@@ -242,38 +275,49 @@ export function CalendarView({ initialView, initialDate, draftPlans }: { initial
       )}
 
       {view === "agenda" && (
-        <div className="grid gap-4">
-          {events && events.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nothing planned in the next {AGENDA_DAYS} days.</p>}
+        <div className="grid gap-7">
+          {events && events.length === 0 && <p className="py-8 text-center text-muted-foreground">Nothing planned in the next {AGENDA_DAYS} days.</p>}
           {Array.from({ length: AGENDA_DAYS }, (_, i) => addDaysKey(anchor, i))
             .filter((k) => byDay.has(k))
             .map((k) => (
               <section key={k}>
-                <h3 className={cn("mb-2 text-sm font-medium", k === todayKey && "text-primary-text")}>
+                <h2 className="mb-1 text-[17px]">
                   {k === todayKey ? "Today, " : ""}
                   {formatKey(k, { weekday: "long", day: "numeric", month: "long" })}
-                </h3>
-                <ul className="grid gap-1.5">
-                  {(byDay.get(k) ?? []).map((e) => (
-                    <li key={e.id}>
-                      <button type="button" onClick={() => setSelected(e)} className="flex w-full items-center gap-3 rounded-xl bg-card p-3 text-left transition-colors hover:bg-muted/50">
-                        <span className="w-24 shrink-0 text-xs text-muted-foreground tabular-nums">
-                          {formatTime(e.startsAt, tz)}–{formatTime(e.endsAt, tz)}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <EventChip event={e} tz={tz} compact asSpan />
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                </h2>
+                <ul className="rows">
+                  {(byDay.get(k) ?? []).map((e) => {
+                    const test = e.type === "test";
+                    const { subject } = test ? e.test : e.block;
+                    return (
+                      <li key={e.id}>
+                        <button type="button" onClick={() => setSelected(e)} className="group flex w-full items-center gap-3.5 py-2.5 text-left">
+                          <span className="w-11 shrink-0 text-muted-foreground">{formatTime(e.startsAt, tz)}</span>
+                          <span aria-hidden className="h-9 w-1 shrink-0 rounded-full" style={{ background: subjectColour(subject) }} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-[550] group-hover:underline">{test ? e.test.title : (e.block.topic?.name ?? subject.name)}</span>
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {subject.name}, until {formatTime(e.endsAt, tz)}
+                            </span>
+                          </span>
+                          {test ? (
+                            <Badge variant="accent">Test</Badge>
+                          ) : (
+                            e.block.status !== "PLANNED" && <span className="text-xs text-muted-foreground">{BLOCK_STATUS_LABELS[e.block.status]}</span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             ))}
         </div>
       )}
 
-      <EventSheet event={selected} onClose={() => setSelected(null)} onChanged={load} />
+      <EventDialog event={selected} onClose={() => setSelected(null)} onChanged={load} />
       {creating?.kind === "block" && <BlockDialog open onOpenChange={(o) => !o && setCreating(null)} defaultStart={creating.start} onSaved={load} />}
       {creating?.kind === "test" && <TestDialog open onOpenChange={(o) => !o && setCreating(null)} defaultStart={creating.start} onSaved={load} />}
-    </div>
+    </Screen>
   );
 }

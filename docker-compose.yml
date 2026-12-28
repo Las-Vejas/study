@@ -46,7 +46,10 @@ services:
     command: ["mb", "--ignore-existing", "local/${S3_BUCKET}"]
 
   app:
-    build: .
+    build:
+      context: .
+      secrets:
+        - NODE_AUTH_TOKEN
     restart: unless-stopped
     depends_on:
       db:
@@ -66,6 +69,11 @@ services:
     ports:
       # Set APP_PORT in .env if port 3000 is already used on your machine.
       - "${APP_PORT:-3000}:3000"
+
+# A GitHub token with read:packages, for the private @las-vejas/field package.
+secrets:
+  NODE_AUTH_TOKEN:
+    environment: NODE_AUTH_TOKEN
 
 volumes:
   pgdata:

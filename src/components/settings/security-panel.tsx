@@ -70,7 +70,7 @@ export function SecurityPanel({ sessions }: { sessions: SessionItem[] }) {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-10">
       <Card>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
@@ -102,7 +102,7 @@ export function SecurityPanel({ sessions }: { sessions: SessionItem[] }) {
                 />
               ))}
             </CardContent>
-            <CardFooter className="mt-4 justify-end">
+            <CardFooter className="mt-6">
               <Button type="submit" disabled={form.formState.isSubmitting}>
                 Change password
               </Button>
@@ -117,18 +117,18 @@ export function SecurityPanel({ sessions }: { sessions: SessionItem[] }) {
           <CardDescription>Sessions last 30 days. Sign out any you do not recognise.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ul className="band-list">
+          <ul className="rows">
             {sessions.map((s) => (
               <li key={s.id} className="flex items-center gap-3 py-3">
                 <MonitorSmartphoneIcon className="size-5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 text-sm font-medium">
+                  <p className="flex items-center gap-2 text-sm font-[550]">
                     {describeAgent(s.userAgent)}
                     {s.current && <Badge variant="secondary">This device</Badge>}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     Last active {formatDateTime(s.lastSeenAt, timeZone)}
-                    {s.ip ? ` · ${s.ip}` : ""}
+                    {s.ip ? `, ${s.ip}` : ""}
                   </p>
                 </div>
                 {!s.current && (
@@ -141,7 +141,7 @@ export function SecurityPanel({ sessions }: { sessions: SessionItem[] }) {
           </ul>
         </CardContent>
         {sessions.length > 1 && (
-          <CardFooter className="justify-end">
+          <CardFooter>
             <Button variant="outline" onClick={revokeOthers}>
               Sign out all other devices
             </Button>

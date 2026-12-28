@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { Screen } from "@/components/screen";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
-import { PageHeader } from "@/components/page-header";
 import { SubjectSwitcher } from "@/components/subject-switcher";
 import { PapersManager } from "@/components/topics/papers-manager";
 import { TopicsManager } from "@/components/topics/topics-manager";
@@ -23,8 +23,7 @@ export default async function TopicsPage({ searchParams }: PageProps<"/topics">)
   });
   if (subjects.length === 0) {
     return (
-      <>
-        <PageHeader title="Topics" />
+      <Screen title="Topics">
         <EmptyState
           title="No subjects yet"
           description="Add a subject first, then add its topics here."
@@ -34,22 +33,22 @@ export default async function TopicsPage({ searchParams }: PageProps<"/topics">)
             </Button>
           }
         />
-      </>
+      </Screen>
     );
   }
   const subject = subjects.find((s) => s.id === subjectParam) ?? subjects[0];
   const [topics, papers] = await Promise.all([listTopics(user.id, subject.id), listPapers(user.id, subject.id)]);
 
   return (
-    <>
-      <PageHeader title="Topics" description={`Topics and papers for ${subject.name}.`}>
-        <SubjectSwitcher subjects={subjects} value={subject.id} />
-      </PageHeader>
+    <Screen title={subject.name} detail={`${topics.length} topic${topics.length === 1 ? "" : "s"}, ${papers.length} paper${papers.length === 1 ? "" : "s"}`}>
       <Tabs defaultValue="topics">
-        <TabsList className="mb-4">
-          <TabsTrigger value="topics">Topics ({topics.length})</TabsTrigger>
-          <TabsTrigger value="papers">Papers ({papers.length})</TabsTrigger>
-        </TabsList>
+        <div className="mb-5 flex flex-wrap items-center gap-3">
+          <TabsList>
+            <TabsTrigger value="topics">Topics</TabsTrigger>
+            <TabsTrigger value="papers">Papers</TabsTrigger>
+          </TabsList>
+          <SubjectSwitcher subjects={subjects} value={subject.id} />
+        </div>
         <TabsContent value="topics">
           <TopicsManager key={subject.id} subjectId={subject.id} topics={topics} />
         </TabsContent>
@@ -57,6 +56,6 @@ export default async function TopicsPage({ searchParams }: PageProps<"/topics">)
           <PapersManager key={subject.id} subjectId={subject.id} papers={papers} />
         </TabsContent>
       </Tabs>
-    </>
+    </Screen>
   );
 }

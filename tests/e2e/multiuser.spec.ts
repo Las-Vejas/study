@@ -36,12 +36,11 @@ test("superadmin adds a user who only sees their own data", async ({ page, brows
   const res = await userPage.goto("/admin");
   expect(res?.status()).toBe(404);
 
-  // No Superadmin item in a normal user's menu.
-  await userPage.goto("/");
-  await userPage.getByRole("button", { name: "Open profile menu" }).filter({ visible: true }).click();
-  await expect(userPage.getByRole("menuitem", { name: "Settings", exact: true })).toBeVisible();
-  await expect(userPage.getByRole("menuitem", { name: "Superadmin" })).toHaveCount(0);
-  await userPage.keyboard.press("Escape");
+  // No Superadmin item in a normal user's settings.
+  await userPage.goto("/settings");
+  const settings = userPage.getByRole("navigation", { name: "Settings" });
+  await expect(settings.getByRole("link", { name: "Security" })).toBeVisible();
+  await expect(settings.getByRole("link", { name: "Superadmin" })).toHaveCount(0);
 
   // Disabling the account signs the user out straight away.
   const users = await (await page.request.get("/api/admin/users")).json();

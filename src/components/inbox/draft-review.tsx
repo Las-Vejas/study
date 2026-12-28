@@ -7,7 +7,6 @@ import { AlertTriangleIcon, CheckIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useCatalog } from "@/components/catalog-context";
 import { TopicCombobox } from "@/components/topic-combobox";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -103,25 +102,26 @@ export function DraftReview({ draft }: { draft: Draft }) {
       </CardHeader>
       <CardContent className="grid gap-4">
         {noScheme && (
-          <p className="flex items-start gap-2 rounded-xl bg-[color-mix(in_srgb,var(--warning)_18%,var(--card))] p-3 text-sm text-foreground">
+          <p className="flex items-start gap-2 rounded-xl bg-[color-mix(in_oklab,var(--warning)_18%,var(--field-sheet))] p-3 text-sm text-foreground">
             <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
             Some questions were marked without a mark scheme, so those marks are Claude&apos;s estimate.
           </p>
         )}
-        <ul className="grid gap-3">
+        <ul className="rows">
           {items.map((item) => {
             const subject = catalog.find((s) => s.id === item.subjectId);
             return (
-              <li key={item.id} className="rounded-xl bg-muted p-4" data-testid="draft-item">
+              <li key={item.id} className="py-5 first:pt-1" data-testid="draft-item">
                 <div className="flex flex-wrap items-center gap-2">
                   {pending && <Checkbox aria-label={`Include question ${item.questionNumber}`} checked={item.include} onCheckedChange={(c) => patch(item, { include: c === true })} />}
-                  <span className="font-medium">Q{item.questionNumber}</span>
-                  <span className={`font-semibold tabular-nums ${scoreTone((item.score / item.marks) * 100)}`}>
+                  <span className="font-[550]">Q{item.questionNumber}</span>
+                  <span className={`font-[550] ${scoreTone((item.score / item.marks) * 100)}`}>
                     {item.score}/{item.marks}
                   </span>
-                  {item.commandWord && <Badge variant="outline">{item.commandWord}</Badge>}
-                  <Badge variant={item.usedMarkScheme ? "secondary" : "outline"}>{item.usedMarkScheme ? "Mark scheme used" : "No mark scheme"}</Badge>
-                  <Badge variant="outline">{Math.round(item.confidence * 100)}% sure</Badge>
+                  <span className="text-xs text-muted-foreground">
+                    {item.commandWord && `${item.commandWord}, `}
+                    {item.usedMarkScheme ? "mark scheme used" : "no mark scheme"}, {Math.round(item.confidence * 100)}% sure
+                  </span>
                   {item.fileId && (
                     <Link className="ml-auto text-xs text-muted-foreground underline" href={`/files/${item.fileId}`}>
                       Page {item.page ?? 1}
@@ -139,8 +139,8 @@ export function DraftReview({ draft }: { draft: Draft }) {
                         invalid={!item.topicId && !item.suggestedTopic}
                       />
                     </div>
-                    <div className="flex items-center gap-1 text-sm">
-                      <Input aria-label="Score" className="w-16" inputMode="numeric" defaultValue={item.score} onBlur={(e) => Number(e.target.value) !== item.score && patch(item, { score: Number(e.target.value) })} />/
+                    <div className="flex items-center gap-2">
+                      <Input aria-label="Score" className="w-16" inputMode="numeric" defaultValue={item.score} onBlur={(e) => Number(e.target.value) !== item.score && patch(item, { score: Number(e.target.value) })} /><span className="text-muted-foreground">of</span>
                       <Input aria-label="Marks" className="w-16" inputMode="numeric" defaultValue={item.marks} onBlur={(e) => Number(e.target.value) !== item.marks && patch(item, { marks: Number(e.target.value) })} />
                     </div>
                     <Select value={item.mistakeType} onValueChange={(v) => patch(item, { mistakeType: v as MistakeTypeValue })}>
@@ -162,7 +162,7 @@ export function DraftReview({ draft }: { draft: Draft }) {
                 <QuizMarkdown className="mt-3 text-sm">{item.feedback}</QuizMarkdown>
                 {item.fullMarkAnswer && (
                   <div className="mt-2 text-sm text-muted-foreground">
-                    <p className="font-medium text-foreground">For full marks</p>
+                    <p className="font-[550] text-foreground">For full marks</p>
                     <QuizMarkdown>{item.fullMarkAnswer}</QuizMarkdown>
                   </div>
                 )}
@@ -185,7 +185,7 @@ export function DraftReview({ draft }: { draft: Draft }) {
               <Button variant="outline" onClick={() => decide("retry")} disabled={busy}>
                 Ask Claude to redo it
               </Button>
-              <Button variant="ghost" className="text-destructive" onClick={() => decide("reject")} disabled={busy}>
+              <Button variant="ghost" onClick={() => decide("reject")} disabled={busy}>
                 Reject
               </Button>
             </div>

@@ -36,16 +36,16 @@ export function QuestionsTable({ questions, showSubject = true }: { questions: Q
 
   return (
     <>
-      <div className="rounded-2xl bg-card">
+      <div className="min-w-0">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">Question</TableHead>
+              <TableHead>Question</TableHead>
               <TableHead className="hidden md:table-cell">Topic</TableHead>
               <TableHead className="text-right">Score</TableHead>
               <TableHead className="hidden lg:table-cell">Mistake</TableHead>
               <TableHead className="hidden sm:table-cell">Logged</TableHead>
-              <TableHead className="pr-4 text-right">
+              <TableHead className="text-right">
                 <span className="sr-only">Actions</span>
               </TableHead>
             </TableRow>
@@ -55,13 +55,13 @@ export function QuestionsTable({ questions, showSubject = true }: { questions: Q
               const pct = scorePercent(q.scoreGained, q.marks);
               return (
                 <TableRow key={q.id}>
-                  <TableCell className="pl-4 whitespace-normal">
-                    <div className="font-medium">
+                  <TableCell className="whitespace-normal">
+                    <div className="font-[550]">
                       {q.paper ? `${q.paper.code} ` : ""}Q{q.questionNumber}
                       <span className="font-normal text-muted-foreground">
                         {" "}
-                        · {q.session}
-                        {q.variant ? ` · ${q.variant}` : ""}
+                        {q.session}
+                        {q.variant ? `, ${q.variant}` : ""}
                       </span>
                     </div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -72,7 +72,6 @@ export function QuestionsTable({ questions, showSubject = true }: { questions: Q
                         </span>
                       )}
                       <span className="md:hidden">
-                        {showSubject && "· "}
                         {q.topic.number}. {q.topic.name}
                       </span>
                       {q.commandWord && <Badge variant="outline">{q.commandWord}</Badge>}
@@ -85,10 +84,10 @@ export function QuestionsTable({ questions, showSubject = true }: { questions: Q
                     {q.subtopic && <div className="text-xs text-muted-foreground">{q.subtopic}</div>}
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className={`font-medium tabular-nums ${scoreTone(pct)}`}>
+                    <div className={`font-[550] ${scoreTone(pct)}`}>
                       {q.scoreGained}/{q.marks}
                     </div>
-                    <div className="text-xs text-muted-foreground tabular-nums">{Math.round(pct)}%</div>
+                    <div className="text-xs text-muted-foreground">{Math.round(pct)}%</div>
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
                     {q.mistakeType === "NONE" ? (
@@ -98,7 +97,7 @@ export function QuestionsTable({ questions, showSubject = true }: { questions: Q
                     )}
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground sm:table-cell">{formatDate(q.createdAt, timeZone)}</TableCell>
-                  <TableCell className="pr-4">
+                  <TableCell>
                     <div className="flex justify-end gap-0.5">
                       <Button variant="ghost" size="icon-sm" aria-label="Edit question" onClick={() => openEdit(q)}>
                         <PencilIcon />
@@ -120,7 +119,7 @@ export function QuestionsTable({ questions, showSubject = true }: { questions: Q
         title="Delete this question?"
         description={
           deleting
-            ? `${deleting.subject.name} · ${deleting.session} · Q${deleting.questionNumber}. This cannot be undone.`
+            ? `${deleting.subject.name}, ${deleting.session}, Q${deleting.questionNumber}. This cannot be undone.`
             : ""
         }
         confirmLabel="Delete question"

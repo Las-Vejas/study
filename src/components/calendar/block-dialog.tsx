@@ -62,7 +62,7 @@ export function BlockDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-xl">
         <form onSubmit={save} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>{block ? "Edit study block" : "New study block"}</DialogTitle>
@@ -92,7 +92,7 @@ export function BlockDialog({
           )}
           {block?.seriesId && (
             <fieldset className="grid gap-1 text-sm">
-              <legend className="mb-1 font-medium">Weekly series</legend>
+              <legend className="mb-1 font-[550]">Weekly series</legend>
               <label className="flex items-center gap-2">
                 <input type="radio" checked={scope === "one"} onChange={() => setScope("one")} /> Only this block
               </label>

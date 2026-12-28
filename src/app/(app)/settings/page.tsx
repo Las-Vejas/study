@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
+import { SettingsScreen } from "@/components/settings/settings-screen";
 import { AppearancePanel } from "@/components/appearance/appearance-panel";
-import { PageHeader } from "@/components/page-header";
 import { ConnectionsPanel, type ConnectionItem } from "@/components/settings/connections-panel";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { SecurityPanel } from "@/components/settings/security-panel";
-import { SettingsTabs } from "@/components/settings/settings-tabs";
 import { StudyExtras } from "@/components/settings/study-extras";
 import { StudySettingsForm } from "@/components/settings/study-settings-form";
 import { getSettings } from "@/server/services/settings";
@@ -48,21 +47,23 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   }
 
   const tabs = [
-    { key: "profile", label: "Profile", content: <ProfileForm initial={{ name: row.name, email: row.email, timeZone: user.timeZone }} /> },
+    { key: "profile", title: "Profile", detail: row.email, content: <ProfileForm initial={{ name: row.name, email: row.email, timeZone: user.timeZone }} /> },
     {
       key: "study",
-      label: "Study",
+      title: "Timer and goals",
+      detail: "How long you study, and your calendar feeds",
       content: (
-        <div className="grid gap-6">
+        <div className="grid gap-10">
           <StudySettingsForm initial={studySettings} />
           <StudyExtras user={user} baseUrl={baseUrl} />
         </div>
       ),
     },
-    { key: "appearance", label: "Appearance", content: <AppearancePanel /> },
+    { key: "appearance", title: "Appearance", detail: "Light, dark, or the same as your device", content: <AppearancePanel /> },
     {
       key: "security",
-      label: "Security",
+      title: "Security",
+      detail: "Your password and where you are signed in",
       content: (
         <SecurityPanel
           sessions={sessions.map((s) => ({
@@ -78,7 +79,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
     },
     {
       key: "connections",
-      label: "AI connections",
+      title: "AI connections",
+      detail: "Let Claude read and add to your study data",
       content: (
         <ConnectionsPanel
           mcpUrl={`${baseUrl}/api/mcp`}
@@ -95,12 +97,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         />
       ),
     },
-  ];
+  ] as const;
+  const open = tabs.find((t) => t.key === tab) ?? tabs[0];
 
   return (
-    <>
-      <PageHeader title="Settings" description="Your profile, study preferences, security and AI connections." />
-      <SettingsTabs initialTab={typeof tab === "string" ? tab : "profile"} tabs={tabs} />
-    </>
+    <SettingsScreen section={open.key} title={open.title} detail={open.detail}>
+      {open.content}
+    </SettingsScreen>
   );
 }

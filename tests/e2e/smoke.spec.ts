@@ -15,8 +15,8 @@ test("main pages load after signing in", async ({ page }) => {
   await expect(page.getByText("Study streak").first()).toBeVisible();
 
   for (const [path, heading] of [
-    ["/timer", "Timer"],
-    ["/calendar", "Calendar"],
+    ["/timer", /^\d+:\d\d$/],
+    ["/calendar?view=month", /^\w+ \d{4}$/],
     ["/tests", "Tests"],
     ["/quiz", "Quiz"],
     ["/quiz/bank", "Question bank"],
@@ -26,33 +26,31 @@ test("main pages load after signing in", async ({ page }) => {
     ["/files", "Files"],
     ["/inbox", "Claude inbox"],
     ["/inbox/new", "New task for Claude"],
-    ["/questions", "Questions"],
-    ["/topics", "Topics"],
+    ["/questions", "Question log"],
     ["/subjects", "Subjects"],
     ["/data", "Data"],
     ["/insights", "Progress"],
-    ["/settings", "Settings"],
-    ["/settings?tab=study", "Settings"],
+    ["/settings", "Profile"],
+    ["/settings?tab=study", "Timer and goals"],
   ] as const) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: heading, exact: true, level: 1 })).toBeVisible();
   }
 });
 
-test("profile menu opens progress insights and settings", async ({ page, isMobile }) => {
+test("settings lists every section", async ({ page, isMobile }) => {
   await login(page);
-  await page.getByRole("button", { name: "Open profile menu" }).filter({ visible: true }).click();
-  const menu = page.getByRole("menu");
-  await expect(menu.getByText(ADMIN_EMAIL)).toBeVisible();
-  await expect(menu.getByRole("menuitem", { name: "Superadmin" })).toBeVisible();
-  await menu.getByRole("menuitem", { name: "Insights" }).click();
-  await expect(page.getByRole("heading", { name: "Progress", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Insights" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Open profile menu" }).filter({ visible: true }).click();
-  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+  await page.goto("/settings");
   await expect(page.getByLabel("Email")).toHaveValue(ADMIN_EMAIL);
+  const menu = page.getByRole("navigation", { name: "Settings" });
+  for (const label of ["Profile", "Appearance", "Security", "Timer and goals", "Subjects", "Data", "AI connections", "Superadmin", "Docs"]) {
+    await expect(menu.getByRole("link", { name: label, exact: true })).toHaveCount(1);
+  }
+  await menu.getByRole("link", { name: "Security" }).click();
+  await expect(page.getByRole("heading", { name: "Security", exact: true })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Security" })).toHaveAttribute("aria-current", "page");
+  await menu.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login/);
   test.info().annotations.push({ type: "viewport", description: isMobile ? "mobile" : "desktop" });
 });
 
@@ -83,18 +81,17 @@ test("health and docs are public, the API is not", async ({ request }) => {
 test("docs render without signing in", async ({ page }) => {
   await page.goto("/docs/mcp");
   await expect(page.getByRole("heading", { name: "AI assistants (MCP)" })).toBeVisible();
-  await expect(page.getByRole("cell", { name: "question_create" })).toBeVisible();
-  await expect(page.getByRole("cell", { name: "file_get_pages" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "question_create", exact: true })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "file_get_pages", exact: true })).toBeVisible();
 });
 
-test("phone navigation: bottom bar and More sheet", async ({ page, isMobile }) => {
+test("phone navigation: bottom bar and the rest behind it", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone only");
   await login(page);
-  const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
-  for (const label of ["Today", "Timer", "Calendar", "Quiz"]) await expect(nav.getByRole("link", { name: label })).toBeVisible();
-  await nav.getByRole("button", { name: "More" }).click();
-  const more = page.getByRole("navigation", { name: "More" });
-  for (const label of ["Tests", "Progress", "Files", "Claude inbox", "Question log", "Subjects & topics", "Data"]) await expect(more.getByRole("link", { name: label })).toBeVisible();
-  await more.getByRole("link", { name: "Tests" }).click();
+  const link = (name: string) => page.getByRole("link", { name, exact: true }).filter({ visible: true });
+  for (const label of ["Today", "Calendar", "Quiz", "Open the timer"]) await expect(link(label).or(page.getByRole("button", { name: label })).first()).toBeVisible();
+  await page.getByRole("button", { name: "More pages" }).click();
+  for (const label of ["Tests", "Progress", "Files", "Claude", "Settings"]) await expect(link(label).first()).toBeVisible();
+  await link("Tests").first().click();
   await expect(page.getByRole("heading", { name: "Tests", exact: true })).toBeVisible();
 });

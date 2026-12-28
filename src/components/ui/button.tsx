@@ -4,33 +4,33 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[background-color,color,transform] duration-150 outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-[550] whitespace-nowrap transition-[background-color,color,transform] duration-field-press outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:scale-97 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary),black_18%)]",
+        default: "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary)_92%,var(--primary-foreground))] on-hero:bg-field-on-accent on-hero:text-white on-hero:hover:bg-field-on-accent",
         outline:
-          "bg-secondary text-secondary-foreground hover:bg-foreground hover:text-background aria-expanded:bg-foreground aria-expanded:text-background",
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_92%,var(--foreground))] on-hero:bg-field-on-accent/12 on-hero:text-inherit on-hero:hover:bg-field-on-accent/16",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-foreground hover:text-background aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_92%,var(--foreground))] on-hero:bg-field-on-accent/12 on-hero:text-inherit on-hero:hover:bg-field-on-accent/16",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground on-hero:bg-field-on-accent/12 on-hero:text-inherit on-hero:hover:bg-field-on-accent/16",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "bg-destructive/10 text-destructive hover:bg-destructive/15 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         link: "text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:decoration-foreground",
       },
       size: {
         default:
-          "h-9 gap-1.5 px-3.5 pointer-coarse:h-10 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-full px-2 text-xs pointer-coarse:h-8 in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-full px-2.5 text-[0.8rem] pointer-coarse:h-10 in-data-[slot=button-group]:rounded-full has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-11 gap-2 px-5 text-base has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-9 pointer-coarse:size-11",
+          "h-10 gap-2 px-4 on-hero:h-11 on-hero:rounded-field-control on-hero:px-[18px] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        xs: "h-8 gap-1 rounded-md px-2.5 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-[34px] gap-1.5 rounded-md px-3 text-xs pointer-coarse:h-10 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-[46px] gap-2 rounded-field-control px-[18px] text-sm has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        icon: "size-10 on-hero:size-11 on-hero:rounded-field-control pointer-coarse:size-11",
         "icon-xs":
-          "size-6 rounded-full pointer-coarse:size-10 in-data-[slot=button-group]:rounded-full [&_svg:not([class*='size-'])]:size-3",
+          "size-8 rounded-md pointer-coarse:size-10 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
-          "size-7 rounded-full pointer-coarse:size-10 in-data-[slot=button-group]:rounded-full",
-        "icon-lg": "size-9 pointer-coarse:size-11",
+          "size-9 rounded-md pointer-coarse:size-10",
+        "icon-lg": "size-11 pointer-coarse:size-11",
       },
     },
     defaultVariants: {

@@ -43,7 +43,7 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
   const hasFilters = ["subject", "topic", "paper", "mistake", "min", "max", "sort"].some((k) => params.has(k));
 
   return (
-    <div className="mb-4 grid gap-3 rounded-2xl bg-card p-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mb-7 grid grid-cols-2 gap-x-3 gap-y-3.5 lg:grid-cols-3">
       <Field label="Subject">
         <Select
           value={subjectId ?? ANY}
@@ -108,7 +108,7 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
         </Select>
       </Field>
       <form onSubmit={applyRange} className="grid min-w-0 gap-1.5">
-        <Label className="text-xs text-muted-foreground">Score range (%)</Label>
+        <Label>Score range (%)</Label>
         <div className="flex items-center gap-1.5">
           <Input
             aria-label="Minimum score percent"
@@ -122,7 +122,7 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
             onChange={(e) => setMinScore(e.target.value)}
             onBlur={applyRange}
           />
-          <span className="text-muted-foreground">–</span>
+          <span className="text-muted-foreground">to</span>
           <Input
             aria-label="Maximum score percent"
             type="number"
@@ -171,7 +171,7 @@ export function QuestionFilters({ catalog }: { catalog: CatalogSubject[] }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid min-w-0 gap-1.5">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Label>{label}</Label>
       {children}
     </div>
   );

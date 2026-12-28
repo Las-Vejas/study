@@ -12,7 +12,7 @@ export function DeleteQuizButton({ quizId }: { quizId: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setOpen(true)}>
+      <Button variant="ghost" onClick={() => setOpen(true)}>
         Delete
       </Button>
       <ConfirmDialog

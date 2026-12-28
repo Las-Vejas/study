@@ -28,21 +28,17 @@ export function OfflineBanner() {
     window.addEventListener(QUEUE_EVENT, update);
     return () => window.removeEventListener(QUEUE_EVENT, update);
   }, []);
-  if (online) {
-    if (!pending) return null;
-    return (
-      <div role="status" className="sticky top-14 z-20 flex items-center gap-2 bg-muted px-4 py-2 text-sm md:top-0">
-        <CloudUploadIcon className="size-4" /> Syncing {pending} change{pending === 1 ? "" : "s"} made offline…
-      </div>
-    );
-  }
+  if (online && !pending) return null;
   return (
-    <div role="status" className="sticky top-14 z-20 flex items-start gap-2 bg-foreground px-4 py-2 text-sm text-background md:top-0">
-      <WifiOffIcon className="mt-0.5 size-4 shrink-0" />
+    <div
+      role="status"
+      className="arrive fixed inset-x-[22px] bottom-[calc(88px+env(safe-area-inset-bottom))] z-9 flex items-start gap-2.5 rounded-[20px] bg-field-raised px-4 py-3 text-field-ink shadow-field-float ring-1 ring-field-line md:right-auto md:bottom-7 md:left-7 md:max-w-[420px]"
+    >
+      {online ? <CloudUploadIcon className="mt-0.5 size-[18px] shrink-0" /> : <WifiOffIcon className="mt-0.5 size-[18px] shrink-0" />}
       <p>
-        You&apos;re offline. The timer keeps running, and new sessions, logged questions and quiz answers are saved on this device and sync
-        when you reconnect. The Claude inbox, uploads and admin need a connection.
-        {pending > 0 && ` ${pending} change${pending === 1 ? "" : "s"} waiting to sync.`}
+        {online
+          ? `Syncing ${pending} change${pending === 1 ? "" : "s"} made offline…`
+          : `You're offline. The timer, sessions, questions and quiz answers still work and sync later.${pending > 0 ? ` ${pending} change${pending === 1 ? "" : "s"} waiting.` : ""}`}
       </p>
     </div>
   );

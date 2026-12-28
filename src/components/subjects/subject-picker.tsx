@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PlusIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
+import { FrontScreen } from "@/components/front-screen";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -86,16 +87,8 @@ export function SubjectPicker({ firstName, presets }: { firstName: string; prese
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-6">
-      <div className="space-y-2 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon.svg" alt="" className="mx-auto size-10" />
-        <h1 className="text-2xl font-semibold tracking-tight">Welcome, {firstName}. What are you studying?</h1>
-        <p className="text-muted-foreground">
-          Pick your subjects to get started. You can add, rename or remove them later on Subjects &amp; topics.
-        </p>
-      </div>
-
+    <FrontScreen title={`Welcome, ${firstName}`} detail="Pick your subjects. You can change them later in Settings.">
+     <div className="grid gap-10">
       <Card>
         <CardHeader>
           <CardTitle>Cambridge A Level</CardTitle>
@@ -108,17 +101,17 @@ export function SubjectPicker({ firstName, presets }: { firstName: string; prese
               return (
                 <li key={p.key}>
                   <Label
-                    className={`flex h-full cursor-pointer items-start gap-3 border p-3 font-normal transition-colors hover:bg-muted/60 ${on ? "border-primary bg-primary/5" : ""}`}
+                    className={`flex h-full cursor-pointer items-start gap-3 rounded-xl bg-muted p-3 text-sm font-normal text-foreground transition-[background-color,box-shadow] ${on ? "bg-[color-mix(in_oklab,var(--primary)_16%,var(--field-sheet))] ring-2 ring-primary" : "hover:bg-secondary"}`}
                   >
                     <Checkbox checked={on} onCheckedChange={(v) => toggle(p.key, v === true)} aria-label={p.name} className="mt-0.5" />
                     <span className="min-w-0 space-y-0.5">
-                      <span className="flex items-center gap-2 font-medium">
+                      <span className="flex items-center gap-2 font-[550]">
                         <span className="size-2.5 shrink-0 rounded-full" style={{ background: p.colour }} />
                         <span className="truncate">{p.name}</span>
                       </span>
                       <span className="block text-xs text-muted-foreground">
                         {p.code}
-                        {p.topics > 0 && ` · ${p.topics} topics · ${p.papers} papers`}
+                        {p.topics > 0 && `, ${p.topics} topics, ${p.papers} papers`}
                       </span>
                     </span>
                   </Label>
@@ -170,10 +163,10 @@ export function SubjectPicker({ firstName, presets }: { firstName: string; prese
           {custom.length > 0 && (
             <ul className="flex flex-wrap gap-2" aria-label="Your own subjects">
               {custom.map((c) => (
-                <li key={c.name} className="flex items-center gap-2 border py-1 pr-1 pl-3 text-sm">
+                <li key={c.name} className="flex items-center gap-2 rounded-xl bg-muted py-1 pr-1 pl-3">
                   <span className="size-2.5 rounded-full" style={{ background: c.colour }} />
                   {c.name}
-                  {(c.level || c.code) && <span className="text-muted-foreground">{[c.level, c.code].filter(Boolean).join(" · ")}</span>}
+                  {(c.level || c.code) && <span className="text-muted-foreground">{[c.level, c.code].filter(Boolean).join(", ")}</span>}
                   <Button
                     variant="ghost"
                     size="icon-xs"
@@ -197,6 +190,7 @@ export function SubjectPicker({ firstName, presets }: { firstName: string; prese
           {total === 0 ? "Pick at least one subject" : `Continue with ${total} subject${total === 1 ? "" : "s"}`}
         </Button>
       </div>
-    </div>
+     </div>
+    </FrontScreen>
   );
 }

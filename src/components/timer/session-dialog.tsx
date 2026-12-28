@@ -103,7 +103,7 @@ export function SessionDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-xl">
         <form onSubmit={save} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>{session ? "Edit session" : "Add a study session"}</DialogTitle>

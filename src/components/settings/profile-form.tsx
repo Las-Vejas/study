@@ -37,7 +37,7 @@ export function ProfileForm({ initial }: { initial: Values }) {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <CardHeader>
-            <CardTitle>Profile</CardTitle>
+            <CardTitle>About you</CardTitle>
             <CardDescription>Your name, sign-in email and time zone.</CardDescription>
           </CardHeader>
           <CardContent className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -93,7 +93,7 @@ export function ProfileForm({ initial }: { initial: Values }) {
               )}
             />
           </CardContent>
-          <CardFooter className="mt-4 justify-end">
+          <CardFooter className="mt-6">
             <Button type="submit" disabled={form.formState.isSubmitting}>
               Save profile
             </Button>

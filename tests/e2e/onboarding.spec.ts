@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { login } from "./helpers";
+import { expectToday, login } from "./helpers";
 
 async function newUser(admin: Page, browser: Browser) {
   const email = `e2e-welcome-${Date.now()}@example.com`;
@@ -15,7 +15,7 @@ async function newUser(admin: Page, browser: Browser) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: /What are you studying/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Welcome, / })).toBeVisible();
   return { id, page, close: () => ctx.close() };
 }
 
@@ -33,7 +33,7 @@ test("a new user picks presets and their own subjects on first sign-in", async (
   await expect(welcome.getByRole("list", { name: "Your own subjects" })).toContainText("Art and Design");
 
   await welcome.getByRole("button", { name: "Continue with 3 subjects" }).click();
-  await expect(welcome.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  await expectToday(welcome);
 
   const subjects = await (await welcome.request.get("/api/subjects")).json();
   expect(subjects.map((s: { name: string }) => s.name).sort()).toEqual(["Art and Design", "Chemistry", "Physics"]);
@@ -42,7 +42,7 @@ test("a new user picks presets and their own subjects on first sign-in", async (
 
   // The picker only shows once.
   await welcome.goto("/welcome");
-  await expect(welcome.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  await expectToday(welcome);
 
   await user.close();
   expect((await page.request.delete(`/api/admin/users/${user.id}`)).ok()).toBeTruthy();
@@ -52,7 +52,7 @@ test("skipping the picker does not bring it back", async ({ page, browser }) => 
   await login(page);
   const user = await newUser(page, browser);
   await user.page.getByRole("button", { name: "Skip for now" }).click();
-  await expect(user.page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  await expectToday(user.page);
   await user.page.goto("/timer");
   await expect(user.page).toHaveURL(/\/timer$/);
   expect(await (await user.page.request.get("/api/subjects")).json()).toEqual([]);

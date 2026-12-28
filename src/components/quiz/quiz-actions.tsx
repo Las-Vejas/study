@@ -127,12 +127,13 @@ export function PracticeButtons() {
   );
 }
 
-export function StartQuizButton({ quizId, label = "Start" }: { quizId: string; label?: string }) {
+export function StartQuizButton({ quizId, label = "Start", variant, size }: { quizId: string; label?: string } & Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
     <Button
-      size="sm"
+      size={size}
+      variant={variant}
       disabled={busy}
       onClick={async () => {
         setBusy(true);

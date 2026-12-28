@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { SIDEBAR_COOKIE } from "@las-vejas/field/sheet";
 import { AppShell } from "@/components/app-shell";
 import { CatalogProvider } from "@/components/catalog-context";
 import { ClaudeStatusProvider } from "@/components/claude/claude-status";
@@ -24,13 +26,14 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   ]);
   // New accounts without subjects pick them first; once done or skipped, never again.
   if (!user.onboarded && catalog.length === 0) redirect("/welcome");
+  const sidebar = (await cookies()).get(SIDEBAR_COOKIE)?.value === "1";
   return (
     <UserProvider user={{ id: user.id, name: user.name, email: user.email, role: user.role, timeZone: user.timeZone }}>
       <CatalogProvider catalog={catalog}>
         <QuestionDialogProvider catalog={catalog}>
           <TimerProvider initial={timer} settings={settings}>
             <ClaudeStatusProvider connected={features.claudeConnected}>
-              <AppShell features={features}>{children}</AppShell>
+              <AppShell features={features} sidebar={sidebar}>{children}</AppShell>
             </ClaudeStatusProvider>
           </TimerProvider>
         </QuestionDialogProvider>

@@ -24,7 +24,7 @@ Tests appear in red. See [Tests and results](/docs/tests). Today shows a countdo
 
 ## Revision plans drafted by Claude
 
-1. In **Settings → Study → Availability**, set the times you're free each week. Claude only plans inside them.
+1. In **Settings → Timer and goals → Availability**, set the times you're free each week. Claude only plans inside them.
 2. Add your upcoming tests with the papers and topics they cover.
 3. Click **Plan with Claude** on the calendar and copy the prompt into Claude, or just ask: *"Plan my revision for my next test."*
 4. Claude reads your **planning context** (upcoming tests and what they cover, weakest topics, study time in the last 14 days, your availability and blocks already planned) and saves a **draft plan**.
@@ -34,4 +34,4 @@ Nothing is added to your calendar until you accept.
 
 ## Calendar feed (Apple / Google Calendar)
 
-In **Settings → Study → Calendar feed**, click **Turn on** to get a private, read-only link. In Apple Calendar use *File → New Calendar Subscription*; in Google Calendar use *Other calendars → From URL*. The link is shown once; **Make a new link** stops the old one from working. Anyone with the link can see your tests and blocks, so keep it private. Calendar apps refresh subscriptions on their own schedule (Google can take several hours).
+In **Settings → Timer and goals → Calendar feed**, click **Turn on** to get a private, read-only link. In Apple Calendar use *File → New Calendar Subscription*; in Google Calendar use *Other calendars → From URL*. The link is shown once; **Make a new link** stops the old one from working. Anyone with the link can see your tests and blocks, so keep it private. Calendar apps refresh subscriptions on their own schedule (Google can take several hours).

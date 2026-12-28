@@ -8,14 +8,17 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # ---- Dependencies (cached unless package files or the schema change) ----
 FROM base AS deps
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 # The schema is needed because `npm ci` runs `prisma generate` (postinstall).
 COPY prisma/schema.prisma ./prisma/schema.prisma
 # --include=dev: the build needs devDependencies (Tailwind loader, TypeScript, Prisma CLI,
 # esbuild). Hosts such as Orchard pass NODE_ENV=production into the build, which would
 # otherwise make npm skip them. Nothing from here reaches the runtime image except the
 # traced standalone output.
-RUN npm ci --include=dev --no-audit --no-fund
+# @las-vejas/field is a private GitHub package: the token is mounted for this step
+# only and never ends up in a layer.
+RUN --mount=type=secret,id=NODE_AUTH_TOKEN,env=NODE_AUTH_TOKEN \
+  npm ci --include=dev --no-audit --no-fund --//npm.pkg.github.com/:_authToken="$NODE_AUTH_TOKEN"
 
 # ---- Build the Next.js standalone server and the seed script ----
 FROM base AS builder

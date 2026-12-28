@@ -1,235 +1,150 @@
 import Link from "next/link";
-import { FlameIcon, PlusIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
+import { PlusIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
-import { TrendChart } from "@/components/insights/trend-chart";
+import { Bars, Line, MeterRows } from "@/components/graphs/charts";
+import { Count } from "@/components/graphs/count";
 import { NewQuestionButton } from "@/components/question-dialog";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+import { Section, Stat } from "@/components/section";
 import { MISTAKE_LABELS } from "@/lib/constants";
 import { formatPercent, scoreTone } from "@/lib/format";
-import { loadInsights } from "@/server/data";
-import type { QuestionSourceValue } from "@/lib/constants";
+import type { Insights, TopicChange } from "@/lib/insights";
 
-/** Trend, mistakes, command words, papers, stale and improving/slipping topics. */
-export async function InsightsSection({
-  user,
-  subjectId,
-  source,
-}: {
-  user: { id: string; timeZone: string };
-  subjectId: string | null;
-  source?: QuestionSourceValue | null;
-}) {
-  const insights = await loadInsights(user, subjectId, source ?? null);
+const weekLabel = (key: string) => new Date(`${key}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const questions = (n: number) => `${n} question${n === 1 ? "" : "s"}`;
 
+/** Mistakes, trend, command words, papers, stale and improving or slipping topics. */
+export function InsightsSection({ insights, subjectId }: { insights: Insights; subjectId: string | null }) {
+  if (insights.totalQuestions === 0)
+    return (
+      <EmptyState
+        title="Nothing to look at yet"
+        description="This fills in once you have logged a few questions."
+        action={
+          <NewQuestionButton defaults={subjectId ? { subjectId } : undefined}>
+            <PlusIcon /> Log a question
+          </NewQuestionButton>
+        }
+      />
+    );
+
+  const weeks = insights.weeklyTrend;
+  const axis = (i: number) => (i === 0 || i === weeks.length - 1 || i === Math.floor(weeks.length / 2) ? weekLabel(weeks[i].weekStart) : undefined);
   return (
-    <>
-      {insights.totalQuestions === 0 ? (
-        <EmptyState
-          title="Nothing to analyse yet"
-          description="Insights appear once you have logged a few questions."
-          action={
-            <NewQuestionButton defaults={subjectId ? { subjectId } : undefined}>
-              <PlusIcon /> Log a question
-            </NewQuestionButton>
-          }
+    <div className="grid gap-10 lg:grid-cols-2 lg:gap-x-14">
+      <Section title="Mistakes" note={`${insights.questionsWithoutMistake} of ${insights.totalQuestions} questions had none.`}>
+        {insights.mistakes.length === 0 ? (
+          <p className="text-muted-foreground">No mistakes recorded yet.</p>
+        ) : (
+          <MeterRows rows={insights.mistakes.map((m) => ({ key: m.type, label: MISTAKE_LABELS[m.type], percent: m.share, value: `${m.share}%` }))} />
+        )}
+      </Section>
+
+      <Section title="Getting better or worse" note="The last 4 weeks against before, for topics with 2 or more questions in each.">
+        {insights.improving.length + insights.slipping.length === 0 ? (
+          <p className="text-muted-foreground">Not enough history yet.</p>
+        ) : (
+          <div className="rows">
+            {insights.improving.map((t) => (
+              <ChangeRow key={t.topicId} up {...t} />
+            ))}
+            {insights.slipping.map((t) => (
+              <ChangeRow key={t.topicId} up={false} {...t} />
+            ))}
+          </div>
+        )}
+      </Section>
+
+      <Section title="Average score" note="Each week, for the last 12.">
+        <Line
+          label="Average score per week"
+          empty="Log questions in two different weeks to see a line."
+          data={weeks.map((w, i) => ({
+            v: w.averagePercent,
+            label: axis(i),
+            tip: `Week of ${weekLabel(w.weekStart)}: ${w.averagePercent === null ? "no questions" : `${Math.round(w.averagePercent)}%`}`,
+          }))}
         />
-      ) : (
-        <div className="grid gap-6">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Card>
-              <CardHeader>
-                <CardDescription>Current streak</CardDescription>
-                <CardTitle className="flex items-center gap-2 figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)]">
-                  {insights.streak.current}
-                  <span className="text-base font-normal text-muted-foreground">day{insights.streak.current === 1 ? "" : "s"}</span>
-                  {insights.streak.current >= 3 && <FlameIcon className="size-6 text-primary-text" aria-label="On a streak" />}
-                </CardTitle>
-                <p className="text-xs text-muted-foreground">Days in a row with at least one question</p>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardDescription>Longest streak</CardDescription>
-                <CardTitle className="figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)]">{insights.streak.longest}</CardTitle>
-                <p className="text-xs text-muted-foreground">days</p>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardDescription>Active days</CardDescription>
-                <CardTitle className="figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)]">{insights.streak.activeDaysLast30}</CardTitle>
-                <p className="text-xs text-muted-foreground">in the last 30 days</p>
-              </CardHeader>
-            </Card>
-          </div>
+      </Section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Last 12 weeks</CardTitle>
-              <CardDescription>Weeks start on Monday in your time zone.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <TrendChart data={insights.weeklyTrend} />
-            </CardContent>
-          </Card>
+      <Section title="Questions logged" note="Each week, for the last 12.">
+        <Bars
+          label="Questions logged per week"
+          height={160}
+          data={weeks.map((w, i) => ({ v: w.questions, label: axis(i), tip: `Week of ${weekLabel(w.weekStart)}: ${questions(w.questions)}` }))}
+        />
+      </Section>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Mistakes</CardTitle>
-                <CardDescription>
-                  {insights.questionsWithoutMistake} of {insights.totalQuestions} questions had no mistake recorded.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {insights.mistakes.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No mistakes recorded yet.</p>
-                ) : (
-                  <ul className="space-y-3">
-                    {insights.mistakes.map((m) => (
-                      <li key={m.type} className="grid gap-1.5">
-                        <div className="flex justify-between text-sm">
-                          <span>{MISTAKE_LABELS[m.type]}</span>
-                          <span className="text-muted-foreground tabular-nums">
-                            {m.count} · {m.share}%
-                          </span>
-                        </div>
-                        <Progress value={m.share} aria-label={`${MISTAKE_LABELS[m.type]} share`} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
+      <Section title="Command words" note="Average by the instruction in the question.">
+        {insights.commandWords.length === 0 ? (
+          <p className="text-muted-foreground">Add a command word when you log questions to see this.</p>
+        ) : (
+          <Scores rows={insights.commandWords.map((c) => ({ key: c.word, label: c.word, pct: c.averagePercent }))} />
+        )}
+      </Section>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Command words</CardTitle>
-                <CardDescription>Average score by the instruction in the question.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {insights.commandWords.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Add a command word when you log questions to see this.</p>
-                ) : (
-                  <ScoreList rows={insights.commandWords.map((c) => ({ key: c.word, label: c.word, questions: c.questions, pct: c.averagePercent }))} />
-                )}
-              </CardContent>
-            </Card>
+      <Section title="Papers" note="Average by paper.">
+        {insights.papers.length === 0 ? (
+          <p className="text-muted-foreground">Choose a paper when you log questions to see this.</p>
+        ) : (
+          <Scores rows={insights.papers.map((p) => ({ key: p.paperId, label: p.code, pct: p.averagePercent }))} />
+        )}
+      </Section>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Papers</CardTitle>
-                <CardDescription>Average score by paper.</CardDescription>
-              </CardHeader>
-              <CardContent>
-                {insights.papers.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Choose a paper when you log questions to see this.</p>
-                ) : (
-                  <ScoreList rows={insights.papers.map((p) => ({ key: p.paperId, label: p.code, questions: p.questions, pct: p.averagePercent }))} />
-                )}
-              </CardContent>
-            </Card>
+      <Section
+        title="Time to revisit"
+        note={`Practised, but not for 3 weeks or more.${insights.neverPractised > 0 ? ` ${insights.neverPractised} have never been practised.` : ""}`}
+      >
+        {insights.staleTopics.length === 0 ? (
+          <p className="text-muted-foreground">Everything you have practised is recent.</p>
+        ) : (
+          <ul className="rows">
+            {insights.staleTopics.slice(0, 10).map((t) => (
+              <li key={t.topicId} className="flex items-center justify-between gap-3 py-2.5">
+                <Link href={`/topics/${t.topicId}`} className="truncate font-[550] hover:underline">
+                  {t.number}. {t.name}
+                </Link>
+                <span className="shrink-0 text-xs text-muted-foreground">{t.daysAgo} days ago</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Getting better or worse</CardTitle>
-                <CardDescription>Last 4 weeks compared with before (topics with 2+ questions in each).</CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-4">
-                {insights.improving.length === 0 && insights.slipping.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Not enough history yet.</p>
-                ) : (
-                  <>
-                    {insights.improving.map((t) => (
-                      <ChangeRow key={t.topicId} up {...t} />
-                    ))}
-                    {insights.slipping.map((t) => (
-                      <ChangeRow key={t.topicId} up={false} {...t} />
-                    ))}
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Time to revisit</CardTitle>
-              <CardDescription>
-                Topics you have practised but not for 3 weeks or more.
-                {insights.neverPractised > 0 && ` ${insights.neverPractised} topic(s) have never been practised.`}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {insights.staleTopics.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Everything you have practised is recent. Nice.</p>
-              ) : (
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {insights.staleTopics.slice(0, 10).map((t) => (
-                    <li key={t.topicId} className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2 text-sm">
-                      <Link href={`/topics/${t.topicId}`} className="truncate hover:underline">
-                        {t.number}. {t.name}
-                      </Link>
-                      <span className="shrink-0 text-xs text-muted-foreground">{t.daysAgo} days ago</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+      <Section title="Days in a row" note="Days with at least one question logged.">
+        <div className="grid grid-cols-3 gap-4">
+          <Stat label="Now">
+            <Count value={insights.streak.current} />
+          </Stat>
+          <Stat label="Longest">
+            <Count value={insights.streak.longest} />
+          </Stat>
+          <Stat label="Last 30 days">
+            <Count value={insights.streak.activeDaysLast30} />
+          </Stat>
         </div>
-      )}
-    </>
+      </Section>
+    </div>
   );
 }
 
-function ScoreList({ rows }: { rows: { key: string; label: string; questions: number; pct: number | null }[] }) {
+function Scores({ rows }: { rows: { key: string; label: string; pct: number | null }[] }) {
   return (
-    <ul className="space-y-3">
-      {rows.map((r) => (
-        <li key={r.key} className="grid gap-1.5">
-          <div className="flex justify-between text-sm">
-            <span>{r.label}</span>
-            <span className="tabular-nums">
-              <span className={`font-medium ${scoreTone(r.pct)}`}>{formatPercent(r.pct)}</span>
-              <span className="text-muted-foreground"> · {r.questions}</span>
-            </span>
-          </div>
-          <Progress value={r.pct ?? 0} aria-label={`${r.label} average`} />
-        </li>
-      ))}
-    </ul>
+    <MeterRows
+      rows={rows.map((r) => ({ key: r.key, label: r.label, percent: r.pct ?? 0, value: <span className={scoreTone(r.pct)}>{formatPercent(r.pct)}</span> }))}
+    />
   );
 }
 
-function ChangeRow({
-  up,
-  topicId,
-  number,
-  name,
-  earlierPercent,
-  recentPercent,
-  change,
-}: {
-  up: boolean;
-  topicId: string;
-  number: number;
-  name: string;
-  earlierPercent: number;
-  recentPercent: number;
-  change: number;
-}) {
+function ChangeRow({ up, topicId, number, name, earlierPercent, recentPercent }: { up: boolean } & TopicChange) {
   const Icon = up ? TrendingUpIcon : TrendingDownIcon;
   return (
-    <div className="flex items-center gap-3 text-sm">
-      <Icon className={`size-4 shrink-0 ${up ? "text-positive" : "text-primary-text"}`} aria-label={up ? "Improving" : "Slipping"} />
-      <Link href={`/topics/${topicId}`} className="min-w-0 flex-1 truncate hover:underline">
+    <div className="flex items-center gap-3 py-2.5">
+      <Icon className={`shrink-0 ${up ? "text-positive" : "text-destructive"}`} aria-label={up ? "Improving" : "Slipping"} />
+      <Link href={`/topics/${topicId}`} className="min-w-0 flex-1 truncate font-[550] hover:underline">
         {number}. {name}
       </Link>
-      <span className="shrink-0 text-muted-foreground tabular-nums">
-        {Math.round(earlierPercent)}% → {Math.round(recentPercent)}% ({change > 0 ? "+" : ""}
-        {Math.round(change)})
+      <span className="shrink-0 text-xs text-muted-foreground">
+        {Math.round(earlierPercent)}% to {Math.round(recentPercent)}%
       </span>
     </div>
   );

@@ -33,15 +33,15 @@ export function DocsNav() {
         </Select>
       </div>
       {/* Desktop: a list on the left */}
-      <nav aria-label="Docs" className="sticky top-20 hidden w-56 shrink-0 self-start md:block">
-        <ul className="space-y-0.5">
+      <nav aria-label="Docs" className="sticky top-6 hidden w-56 shrink-0 self-start md:block">
+        <ul className="grid gap-0.5">
           {DOCS.map((d) => (
             <li key={d.slug}>
               <Link
                 href={hrefFor(d.slug)}
                 className={cn(
-                  "block rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground",
-                  d.slug === current.slug && "bg-primary/10 font-medium text-primary-text hover:bg-primary/10 hover:text-primary-text",
+                  "flex h-10 items-center rounded-xl px-3 font-[550] hover:bg-muted",
+                  d.slug === current.slug && "bg-muted",
                 )}
               >
                 {d.title}
@@ -49,8 +49,8 @@ export function DocsNav() {
             </li>
           ))}
         </ul>
-        <div className="mt-6 space-y-1 pt-4 px-3 text-xs text-muted-foreground">
-          <p className="font-medium text-foreground">For AI agents</p>
+        <div className="mt-4 grid gap-1.5 border-t border-field-line px-3 pt-4 text-muted-foreground">
+          <p className="text-xs">For AI agents</p>
           <a className="block hover:text-foreground" href="/llms.txt">
             /llms.txt
           </a>

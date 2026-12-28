@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageHeader } from "@/components/page-header";
 import { QuizTaker } from "@/components/quiz/quiz-taker";
 import { ApiError } from "@/server/api";
 import { requireUser } from "@/server/auth";
@@ -15,10 +14,5 @@ export default async function AttemptPage({ params }: PageProps<"/quiz/attempt/[
     if (err instanceof ApiError && err.status === 404) notFound();
     throw err;
   });
-  return (
-    <>
-      <PageHeader title={attempt.quiz.title} />
-      <QuizTaker initial={JSON.parse(JSON.stringify(attempt))} />
-    </>
-  );
+  return <QuizTaker initial={JSON.parse(JSON.stringify(attempt))} />;
 }

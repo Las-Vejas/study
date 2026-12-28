@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { GoalCards } from "@/components/goal-card";
-import { PageHeader } from "@/components/page-header";
+import { GoalSummary } from "@/components/goal-summary";
 import { SessionsList } from "@/components/timer/sessions-list";
-import { TimerPanel, type BlockOption } from "@/components/timer/timer-panel";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TimerScreen, type BlockOption } from "@/components/timer/timer-screen";
 import { startOfDay } from "@/lib/study";
 import { requireUser } from "@/server/auth";
 import { listSessions } from "@/server/services/sessions";
@@ -23,21 +21,17 @@ export default async function TimerPage({ searchParams }: PageProps<"/timer">) {
     todayBlockOptions(user),
   ]);
   return (
-    <>
-      <PageHeader title="Timer" description="Pomodoro, stopwatch or countdown. Breaks and pauses don't count as study time." />
-      <TimerPanel settings={settings} blocks={blocks as BlockOption[]} initialBlockId={typeof block === "string" ? block : null} />
-      <div className="mt-6">
-        <GoalCards progress={today} />
-      </div>
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle>Today&apos;s sessions</CardTitle>
-          <CardDescription>Edit a session, or add time you studied without the timer.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SessionsList sessions={JSON.parse(JSON.stringify(sessions))} emptyText="Nothing logged today yet." />
-        </CardContent>
-      </Card>
-    </>
+    <TimerScreen
+      settings={settings}
+      blocks={blocks as BlockOption[]}
+      initialBlockId={typeof block === "string" ? block : null}
+      aside={
+        <div className="max-md:mt-10">
+          <GoalSummary progress={today} />
+        </div>
+      }
+    >
+      <SessionsList title="Today's sessions" sessions={JSON.parse(JSON.stringify(sessions))} emptyText="Nothing logged today yet." />
+    </TimerScreen>
   );
 }

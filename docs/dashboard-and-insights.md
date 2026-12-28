@@ -1,6 +1,6 @@
 # Progress and insights
 
-**Progress** has four views: **Topic mastery**, **Tests**, **Insights** and **Study time**. All numbers use **your own time zone** (Settings → Profile).
+**Progress** has four views: **Topics**, **Tests**, **Study time** and **Mistakes**. All numbers use **your own time zone** (Settings → Profile).
 
 Topic mastery and Insights can be filtered by **source**: past papers, tests or quizzes (or all). Question logs from the [question log](/docs/logging-questions) are past papers; questions of a test (logged by hand or marked by Claude) are tests; finished quiz questions are quizzes.
 
@@ -12,7 +12,7 @@ Colours: red below 50%, amber from 50% to 69%, green from 70%.
 
 ## Topic mastery
 
-Choose **All subjects** or one subject with the switcher at the top. (This was the dashboard before Today existed.)
+Choose **All subjects** or one subject with the switcher at the top. The four numbers at the top open the four views.
 
 | Item | Meaning |
 | --- | --- |
@@ -25,14 +25,14 @@ Choose **All subjects** or one subject with the switcher at the top. (This was t
 
 ## Insights
 
-**Progress → Insights** (the old `/insights` link still works). It can be filtered by subject and source. Today's study streak (sessions or questions) is on Today and the Timer page; the streak here counts logged questions only.
+**Progress → Mistakes** (the old `/insights` link still works). It can be filtered by subject and source. Today's study streak (sessions or questions) is on Today and the Timer page; the streak here counts logged questions only.
 
 | Section | How it is worked out |
 | --- | --- |
 | Current streak | Days in a row with at least one question. A streak is still alive if your last question was yesterday |
 | Longest streak | Longest run of consecutive days ever |
 | Active days | Days with at least one question in the last 30 days |
-| Last 12 weeks | Average score per week (line) and questions per week (bars). Weeks start on Monday |
+| Average score, Questions logged | Each week for the last 12: a line and bars. Weeks start on Monday |
 | Mistakes | Count and share of each mistake type, not counting "None" |
 | Command words | Average score per command word (case is ignored) |
 | Papers | Average score per paper |

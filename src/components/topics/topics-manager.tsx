@@ -97,28 +97,23 @@ export function TopicsManager({ subjectId, topics }: { subjectId: string; topics
         <EmptyState
           title="No topics yet"
           description="Add the syllabus topics for this subject, then log questions against them."
-          action={
-            <Button onClick={openNew}>
-              <PlusIcon /> Add the first topic
-            </Button>
-          }
         />
       ) : (
-        <div className="rounded-2xl bg-card">
+        <div className="min-w-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-12 pl-4">#</TableHead>
+                <TableHead className="w-12">#</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead className="hidden sm:table-cell">Level</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Questions</TableHead>
-                <TableHead className="pr-4 text-right">Actions</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {topics.map((t, i) => (
                 <TableRow key={t.id}>
-                  <TableCell className="pl-4 text-muted-foreground tabular-nums">{t.number}</TableCell>
+                  <TableCell className="text-muted-foreground">{t.number}</TableCell>
                   <TableCell className="whitespace-normal">
                     <Link href={`/topics/${t.id}`} className="hover:underline">
                       {t.name}
@@ -127,8 +122,8 @@ export function TopicsManager({ subjectId, topics }: { subjectId: string; topics
                   <TableCell className="hidden sm:table-cell">
                     {t.level ? <Badge variant="outline">{t.level}</Badge> : null}
                   </TableCell>
-                  <TableCell className="hidden text-right tabular-nums sm:table-cell">{t._count.questions}</TableCell>
-                  <TableCell className="pr-4">
+                  <TableCell className="hidden text-right sm:table-cell">{t._count.questions}</TableCell>
+                  <TableCell>
                     <div className="flex justify-end gap-0.5">
                       <Button variant="ghost" size="icon-sm" aria-label="Move up" disabled={busy || i === 0} onClick={() => move(i, -1)}>
                         <ArrowUpIcon />

@@ -29,7 +29,7 @@ If the LaTeX has a mistake, it shows in red instead of breaking the question.
 
 ### Graphs
 
-A code block with the language `graph` holds a small JSON description, and the app draws it with axes, ticks, a grid and a legend in your theme and accent colours. Every field is optional except that a graph needs at least one of `functions`, `series` or `points`.
+A code block with the language `graph` holds a small JSON description, and the app draws it with axes, ticks, a grid and a legend in the app's colours. Every field is optional except that a graph needs at least one of `functions`, `series` or `points`.
 
 ````
 ```graph

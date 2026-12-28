@@ -140,7 +140,7 @@ export function QuizGraph({ source }: { source: string }) {
 
   return (
     <figure className="my-3 first:mt-0 last:mb-0">
-      {spec.title && <figcaption className="mb-1 text-[0.9em] font-semibold">{spec.title}</figcaption>}
+      {spec.title && <figcaption className="mb-1 text-[0.9em] font-[550]">{spec.title}</figcaption>}
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full max-w-[640px] rounded-xl bg-muted/50" role="img" aria-label={label || "Graph"} fontSize={13}>
         <defs>
           <clipPath id={clipId}>
@@ -265,8 +265,8 @@ export function QuizDrawing({ svg, alt }: { svg: string; alt?: string }) {
 
 export function FigureError({ kind, error, source }: { kind: string; error: string; source: string }) {
   return (
-    <div className="my-3 rounded-xl bg-[color-mix(in_srgb,var(--destructive)_12%,var(--card))] p-3 text-[0.85em]" role="note">
-      <p className="font-semibold">This {kind} could not be drawn</p>
+    <div className="my-3 rounded-xl bg-[color-mix(in_oklab,var(--destructive)_12%,var(--field-sheet))] p-3 text-[0.85em]" role="note">
+      <p className="font-[550]">This {kind} could not be drawn</p>
       <p className="mt-1 text-muted-foreground">{error}</p>
       <details className="mt-2">
         <summary className="-my-2 cursor-pointer rounded-md py-2 text-muted-foreground focus-visible:outline-2">Show source</summary>

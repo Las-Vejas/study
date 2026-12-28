@@ -1,6 +1,8 @@
 # Your account
 
-Open the **profile card** at the bottom of the sidebar (on a phone, tap your initials at the top right). The menu has Insights (now part of Progress), Settings, AI connections, Docs, Superadmin (superadmins only), the theme and Sign out.
+Open **Settings** with the gear at the top right (on a phone, **•••** in the bottom bar, then Settings). Its menu has Profile, Appearance, Security, Timer and goals, Subjects, Data, AI connections, Superadmin (superadmins only), Docs and Sign out.
+
+**Appearance** switches between light, dark and your device's setting. It is saved on this device.
 
 ## Profile
 
@@ -8,7 +10,7 @@ Open the **profile card** at the bottom of the sidebar (on a phone, tap your ini
 
 ## Study settings
 
-**Settings → Study**: timer lengths and auto-start, the chime, your **daily goal**, your weekly **availability** (when Claude may plan revision), the private **calendar feed** link, and your **storage** use.
+**Settings → Timer and goals**: timer lengths and auto-start, the chime, your **daily goal**, your weekly **availability** (when Claude may plan revision), the private **calendar feed** link, and your **storage** use.
 
 ## Password
 

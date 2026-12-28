@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { MoreHorizontalIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { Avatar } from "@/components/profile-menu";
+import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -78,15 +78,15 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
           <PlusIcon /> Add user
         </Button>
       </div>
-      <div className="rounded-2xl bg-card">
+      <div className="min-w-0">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">User</TableHead>
+              <TableHead>User</TableHead>
               <TableHead className="hidden sm:table-cell">Role</TableHead>
               <TableHead className="hidden text-right md:table-cell">Questions</TableHead>
               <TableHead className="hidden lg:table-cell">Last sign-in</TableHead>
-              <TableHead className="pr-4 text-right">
+              <TableHead className="text-right">
                 <span className="sr-only">Actions</span>
               </TableHead>
             </TableRow>
@@ -94,11 +94,11 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
           <TableBody>
             {users.map((u) => (
               <TableRow key={u.id} className={u.disabled ? "opacity-60" : undefined}>
-                <TableCell className="pl-4">
+                <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar name={u.name} />
                     <div className="min-w-0">
-                      <p className="flex items-center gap-2 font-medium">
+                      <p className="flex items-center gap-2 font-[550]">
                         <span className="truncate">{u.name}</span>
                         {u.id === me.id && <Badge variant="outline">You</Badge>}
                         {u.disabled && <Badge variant="destructive">Disabled</Badge>}
@@ -109,18 +109,18 @@ export function UsersTable({ users }: { users: AdminUserRow[] }) {
                   </div>
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
-                  <Badge variant={u.role === "SUPERADMIN" ? "default" : "secondary"}>
+                  <Badge variant={u.role === "SUPERADMIN" ? "accent" : "outline"}>
                     {u.role === "SUPERADMIN" ? "Superadmin" : "User"}
                   </Badge>
                 </TableCell>
-                <TableCell className="hidden text-right tabular-nums md:table-cell">
+                <TableCell className="hidden text-right md:table-cell">
                   {u.questions}
                   <span className="block text-xs text-muted-foreground">{u.subjects} subjects</span>
                 </TableCell>
                 <TableCell className="hidden text-muted-foreground lg:table-cell">
                   {u.lastLoginAt ? formatDateTime(u.lastLoginAt, me.timeZone) : "Never"}
                 </TableCell>
-                <TableCell className="pr-4 text-right">
+                <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${u.email}`}>

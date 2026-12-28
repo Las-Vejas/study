@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { Screen } from "@/components/screen";
 import { PlusIcon } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
-import { PageHeader } from "@/components/page-header";
 import { NewQuestionButton } from "@/components/question-dialog";
 import { QuestionFilters } from "@/components/questions/question-filters";
 import { QuestionsTable } from "@/components/questions/questions-table";
@@ -28,15 +28,15 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
   const filtered = Object.values(filters).some((v) => v !== undefined);
 
   return (
-    <>
-      <PageHeader
-        title="Questions"
-        description={`${questions.length} question${questions.length === 1 ? "" : "s"}${filtered ? " match your filters" : " logged"}.`}
-      >
+    <Screen
+      title="Question log"
+      detail={`${questions.length} question${questions.length === 1 ? "" : "s"}${filtered ? " match your filters" : " logged"}`}
+      actions={
         <NewQuestionButton defaults={filters.subjectId ? { subjectId: filters.subjectId, topicId: filters.topicId } : undefined}>
           <PlusIcon /> New question
         </NewQuestionButton>
-      </PageHeader>
+      }
+    >
       <QuestionFilters catalog={catalog} />
       {questions.length === 0 ? (
         <EmptyState
@@ -53,6 +53,6 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
       ) : (
         <QuestionsTable questions={questions} showSubject={!filters.subjectId} />
       )}
-    </>
+    </Screen>
   );
 }

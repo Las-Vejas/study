@@ -12,9 +12,5 @@ export default async function WelcomePage() {
   const user = await requireUser();
   const [subjects, presets] = await Promise.all([listSubjects(user.id), listSubjectPresets()]);
   if (user.onboarded || subjects.length > 0) redirect("/");
-  return (
-    <div className="min-h-dvh bg-muted/40 px-4 py-10 sm:py-16">
-      <SubjectPicker firstName={user.name.split(" ")[0]} presets={presets} />
-    </div>
-  );
+  return <SubjectPicker firstName={user.name.split(" ")[0]} presets={presets} />;
 }

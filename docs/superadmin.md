@@ -1,6 +1,6 @@
 # Superadmin
 
-Superadmins manage accounts and watch the app. Open the profile card, then **Superadmin** (the item only appears for superadmins; anyone else gets "page not found" at `/admin`).
+Superadmins manage accounts and watch the app. Open **Settings → Superadmin** (the item only appears for superadmins; anyone else gets "page not found" at `/admin`).
 
 ## The first superadmin
 
@@ -12,8 +12,8 @@ The password is only set when the account is first created. To get back in after
 
 | Section | Shows |
 | --- | --- |
-| Users | Total accounts, how many can sign in, how many are superadmins |
-| Questions logged | All users, with this week's count and subject and topic totals |
+| Users | Total accounts and how many can sign in |
+| Questions this week | All users, with subject and topic totals. The total is under the page title |
 | Active sessions | Sessions seen in the last 7 days |
 | Failed sign-ins | Last 24 hours; red at 10 or more |
 | Questions per day | All users, last 30 days, in your time zone |

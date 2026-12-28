@@ -16,10 +16,10 @@ const blockComponents: Components = {
   p: ({ children }) => <p className="my-2 first:mt-0 last:mb-0">{children}</p>,
   ul: ({ children }) => <ul className="my-2 list-disc space-y-1 pl-5 first:mt-0 last:mb-0">{children}</ul>,
   ol: ({ children }) => <ol className="my-2 list-decimal space-y-1 pl-5 first:mt-0 last:mb-0">{children}</ol>,
-  h1: ({ children }) => <p className="my-2 text-[1.15em] font-semibold first:mt-0">{children}</p>,
-  h2: ({ children }) => <p className="my-2 text-[1.1em] font-semibold first:mt-0">{children}</p>,
-  h3: ({ children }) => <p className="my-2 font-semibold first:mt-0">{children}</p>,
-  h4: ({ children }) => <p className="my-2 font-semibold first:mt-0">{children}</p>,
+  h1: ({ children }) => <p className="my-2 text-[1.15em] font-[550] first:mt-0">{children}</p>,
+  h2: ({ children }) => <p className="my-2 text-[1.1em] font-[550] first:mt-0">{children}</p>,
+  h3: ({ children }) => <p className="my-2 font-[550] first:mt-0">{children}</p>,
+  h4: ({ children }) => <p className="my-2 font-[550] first:mt-0">{children}</p>,
   blockquote: ({ children }) => <blockquote className="my-2 rounded-lg bg-muted/60 px-3 py-2 text-muted-foreground">{children}</blockquote>,
   // ```graph and ```svg blocks become figures; other code blocks stay code.
   pre: ({ node, children }) => {
@@ -42,7 +42,7 @@ const blockComponents: Components = {
       <table className="w-full text-[0.9em]">{children}</table>
     </div>
   ),
-  th: ({ children }) => <th className="border-b px-2 py-1.5 text-left font-semibold">{children}</th>,
+  th: ({ children }) => <th className="border-b px-2 py-1.5 text-left font-[550]">{children}</th>,
   td: ({ children }) => <td className="border-b px-2 py-1.5 align-top">{children}</td>,
   hr: () => <hr className="my-3" />,
   a: ({ href, children }) => (
@@ -73,7 +73,7 @@ export function QuizMarkdown({ children, inline = false, className }: { children
   return (
     <Wrapper
       className={cn(
-        "min-w-0 break-words [&_.katex-display]:my-2 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_strong]:font-semibold",
+        "min-w-0 break-words [&_.katex-display]:my-2 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_strong]:font-[550]",
         "[&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.88em]",
         inline && "block",
         className,

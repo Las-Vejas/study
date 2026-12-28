@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { Screen } from "@/components/screen";
+import { Section } from "@/components/section";
 import { ArchiveIcon } from "lucide-react";
 import { FileList } from "@/components/files/file-list";
 import { UploadButton } from "@/components/files/upload-button";
 import { FilterLinks } from "@/components/filter-links";
-import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { FILE_ROLE_LABELS, FILE_ROLES } from "@/lib/schemas/files";
 import { formatBytes } from "@/lib/upload-client";
@@ -22,46 +22,45 @@ export default async function FilesPage({ searchParams }: PageProps<"/files">) {
   const configured = !!storageConfig();
   const [files, usage] = configured ? await Promise.all([listFiles(user.id, { role }), getStorageUsage(user.id)]) : [[], null];
   return (
-    <>
-      <PageHeader title="Files" description="Past papers, mark schemes and photos of your answers. Recently opened files stay available offline.">
-        <Button asChild variant="outline">
-          <a href="/api/backup" download>
-            <ArchiveIcon /> Full backup
-          </a>
-        </Button>
-        {configured && <UploadButton />}
-      </PageHeader>
+    <Screen
+      title="Files"
+      detail={files.length ? `${files.length} file${files.length === 1 ? "" : "s"}${role ? `, ${FILE_ROLE_LABELS[role].toLowerCase()}` : ""}` : "Past papers, mark schemes and your answers"}
+      actions={configured && <UploadButton />}
+      aside={
+        <Section title="Storage" className="max-md:mt-10">
+          {usage && (
+            <>
+              <Progress value={usage.percent} aria-label="Storage used" />
+              <p className="mt-2 text-muted-foreground">
+                {formatBytes(usage.usedBytes)} of {formatBytes(usage.quotaBytes)} used, up to {formatBytes(usage.maxFileBytes)} per file.
+              </p>
+            </>
+          )}
+          <p className="mt-2 text-muted-foreground">Files you opened recently stay available offline.</p>
+          <Button asChild variant="outline" className="mt-4">
+            <a href="/api/backup" download>
+              <ArchiveIcon /> Full backup
+            </a>
+          </Button>
+        </Section>
+      }
+    >
       {!configured ? (
-        <Card>
-          <CardContent className="text-sm text-muted-foreground">File storage is not set up on this server. An administrator needs to set the S3_* environment variables.</CardContent>
-        </Card>
+        <p className="text-muted-foreground">File storage is not set up on this server. An administrator needs to set the S3_* environment variables.</p>
       ) : (
-        <Card>
-          <CardContent className="grid gap-4">
-            {usage && (
-              <div>
-                <div className="mb-1 flex justify-between text-xs text-muted-foreground">
-                  <span>
-                    {formatBytes(usage.usedBytes)} of {formatBytes(usage.quotaBytes)} used
-                  </span>
-                  <span>Up to {formatBytes(usage.maxFileBytes)} per file</span>
-                </div>
-                <Progress value={usage.percent} aria-label="Storage used" />
-              </div>
-            )}
-            <FilterLinks
-              label="Filter by role"
-              items={[undefined, ...FILE_ROLES].map((r) => ({
-                key: r ?? "all",
-                href: r ? `/files?role=${r}` : "/files",
-                label: r ? FILE_ROLE_LABELS[r] : "All",
-                active: role === r,
-              }))}
-            />
-            <FileList files={files} timeZone={user.timeZone} empty="No files yet. Upload a past paper or a photo of your answers." />
-          </CardContent>
-        </Card>
+        <div className="grid gap-3">
+          <FilterLinks
+            label="Filter by role"
+            items={[undefined, ...FILE_ROLES].map((r) => ({
+              key: r ?? "all",
+              href: r ? `/files?role=${r}` : "/files",
+              label: r ? FILE_ROLE_LABELS[r] : "All",
+              active: role === r,
+            }))}
+          />
+          <FileList files={files} timeZone={user.timeZone} empty="No files yet. Upload a past paper or a photo of your answers." />
+        </div>
       )}
-    </>
+    </Screen>
   );
 }

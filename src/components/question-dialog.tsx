@@ -274,7 +274,7 @@ function QuestionForm({
                   <SelectItem value={NO_PAPER}>No paper</SelectItem>
                   {subject?.papers.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.code} · {p.name}
+                      {p.code}, {p.name}
                     </SelectItem>
                   ))}
                 </SelectContent>

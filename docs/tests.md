@@ -27,4 +27,4 @@ Attach the question paper, mark scheme and your answers to the test (**Upload** 
 
 ## Progress
 
-**Progress → Tests** shows each subject's test percentage over time. Choose a subject to see its **target** as a dashed line; set the target grade and percentage on the Subjects page. **Study time against results** shows how long you studied each subject in the 14 days before each test.
+**Progress → Tests** shows each subject's test percentage over time. Choose a subject to see its **target** as a dashed line; set the target grade and percentage on the Subjects page. **Study time before each test** shows how long you studied each subject in the 14 days before each test.

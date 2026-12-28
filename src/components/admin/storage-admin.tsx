@@ -52,11 +52,11 @@ export function StorageAdmin({ data }: { data: StorageOverview }) {
       <CardHeader>
         <CardTitle>Storage</CardTitle>
         <CardDescription>
-          {formatBytes(data.totalBytes)} in {data.totalFiles} file{data.totalFiles === 1 ? "" : "s"} ·{" "}
+          {formatBytes(data.totalBytes)} in {data.totalFiles} file{data.totalFiles === 1 ? "" : "s"}{" "}
           {!h.configured ? (
             <Badge variant="outline">Not configured</Badge>
           ) : h.ok ? (
-            <Badge variant="secondary">Bucket OK · {h.latencyMs} ms</Badge>
+            <Badge variant="secondary">Bucket OK, {h.latencyMs} ms</Badge>
           ) : (
             <Badge variant="destructive">Bucket unreachable: {h.message}</Badge>
           )}
@@ -72,7 +72,7 @@ export function StorageAdmin({ data }: { data: StorageOverview }) {
             Default quota per user (MB)
             <Input className="w-28" inputMode="numeric" value={quota} onChange={(e) => setQuota(e.target.value)} />
           </label>
-          <Button onClick={saveLimits}>Save limits</Button>
+          <Button variant="outline" onClick={saveLimits}>Save limits</Button>
         </div>
         <Table>
           <TableHeader>
@@ -87,12 +87,12 @@ export function StorageAdmin({ data }: { data: StorageOverview }) {
             {data.users.map((u) => (
               <TableRow key={u.userId}>
                 <TableCell className="max-w-48 truncate">{u.email}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatBytes(u.usedBytes)}</TableCell>
-                <TableCell className="text-right tabular-nums">{u.files}</TableCell>
+                <TableCell className="text-right">{formatBytes(u.usedBytes)}</TableCell>
+                <TableCell className="text-right">{u.files}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1">
                     <Input
-                      className="h-8 w-24"
+                      className="w-24"
                       inputMode="numeric"
                       aria-label={`Quota for ${u.email}`}
                       placeholder={u.customQuota ? undefined : "default"}

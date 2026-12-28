@@ -9,11 +9,11 @@ export const BLOCK_STATUS_LABELS: Record<BlockStatus, string> = {
 };
 
 export const BLOCK_STATUS_CLASSES: Record<BlockStatus, string> = {
-  PROPOSED: "border-transparent bg-[color-mix(in_srgb,var(--primary)_16%,var(--card))] text-foreground italic",
-  PLANNED: "border-transparent bg-card",
-  DONE: "border-transparent bg-[color-mix(in_srgb,var(--positive)_20%,var(--card))] text-foreground",
-  PARTLY_DONE: "border-transparent bg-[color-mix(in_srgb,var(--warning)_20%,var(--card))] text-foreground",
-  SKIPPED: "border-transparent bg-muted text-muted-foreground line-through",
+  PROPOSED: "bg-[color-mix(in_oklab,var(--primary)_16%,var(--field-sheet))] italic",
+  PLANNED: "bg-field-sunk",
+  DONE: "bg-[color-mix(in_oklab,var(--positive)_16%,var(--field-sheet))]",
+  PARTLY_DONE: "bg-[color-mix(in_oklab,var(--warning)_18%,var(--field-sheet))]",
+  SKIPPED: "bg-field-sunk/60 text-field-muted line-through",
 };
 
 /** Client-side shapes of the calendar API. */

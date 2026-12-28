@@ -49,7 +49,7 @@ export function CalendarFeedCard({ enabled: initialEnabled }: { enabled: boolean
       <CardContent className="grid gap-3">
         {url && (
           <div className="grid gap-2">
-            <p className="text-sm font-medium">Copy this link now; it won&apos;t be shown again.</p>
+            <p className="text-sm font-[550]">Copy this link now; it won&apos;t be shown again.</p>
             <div className="flex gap-2">
               <Input readOnly value={url} onFocus={(e) => e.target.select()} aria-label="Calendar feed URL" />
               <Button
@@ -68,11 +68,11 @@ export function CalendarFeedCard({ enabled: initialEnabled }: { enabled: boolean
         )}
         <p className="text-sm text-muted-foreground">{enabled ? "The feed is on." : "The feed is off."}</p>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={regenerate} disabled={busy}>
+          <Button variant="outline" onClick={regenerate} disabled={busy}>
             {enabled ? "Make a new link" : "Turn on"}
           </Button>
           {enabled && (
-            <Button variant="outline" onClick={disable} disabled={busy}>
+            <Button variant="ghost" onClick={disable} disabled={busy}>
               Turn off
             </Button>
           )}

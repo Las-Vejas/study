@@ -1,6 +1,6 @@
 # Study timer
 
-Open **Timer** in the navigation. While a timer runs, a small **mini-player** with pause/resume and stop stays visible on every page: in the sidebar on a laptop, and above the bottom navigation on a phone.
+Open **Timer** in the navigation. While a timer runs, a small **mini-player** with pause/resume and stop stays visible on every page: in the corner on a laptop, and above the bottom bar on a phone.
 
 ## Modes
 
@@ -10,7 +10,7 @@ Open **Timer** in the navigation. While a timer runs, a small **mini-player** wi
 | **Stopwatch** | Counts up until you stop it. |
 | **Timer** | Counts down from the minutes you choose. |
 
-Change the durations in **Settings → Study**. With **Start the next phase automatically** off (the default), the timer waits at the end of each phase until you press **Start break** / **Start focus**. **Skip** ends the current phase now.
+Change the durations in **Settings → Timer and goals**. With **Start the next phase automatically** off (the default), the timer waits at the end of each phase until you press **Start break** / **Start focus**. **Skip** ends the current phase now.
 
 ## Tags
 
@@ -43,7 +43,7 @@ Limits you should know about:
 
 ## Daily goal and streak
 
-Set a **daily goal** in minutes in **Settings → Study**. Today and the Timer page show progress today and this week (the weekly goal is 7 × the daily goal).
+Set a **daily goal** in minutes in **Settings → Timer and goals**. Today and the Timer page show progress today and this week (the weekly goal is 7 × the daily goal).
 
 Your **study streak** counts days in a row with at least one timed session or one logged question, in your own time zone. If you haven't studied yet today, yesterday's streak still counts until the day ends.
 

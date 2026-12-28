@@ -6,7 +6,7 @@ Upload **PDFs** and **photos** (JPEG, PNG; iPhone HEIC photos are converted to J
 
 Use **Upload** on the Files page, on a test, in the Claude inbox, or when answering a quiz question. Files go straight from your browser to storage; very large photos are scaled down to stay readable for Claude. Uploads need a connection.
 
-Limits (set by the superadmin): by default **25 MB per file** and **1 GB in total** per person. Your usage is shown on the Files page and in **Settings → Study**.
+Limits (set by the superadmin): by default **25 MB per file** and **1 GB in total** per person. Your usage is shown on the Files page and in **Settings → Timer and goals**.
 
 ## Viewing
 

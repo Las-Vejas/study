@@ -14,7 +14,7 @@ export function TimeZonePicker({ value, onChange, id }: { value: string; onChang
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button id={id} type="button" variant="outline" role="combobox" aria-expanded={open} className="w-full justify-between font-normal">
+        <Button id={id} type="button" variant="outline" role="combobox" aria-expanded={open} className="h-[42px] min-w-0 flex-1 shrink justify-between border-input bg-popover px-3 font-normal hover:bg-popover max-sm:flex-none">
           <span className="truncate">{value}</span>
           <ChevronsUpDownIcon className="opacity-50" />
         </Button>

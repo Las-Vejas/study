@@ -44,7 +44,7 @@ export function ImportExport() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-10">
       <Card>
         <CardHeader>
           <CardTitle>Export</CardTitle>
@@ -73,7 +73,7 @@ export function ImportExport() {
         <CardContent>
           <form onSubmit={onImport} className="flex flex-col gap-3 sm:flex-row">
             <Input ref={fileRef} type="file" accept=".csv,text/csv" aria-label="CSV file" />
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" variant="outline" disabled={pending}>
               <UploadIcon /> {pending ? "Importing…" : "Import"}
             </Button>
           </form>
@@ -85,9 +85,9 @@ export function ImportExport() {
           <CardHeader>
             <CardTitle>Import result</CardTitle>
             <CardDescription>
-              {result.rows} rows read · {result.created.subjects} subjects, {result.created.topics} topics,{" "}
-              {result.created.papers} papers and {result.created.questions} questions created · {result.updated} updated
-              · {result.duplicates} duplicate questions skipped · {result.errors.length} rows with errors
+              {result.rows} rows read, {result.created.subjects} subjects, {result.created.topics} topics,{" "}
+              {result.created.papers} papers and {result.created.questions} questions created, {result.updated} updated,
+              {result.duplicates} duplicate questions skipped, {result.errors.length} rows with errors
             </CardDescription>
           </CardHeader>
           {result.errors.length > 0 && (
@@ -102,7 +102,7 @@ export function ImportExport() {
                 <TableBody>
                   {result.errors.map((e) => (
                     <TableRow key={e.line}>
-                      <TableCell className="tabular-nums">{e.line}</TableCell>
+                      <TableCell >{e.line}</TableCell>
                       <TableCell className="whitespace-normal text-destructive">{e.message}</TableCell>
                     </TableRow>
                   ))}

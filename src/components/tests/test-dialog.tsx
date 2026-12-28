@@ -83,7 +83,7 @@ export function TestDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <form onSubmit={save} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>{test ? "Edit test" : "New test"}</DialogTitle>
@@ -133,7 +133,7 @@ export function TestDialog({
             <Input id="test-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Physics mock, Paper 2" required />
             {errors.title && <p className="text-sm text-destructive">{errors.title}</p>}
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-[1.6fr_1fr_1fr]">
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="test-start">Date and time</Label>
               <Input id="test-start" type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} required />
@@ -157,7 +157,7 @@ export function TestDialog({
           </div>
           {subject && subject.papers.length > 0 && (
             <fieldset>
-              <legend className="mb-1.5 text-sm font-medium">Papers</legend>
+              <legend className="mb-1.5 text-sm font-[550]">Papers</legend>
               <div className="flex flex-wrap gap-3">
                 {subject.papers.map((p) => (
                   <label key={p.id} className="flex items-center gap-2 text-sm">
@@ -170,8 +170,8 @@ export function TestDialog({
           )}
           {subject && subject.topics.length > 0 && (
             <fieldset>
-              <legend className="mb-1.5 text-sm font-medium">Topics covered</legend>
-              <div className="grid max-h-40 gap-1.5 overflow-y-auto rounded-md border p-2 sm:grid-cols-2">
+              <legend className="mb-1.5 text-sm font-[550]">Topics covered</legend>
+              <div className="grid max-h-40 gap-1.5 overflow-y-auto rounded-xl border border-field-line p-3 sm:grid-cols-2">
                 {subject.topics.map((t) => (
                   <label key={t.id} className="flex items-center gap-2 text-sm">
                     <Checkbox checked={topicIds.includes(t.id)} onCheckedChange={(c) => setTopicIds((l) => toggle(l, t.id, c === true))} />

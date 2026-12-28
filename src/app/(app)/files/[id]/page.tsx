@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { Screen } from "@/components/screen";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileViewer } from "@/components/files/file-viewer";
-import { PageHeader } from "@/components/page-header";
 import { formatBytes } from "@/lib/upload-client";
 import { formatDate } from "@/lib/timezone";
 import { ApiError } from "@/server/api";
@@ -20,24 +20,23 @@ export default async function FilePage({ params }: PageProps<"/files/[id]">) {
   });
   if (file.status !== "READY") notFound();
   return (
-    <>
-      <PageHeader
-        title={file.name}
-        description={
-          <>
-            {formatDate(file.createdAt, user.timeZone)} · {formatBytes(file.size)}
-            {file.test && (
-              <>
-                {" · "}
-                <Link className="underline" href={`/tests/${file.test.id}`}>
-                  {file.test.title}
-                </Link>
-              </>
-            )}
-          </>
-        }
-      />
+    <Screen
+      title={file.name}
+      detail={
+        <>
+          {formatDate(file.createdAt, user.timeZone)}, {formatBytes(file.size)}
+          {file.test && (
+            <>
+              {", "}
+              <Link className="underline" href={`/tests/${file.test.id}`}>
+                {file.test.title}
+              </Link>
+            </>
+          )}
+        </>
+      }
+    >
       <FileViewer file={{ id: file.id, name: file.name, mimeType: file.mimeType, pages: file.pages, role: file.role }} />
-    </>
+    </Screen>
   );
 }

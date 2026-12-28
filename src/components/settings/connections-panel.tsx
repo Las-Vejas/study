@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckIcon, CopyIcon, KeyRoundIcon, PlugIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,7 @@ function ScopeBadges({ scopes }: { scopes: string[] }) {
   return (
     <span className="mt-1 flex flex-wrap gap-1">
       {scopes.map((s) => (
-        <Badge key={s} variant="outline" className="text-[10px]">
+        <Badge key={s} variant="outline">
           {SCOPE_LABELS[s as Scope]?.title ?? s}
         </Badge>
       ))}
@@ -105,11 +105,11 @@ export function ConnectionsPanel({
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-10">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <PlugIcon className="size-4" /> MCP server
+          <CardTitle>
+            MCP server
           </CardTitle>
           <CardDescription>
             Let AI assistants such as Claude read your stats and log questions for you.{" "}
@@ -125,14 +125,14 @@ export function ConnectionsPanel({
             <CopyField value={mcpUrl} label="MCP server URL" />
           </div>
           <div className="grid gap-1.5">
-            <p className="font-medium">claude.ai and Claude Desktop</p>
+            <p className="font-[550]">claude.ai and Claude Desktop</p>
             <p className="text-muted-foreground">
               Settings → Connectors → Add custom connector, paste the URL above, then sign in and click Allow. No token
               needed.
             </p>
           </div>
           <div className="grid gap-1.5">
-            <p className="font-medium">Claude Code and other CLI clients</p>
+            <p className="font-[550]">Claude Code and other CLI clients</p>
             <p className="text-muted-foreground">Create a personal access token below, then run:</p>
             <CopyField
               label="Claude Code command"
@@ -145,12 +145,13 @@ export function ConnectionsPanel({
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-4">
           <div className="space-y-1">
-            <CardTitle className="flex items-center gap-2">
-              <KeyRoundIcon className="size-4" /> Personal access tokens
+            <CardTitle>
+              Personal access tokens
             </CardTitle>
             <CardDescription>Each token works like your password for the MCP server. Keep them secret.</CardDescription>
           </div>
           <Button
+            variant="outline"
             onClick={() => {
               setCreated(null);
               setCreateOpen(true);
@@ -163,14 +164,14 @@ export function ConnectionsPanel({
           {tokens.length === 0 ? (
             <p className="text-sm text-muted-foreground">No tokens yet.</p>
           ) : (
-            <ul className="band-list">
+            <ul className="rows">
               {tokens.map((t) => (
                 <li key={t.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">{t.name}</p>
+                    <p className="text-sm font-[550]">{t.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      <code>{t.prefix}…</code> · created {formatDate(t.createdAt, timeZone)} ·{" "}
-                      {t.lastUsedAt ? `last used ${formatDateTime(t.lastUsedAt, timeZone)}` : "never used"} ·{" "}
+                      <code>{t.prefix}…</code>, created {formatDate(t.createdAt, timeZone)},{" "}
+                      {t.lastUsedAt ? `last used ${formatDateTime(t.lastUsedAt, timeZone)}` : "never used"},{" "}
                       {t.expiresAt ? `expires ${formatDate(t.expiresAt, timeZone)}` : "never expires"}
                     </p>
                     <ScopeBadges scopes={t.scopes} />
@@ -194,13 +195,13 @@ export function ConnectionsPanel({
           {connections.length === 0 ? (
             <p className="text-sm text-muted-foreground">No apps connected.</p>
           ) : (
-            <ul className="band-list">
+            <ul className="rows">
               {connections.map((c) => (
                 <li key={c.clientId} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">{c.name}</p>
+                    <p className="text-sm font-[550]">{c.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      Connected {formatDate(c.connectedAt, timeZone)} ·{" "}
+                      Connected {formatDate(c.connectedAt, timeZone)},{" "}
                       {c.lastUsedAt ? `last used ${formatDateTime(c.lastUsedAt, timeZone)}` : "not used yet"}
                     </p>
                     <ScopeBadges scopes={c.scopes} />
@@ -253,7 +254,7 @@ export function ConnectionsPanel({
                 </Select>
               </div>
               <fieldset className="grid gap-2">
-                <legend className="mb-1 text-sm font-medium">Permissions</legend>
+                <legend className="mb-1 text-sm font-[550]">Permissions</legend>
                 {SCOPES.filter((s) => s !== "admin" || user.role === "SUPERADMIN").map((s) => (
                   <label key={s} className="flex items-start gap-2 text-sm">
                     <Checkbox
@@ -262,7 +263,7 @@ export function ConnectionsPanel({
                       onCheckedChange={(c) => setScopes((x) => (c === true ? [...x, s] : x.filter((y) => y !== s)))}
                     />
                     <span>
-                      <span className="font-medium">{SCOPE_LABELS[s].title}</span>
+                      <span className="font-[550]">{SCOPE_LABELS[s].title}</span>
                       <span className="block text-xs text-muted-foreground">{SCOPE_LABELS[s].description}</span>
                     </span>
                   </label>

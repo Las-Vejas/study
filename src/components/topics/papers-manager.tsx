@@ -66,30 +66,25 @@ export function PapersManager({ subjectId, papers }: { subjectId: string; papers
         <EmptyState
           title="No papers yet"
           description="Papers are optional, but help you see which paper a question came from."
-          action={
-            <Button onClick={openNew}>
-              <PlusIcon /> Add the first paper
-            </Button>
-          }
         />
       ) : (
-        <div className="rounded-2xl bg-card">
+        <div className="min-w-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-16 pl-4">Code</TableHead>
+                <TableHead className="w-16">Code</TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Questions</TableHead>
-                <TableHead className="pr-4 text-right">Actions</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {papers.map((p) => (
                 <TableRow key={p.id}>
-                  <TableCell className="pl-4 font-medium">{p.code}</TableCell>
+                  <TableCell className="font-[550]">{p.code}</TableCell>
                   <TableCell className="whitespace-normal">{p.name}</TableCell>
-                  <TableCell className="hidden text-right tabular-nums sm:table-cell">{p._count.questions}</TableCell>
-                  <TableCell className="pr-4">
+                  <TableCell className="hidden text-right sm:table-cell">{p._count.questions}</TableCell>
+                  <TableCell>
                     <div className="flex justify-end gap-0.5">
                       <Button
                         variant="ghost"

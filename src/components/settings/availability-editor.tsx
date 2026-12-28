@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PlusIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,20 +45,20 @@ export function AvailabilityEditor({ initial, timeZone }: { initial: Window[]; t
           const rows = windows.map((w, i) => ({ w, i })).filter(({ w }) => w.weekday === wd);
           return (
             <div key={wd} className="grid gap-2 sm:grid-cols-[7rem_1fr] sm:items-start">
-              <span className="pt-2 text-sm font-medium">{DAYS[di]}</span>
+              <span className="pt-2">{DAYS[di]}</span>
               <div className="flex flex-wrap items-center gap-2">
                 {rows.map(({ w, i }) => (
-                  <span key={i} className="flex items-center gap-1 rounded-lg bg-muted p-1 text-sm">
+                  <span key={i} className="flex items-center gap-1 h-10 rounded-lg bg-muted px-2">
                     <input aria-label={`${DAYS[di]} start`} type="time" value={w.start} onChange={(e) => update(i, { start: e.target.value })} className="bg-transparent px-1" />
-                    –
+                    to
                     <input aria-label={`${DAYS[di]} end`} type="time" value={w.end} onChange={(e) => update(i, { end: e.target.value })} className="bg-transparent px-1" />
                     <button type="button" aria-label="Remove" className="px-1 text-muted-foreground hover:text-foreground" onClick={() => setWindows((x) => x.filter((_, j) => j !== i))}>
-                      ×
+                      <XIcon aria-hidden />
                     </button>
                   </span>
                 ))}
                 <Button type="button" size="sm" variant="ghost" onClick={() => setWindows((x) => [...x, { weekday: wd, start: "16:00", end: "18:00" }])}>
-                  + Add
+                  <PlusIcon /> Add
                 </Button>
               </div>
             </div>
@@ -65,7 +66,7 @@ export function AvailabilityEditor({ initial, timeZone }: { initial: Window[]; t
         })}
         {error && <p className="text-sm text-destructive">{error}</p>}
         <div>
-          <Button onClick={save} disabled={busy}>
+          <Button variant="outline" onClick={save} disabled={busy}>
             Save availability
           </Button>
         </div>

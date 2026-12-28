@@ -36,7 +36,7 @@ test("a personal access token works with the MCP server until revoked", async ({
   // Rules still apply through MCP.
   const bad = await mcpCall(page.request, token, "tools/call", {
     name: "question_create",
-    arguments: { subjectId: "Physics", topicId: 1, session: "June 2023", questionNumber: "1", marks: 2, scoreGained: 5 },
+    arguments: { subjectId: "Physics", topicId: "1", session: "June 2023", questionNumber: "1", marks: 2, scoreGained: 5 },
   });
   expect(bad.body.result.isError).toBe(true);
   expect(bad.body.result.content[0].text).toContain("Score cannot be higher than marks");

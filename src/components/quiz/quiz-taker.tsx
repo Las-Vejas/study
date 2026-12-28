@@ -4,8 +4,9 @@ import { refreshIfOnline } from "@/lib/safe-refresh";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2Icon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, XCircleIcon } from "lucide-react";
+import { CheckCircle2Icon, ChevronLeftIcon, ChevronRightIcon, XCircleIcon } from "lucide-react";
 import { toast } from "sonner";
+import { Screen } from "@/components/screen";
 import { UploadButton } from "@/components/files/upload-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,14 +61,14 @@ function OptionList({ q, picked, onPick, locked }: { q: AttemptQuestion; picked:
             disabled={locked}
             onClick={() => onPick(i)}
             className={cn(
-              "flex items-start gap-3 rounded-xl bg-muted p-3 text-left text-base transition-[background-color,color,transform] duration-150 active:scale-[0.99]",
+              "flex items-center gap-3 rounded-xl bg-muted px-3.5 py-3 text-left text-base transition-[background-color,color,scale] duration-field-press active:scale-[0.99]",
               !locked && "hover:bg-secondary",
-              picked === i && !locked && "bg-[color-mix(in_srgb,var(--primary)_18%,var(--card))] ring-2 ring-primary hover:bg-[color-mix(in_srgb,var(--primary)_18%,var(--card))]",
-              isRight && "bg-[color-mix(in_srgb,var(--positive)_22%,var(--card))]",
-              isWrongPick && "bg-[color-mix(in_srgb,var(--destructive)_22%,var(--card))]",
+              picked === i && !locked && "bg-[color-mix(in_oklab,var(--primary)_18%,var(--field-sheet))] ring-2 ring-primary hover:bg-[color-mix(in_oklab,var(--primary)_18%,var(--field-sheet))]",
+              isRight && "bg-[color-mix(in_oklab,var(--positive)_22%,var(--field-sheet))]",
+              isWrongPick && "bg-[color-mix(in_oklab,var(--destructive)_22%,var(--field-sheet))]",
             )}
           >
-            <span className="flex size-6 shrink-0 items-center justify-center text-base font-semibold leading-none">{String.fromCharCode(65 + i)}</span>
+            <span className="w-4 shrink-0 text-muted-foreground">{String.fromCharCode(65 + i)}</span>
             <QuizMarkdown inline className="flex-1">{opt}</QuizMarkdown>
             {isRight && <CheckCircle2Icon className="size-5 text-positive" aria-label="Right answer" />}
             {isWrongPick && <XCircleIcon className="size-5 text-destructive" aria-label="Your answer" />}
@@ -152,39 +153,37 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
   if (finished) {
     const pending = attempt.status === "AWAITING_MARKING";
     return (
-      <div className="grid gap-6">
-        <Card>
-          <CardHeader>
-            <CardDescription>{pending ? "Multiple choice so far" : "Your score"}</CardDescription>
-            <CardTitle className="figures text-[clamp(3.5rem,2.5rem+3vw,5.5rem)] leading-none" data-testid="quiz-score">
-              {attempt.score ?? 0}/{attempt.maxScore ?? 0}
-            </CardTitle>
-            {pending && (
-              <p className="text-sm text-muted-foreground">
-                Your long answers are in the{" "}
-                <Link className="underline" href={attempt.taskId ? `/inbox/${attempt.taskId}` : "/inbox"}>
-                  Claude inbox
-                </Link>{" "}
-                to be marked against the mark scheme.
-              </p>
-            )}
-          </CardHeader>
-          <CardContent className="flex gap-2">
+      <Screen
+        title={`${attempt.score ?? 0}/${attempt.maxScore ?? 0}`}
+        detail={`${attempt.quiz.title}, ${pending ? "multiple choice so far" : "your score"}`}
+        actions={
+          <>
             <Button asChild>
               <Link href={`/quiz/${attempt.quiz.id}`}>Back to the quiz</Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/quiz">All quizzes</Link>
             </Button>
-          </CardContent>
-        </Card>
+          </>
+        }
+      >
+        {pending && (
+          <p className="mb-7 text-muted-foreground">
+            Your long answers are in the{" "}
+            <Link className="underline" href={attempt.taskId ? `/inbox/${attempt.taskId}` : "/inbox"}>
+              Claude inbox
+            </Link>{" "}
+            to be marked against the mark scheme.
+          </p>
+        )}
+        <div className="rows max-w-[760px]">
         {attempt.questions.map((x) => (
-          <Card key={x.id}>
+          <Card key={x.id} className="py-7 first:pt-0">
             <CardHeader>
               <CardDescription>
-                Question {x.position} · {x.topic.name} · {x.marks} mark{x.marks === 1 ? "" : "s"}
+                Question {x.position}, {x.topic.name}, {x.marks} mark{x.marks === 1 ? "" : "s"}
               </CardDescription>
-              <CardTitle className="text-base font-medium">
+              <CardTitle className="mt-1 text-[17px] font-normal">
                 <QuizMarkdown>{x.prompt}</QuizMarkdown>
               </CardTitle>
             </CardHeader>
@@ -193,10 +192,10 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
                 <OptionList q={x} picked={x.answer?.choice ?? null} onPick={() => {}} locked />
               ) : (
                 <>
-                  <p className="whitespace-pre-wrap rounded-lg bg-muted/50 p-3">{x.answer?.text || (x.answer?.fileId ? "(photo)" : "Not answered")}</p>
+                  <p className="whitespace-pre-wrap rounded-xl bg-muted p-3.5">{x.answer?.text || (x.answer?.fileId ? "(photo)" : "Not answered")}</p>
                   {x.answer?.score !== null && x.answer?.score !== undefined ? (
                     <div>
-                      <Badge>
+                      <Badge variant="accent">
                         {x.answer.score}/{x.marks}
                       </Badge>
                       <QuizMarkdown className="mt-2">{x.answer.feedback}</QuizMarkdown>
@@ -206,7 +205,7 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
                   )}
                   {x.markScheme && (
                     <div className="text-muted-foreground">
-                      <p className="font-medium text-foreground">Mark scheme</p>
+                      <p className="font-[550] text-foreground">Mark scheme</p>
                       <QuizMarkdown>{x.markScheme}</QuizMarkdown>
                     </div>
                   )}
@@ -216,31 +215,33 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
             </CardContent>
           </Card>
         ))}
-      </div>
+        </div>
+      </Screen>
     );
   }
 
   if (!q) return null;
   const locked = q.type === "MCQ" && !!q.answer;
   return (
-    <div className="grid gap-4">
-      <div className="flex items-center gap-3">
-        <Progress value={(answered / attempt.questions.length) * 100} className="flex-1" aria-label="Questions answered" />
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {answered}/{attempt.questions.length}
-        </span>
-        {remaining !== null && (
-          <Badge variant={remaining < 60_000 ? "destructive" : "outline"} className="tabular-nums">
-            <ClockIcon /> {formatClock(Math.max(0, remaining))}
-          </Badge>
-        )}
-      </div>
+    <Screen
+      title={attempt.quiz.title}
+      detail={`${answered} of ${attempt.questions.length} answered`}
+      graph={
+        remaining !== null && (
+          <p className="figures text-[clamp(40px,6vw,64px)] leading-none max-md:mb-3 md:order-last" role="timer">
+            {formatClock(Math.max(0, remaining))}
+          </p>
+        )
+      }
+    >
+     <div className="grid max-w-[760px] gap-7">
+      <Progress value={(answered / attempt.questions.length) * 100} aria-label="Questions answered" />
       <Card>
         <CardHeader>
           <CardDescription>
-            Question {q.position} of {attempt.questions.length} · {q.topic.name} · {q.marks} mark{q.marks === 1 ? "" : "s"}
+            Question {q.position} of {attempt.questions.length}, {q.topic.name}, {q.marks} mark{q.marks === 1 ? "" : "s"}
           </CardDescription>
-          <CardTitle className="text-lg font-medium" data-testid="quiz-prompt">
+          <CardTitle className="mt-1 text-[19px] font-normal" data-testid="quiz-prompt">
             <QuizMarkdown>{q.prompt}</QuizMarkdown>
           </CardTitle>
         </CardHeader>
@@ -253,7 +254,7 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
             <>
               <OptionList q={q} picked={picked} onPick={setPicked} locked={locked} />
               {locked && q.answer && (
-                <div className={cn("rounded-xl p-3 text-sm", q.answer.correct ? "bg-[color-mix(in_srgb,var(--positive)_18%,var(--card))]" : "bg-[color-mix(in_srgb,var(--destructive)_18%,var(--card))]")} role="status">
+                <div className={cn("rounded-xl p-3 text-sm", q.answer.correct ? "bg-[color-mix(in_oklab,var(--positive)_18%,var(--field-sheet))]" : "bg-[color-mix(in_oklab,var(--destructive)_18%,var(--field-sheet))]")} role="status">
                   <strong>{q.answer.correct === null ? "Saved." : q.answer.correct ? "Right." : "Not quite."}</strong>
                   <QuizMarkdown className="mt-1">{q.explanation}</QuizMarkdown>
                 </div>
@@ -304,6 +305,7 @@ export function QuizTaker({ initial }: { initial: Attempt }) {
           </Button>
         </div>
       )}
-    </div>
+     </div>
+    </Screen>
   );
 }

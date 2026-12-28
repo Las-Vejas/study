@@ -17,7 +17,7 @@ test("add a subject, a topic and a question, then see it on Progress", async ({ 
   // Topic (via the topics page for the new subject)
   await page.getByRole("button", { name: `Actions for ${name}` }).click();
   await page.getByRole("menuitem", { name: "Manage topics and papers" }).click();
-  await expect(page.getByText(`Topics and papers for ${name}.`)).toBeVisible();
+  await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Add topic" }).first().click();
   const topicDialog = page.getByRole("dialog");
   await topicDialog.getByLabel("Name").fill("Atomic structure");
@@ -25,6 +25,7 @@ test("add a subject, a topic and a question, then see it on Progress", async ({ 
   await expect(page.getByRole("link", { name: "Atomic structure" })).toBeVisible();
 
   // Question
+  await page.goto("/questions");
   await page.getByRole("button", { name: "New question" }).first().click();
   const q = page.getByRole("dialog");
   await q.getByRole("combobox").first().click();

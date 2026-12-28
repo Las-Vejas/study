@@ -47,7 +47,7 @@ export function TopicCombobox({
           aria-expanded={open}
           aria-invalid={invalid}
           disabled={disabled}
-          className="h-8 w-full min-w-0 flex-1 pointer-coarse:h-10 shrink justify-between rounded-lg border border-input bg-transparent px-2.5 font-normal hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30"
+          className="h-[42px] w-full min-w-0 flex-1 shrink justify-between rounded-lg border border-input bg-popover px-3 font-normal text-foreground hover:bg-popover hover:text-foreground aria-expanded:bg-popover aria-expanded:text-foreground"
         >
           <span className={cn("truncate", !selected && "text-muted-foreground")}>
             {selected ? `${selected.number}. ${selected.name}` : placeholder}
@@ -71,7 +71,7 @@ export function TopicCombobox({
                   }}
                 >
                   <CheckIcon className={cn(value === t.id ? "opacity-100" : "opacity-0")} />
-                  <span className="w-6 text-muted-foreground tabular-nums">{t.number}</span>
+                  <span className="w-6 text-muted-foreground">{t.number}</span>
                   <span className="truncate">{t.name}</span>
                 </CommandItem>
               ))}

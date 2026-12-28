@@ -71,7 +71,7 @@ export function FileViewer({ file }: { file: ViewerFile }) {
             <SparklesIcon /> Send to Claude
           </Link>
         </Button>
-        <Button variant="ghost" className="text-destructive" onClick={() => setDeleting(true)}>
+        <Button variant="ghost" onClick={() => setDeleting(true)}>
           <Trash2Icon /> Delete
         </Button>
         {isPdf && (
@@ -79,7 +79,7 @@ export function FileViewer({ file }: { file: ViewerFile }) {
             <Button size="icon" variant="outline" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}>
               <ChevronLeftIcon />
             </Button>
-            <span className="w-20 text-center tabular-nums" aria-live="polite">
+            <span className="w-20 text-center" aria-live="polite">
               {page} / {total}
             </span>
             <Button size="icon" variant="outline" aria-label="Next page" disabled={page >= total} onClick={() => setPage(page + 1)}>
@@ -103,7 +103,7 @@ export function FileViewer({ file }: { file: ViewerFile }) {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`/api/files/${file.id}/pages/${p}?width=200`} alt="" loading="lazy" className="w-full" />
-                  <span className="block bg-muted py-0.5 text-center text-[10px] text-muted-foreground">{p}</span>
+                  <span className="block bg-muted py-0.5 text-center text-xs text-muted-foreground">{p}</span>
                 </button>
               </li>
             ))}

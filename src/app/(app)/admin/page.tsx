@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { ActivityChart } from "@/components/admin/activity-chart";
+import { SettingsScreen } from "@/components/settings/settings-screen";
+import { Section, Stat } from "@/components/section";
+import { formatKey } from "@/lib/calendar-dates";
+import { Bars } from "@/components/graphs/charts";
 import { UsersTable } from "@/components/admin/users-table";
-import { PageHeader } from "@/components/page-header";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { dayKey, formatDateTime, startOfWeek } from "@/lib/timezone";
 import { listUsersWithCounts, questionCountsByUser } from "@/server/admin";
@@ -82,155 +82,117 @@ export default async function AdminPage() {
   const activeUsers = users.filter((u) => !u.disabledAt && u.passwordHash).length;
   const tokenCount = (kind: "PERSONAL" | "OAUTH") => tokens.find((t) => t.kind === kind)?._count ?? 0;
 
+  const days = [...perDay];
   return (
-    <>
-      <PageHeader title="Superadmin" description="Users, activity and system health for the whole app." />
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Users" value={users.length} hint={`${activeUsers} can sign in · ${users.filter((u) => u.role === "SUPERADMIN").length} superadmin`} />
-        <Stat label="Questions logged" value={questionCount} hint={`${thisWeek} this week · ${subjectCount} subjects · ${topicCount} topics`} />
-        <Stat label="Active sessions" value={activeSessions} hint="Seen in the last 7 days" />
-        <Stat
-          label="Failed sign-ins"
-          value={failedLogins}
-          hint="Last 24 hours"
-          tone={failedLogins >= 10 ? "text-destructive" : undefined}
-        />
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Questions per day</CardTitle>
-            <CardDescription>All users, last 30 days ({tz}).</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ActivityChart data={[...perDay].map(([day, questions]) => ({ day, questions }))} />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>System</CardTitle>
-            <CardDescription>This app instance.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <dl className="grid grid-cols-2 gap-y-2 text-sm">
-              <dt className="text-muted-foreground">Database</dt>
-              <dd className="text-right">
-                <Badge variant="secondary">Up</Badge>
-              </dd>
-              <dt className="text-muted-foreground">Database size</dt>
-              <dd className="text-right tabular-nums">{formatBytes(Number(dbSize[0]?.size ?? 0))}</dd>
-              <dt className="text-muted-foreground">Uptime</dt>
-              <dd className="text-right tabular-nums">{formatUptime(process.uptime())}</dd>
-              <dt className="text-muted-foreground">Node.js</dt>
-              <dd className="text-right tabular-nums">{process.version}</dd>
-              <dt className="text-muted-foreground">Access tokens</dt>
-              <dd className="text-right tabular-nums">{tokenCount("PERSONAL")}</dd>
-              <dt className="text-muted-foreground">OAuth tokens</dt>
-              <dd className="text-right tabular-nums">{tokenCount("OAUTH")}</dd>
-            </dl>
-          </CardContent>
-        </Card>
-      </div>
-
-      <section className="mt-8">
-        <h2 className="mb-1 text-lg font-semibold">Users</h2>
-        <p className="mb-3 text-sm text-muted-foreground">
-          Superadmins see counts only, never other users&apos; questions or notes.
-        </p>
-        <UsersTable
-          users={users.map((u) => ({
-            id: u.id,
-            name: u.name,
-            email: u.email,
-            role: u.role,
-            disabled: !!u.disabledAt,
-            canSignIn: !!u.passwordHash,
-            questions: counts.get(u.id) ?? 0,
-            subjects: u._count.subjects,
-            sessions: u._count.sessions,
-            lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
-          }))}
-        />
-      </section>
-
-      <div className="mt-8 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Recent activity</CardTitle>
-            <CardDescription>Sign-ins, account changes, tokens and imports.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {audit.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nothing yet.</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>When</TableHead>
-                    <TableHead>Who</TableHead>
-                    <TableHead>What</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {audit.map((a) => (
-                    <TableRow key={a.id}>
-                      <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(a.createdAt, tz)}</TableCell>
-                      <TableCell className="max-w-40 truncate">{a.email ?? "—"}</TableCell>
-                      <TableCell className="whitespace-normal">
-                        <span className={a.action === "auth.login_failed" ? "text-destructive" : undefined}>
-                          {ACTION_LABELS[a.action] ?? a.action}
-                        </span>
-                        {a.detail && <span className="text-muted-foreground"> · {a.detail}</span>}
-                        {a.ip && <span className="block text-xs text-muted-foreground">{a.ip}</span>}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>MCP clients</CardTitle>
-            <CardDescription>Apps registered through OAuth (latest 10).</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {clients.length === 0 ? (
-              <p className="text-sm text-muted-foreground">None yet.</p>
-            ) : (
-              <ul className="band-list text-sm">
-                {clients.map((c) => (
-                  <li key={c.id} className="py-2">
-                    <p className="font-medium">{c.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Registered {formatDateTime(c.createdAt, tz)} · {c._count.tokens} token(s) issued
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-      <div className="mt-6 grid gap-6">
+    <SettingsScreen section="admin" title="Superadmin" detail={`${users.length} users, ${questionCount} questions`}>
+      <div className="grid gap-10">
+        <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+          <Stat label="Users" note={`${activeUsers} can sign in`}>
+            {users.length}
+          </Stat>
+          <Stat label="Questions this week" note={`${subjectCount} subjects, ${topicCount} topics`}>
+            {thisWeek}
+          </Stat>
+          <Stat label="Active sessions" note="Last 7 days">
+            {activeSessions}
+          </Stat>
+          <Stat label="Failed sign-ins" note="Last 24 hours" className={failedLogins >= 10 ? "text-destructive" : undefined}>
+            {failedLogins}
+          </Stat>
+        </div>
+        <Section title="Questions per day" note={`All users, last 30 days (${tz}).`}>
+          <Bars
+            label={`Questions per day, ${recentQuestions.length} in the last 30 days`}
+            data={days.map(([day, v], i) => ({
+              v,
+              tip: `${formatKey(day, { day: "numeric", month: "short" })}: ${v}`,
+              label: i === 0 || i === days.length - 1 ? formatKey(day, { day: "numeric", month: "short" }) : undefined,
+            }))}
+          />
+        </Section>
+        <Section title="Users" note="Superadmins see counts only, never other users&#39; questions or notes.">
+          <UsersTable
+            users={users.map((u) => ({
+              id: u.id,
+              name: u.name,
+              email: u.email,
+              role: u.role,
+              disabled: !!u.disabledAt,
+              canSignIn: !!u.passwordHash,
+              questions: counts.get(u.id) ?? 0,
+              subjects: u._count.subjects,
+              sessions: u._count.sessions,
+              lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
+            }))}
+          />
+          </Section>
+        <Section title="System" note="This app instance.">
+          <dl className="grid grid-cols-2 gap-y-2 max-w-sm">
+            <dt className="text-muted-foreground">Database</dt>
+            <dd className="text-right">
+              Up
+            </dd>
+            <dt className="text-muted-foreground">Database size</dt>
+            <dd className="text-right">{formatBytes(Number(dbSize[0]?.size ?? 0))}</dd>
+            <dt className="text-muted-foreground">Uptime</dt>
+            <dd className="text-right">{formatUptime(process.uptime())}</dd>
+            <dt className="text-muted-foreground">Node.js</dt>
+            <dd className="text-right">{process.version}</dd>
+            <dt className="text-muted-foreground">Access tokens</dt>
+            <dd className="text-right">{tokenCount("PERSONAL")}</dd>
+            <dt className="text-muted-foreground">OAuth tokens</dt>
+            <dd className="text-right">{tokenCount("OAUTH")}</dd>
+          </dl>
+        </Section>
         <StorageAdmin data={JSON.parse(JSON.stringify(storage))} />
         <AdminExtras />
+        <Section title="Recent activity" note="Sign-ins, account changes, tokens and imports.">
+          {audit.length === 0 ? (
+            <p className="text-muted-foreground">Nothing yet.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>When</TableHead>
+                  <TableHead>Who</TableHead>
+                  <TableHead>What</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {audit.map((a) => (
+                  <TableRow key={a.id}>
+                    <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(a.createdAt, tz)}</TableCell>
+                    <TableCell className="max-w-40 truncate">{a.email ?? "Unknown"}</TableCell>
+                    <TableCell className="whitespace-normal">
+                      <span className={a.action === "auth.login_failed" ? "text-destructive" : undefined}>
+                        {ACTION_LABELS[a.action] ?? a.action}
+                      </span>
+                      {a.detail && <span className="text-muted-foreground">, {a.detail}</span>}
+                      {a.ip && <span className="block text-xs text-muted-foreground">{a.ip}</span>}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </Section>
+        <Section title="MCP clients" note="Apps registered through OAuth (latest 10).">
+          {clients.length === 0 ? (
+            <p className="text-muted-foreground">None yet.</p>
+          ) : (
+            <ul className="rows">
+              {clients.map((c) => (
+                <li key={c.id} className="py-2.5">
+                  <p className="font-[550]">{c.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Registered {formatDateTime(c.createdAt, tz)}, {c._count.tokens} token{c._count.tokens === 1 ? "" : "s"} issued
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
       </div>
-    </>
-  );
-}
-
-function Stat({ label, value, hint, tone }: { label: string; value: number; hint: string; tone?: string }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className={`figures text-[1.75rem] leading-none sm:text-[clamp(2.25rem,1.5rem+1.6vw,3.5rem)] ${tone ?? ""}`}>{value}</CardTitle>
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      </CardHeader>
-    </Card>
+    </SettingsScreen>
   );
 }

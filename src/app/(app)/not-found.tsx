@@ -9,7 +9,7 @@ export default function NotFound() {
       description="This page does not exist or was deleted."
       action={
         <Button asChild>
-          <Link href="/">Back to dashboard</Link>
+          <Link href="/">Back to Today</Link>
         </Button>
       }
     />

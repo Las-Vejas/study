@@ -57,7 +57,7 @@ export function StudySettingsForm({ initial }: { initial: StudySettings }) {
   }
 
   return (
-    <form onSubmit={save} className="grid gap-6">
+    <form onSubmit={save} className="grid gap-10">
       <Card>
         <CardHeader>
           <CardTitle>Timer</CardTitle>

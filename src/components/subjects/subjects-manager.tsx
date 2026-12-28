@@ -9,9 +9,8 @@ import { MoreHorizontalIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
-import { Badge } from "@/components/ui/badge";
+import { SettingsScreen } from "@/components/settings/settings-screen";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -77,72 +76,56 @@ export function SubjectsManager({ subjects }: { subjects: SubjectListItem[] }) {
   }
 
   return (
-    <>
-      <div className="mb-4 flex justify-end">
+    <SettingsScreen
+      section="subjects"
+      title="Subjects"
+      detail={`${subjects.length} subject${subjects.length === 1 ? "" : "s"}`}
+      actions={
         <Button onClick={openNew}>
           <PlusIcon /> Add subject
         </Button>
-      </div>
-
+      }
+    >
       {subjects.length === 0 ? (
-        <EmptyState
-          title="No subjects yet"
-          description="Add a subject to start logging past paper questions."
-          action={
-            <Button onClick={openNew}>
-              <PlusIcon /> Add your first subject
-            </Button>
-          }
-        />
+        <EmptyState title="No subjects yet" description="Add a subject to start logging past paper questions." />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="rows">
           {subjects.map((s) => (
-            <Card key={s.id}>
-              <CardHeader>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 space-y-1">
-                    <CardTitle className="flex items-center gap-2">
-                      <span className="size-3 shrink-0 rounded-full" style={{ background: subjectColour(s) }} />
-                      <span className="truncate">{s.name}</span>
-                    </CardTitle>
-                    <CardDescription>
-                      {[s.level, s.code].filter(Boolean).join(" · ") || "No code or level"}
-                    </CardDescription>
-                  </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${s.name}`}>
-                        <MoreHorizontalIcon />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onClick={() => {
-                          setEditing(s);
-                          setFormOpen(true);
-                        }}
-                      >
-                        Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
-                        <Link href={`/topics?subject=${s.id}`}>Manage topics and papers</Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem variant="destructive" onClick={() => setDeleting(s)}>
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </CardHeader>
-              <CardContent className="flex flex-wrap gap-2">
-                <Badge variant="secondary">{s._count.topics} topics</Badge>
-                <Badge variant="secondary">{s._count.papers} papers</Badge>
-                <Badge variant="secondary">{s._count.questions} questions</Badge>
-              </CardContent>
-            </Card>
+            <li key={s.id} className="flex items-center gap-3.5 py-3">
+              <span aria-hidden className="h-10 w-1 shrink-0 rounded-full" style={{ background: subjectColour(s) }} />
+              <Link href={`/topics?subject=${s.id}`} className="group min-w-0 flex-1">
+                <span className="block truncate font-[550] group-hover:underline">{s.name}</span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {[s.level, s.code, `${s._count.topics} topics`, `${s._count.papers} papers`, `${s._count.questions} questions`].filter(Boolean).join(", ")}
+                </span>
+              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${s.name}`}>
+                    <MoreHorizontalIcon />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setEditing(s);
+                      setFormOpen(true);
+                    }}
+                  >
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href={`/topics?subject=${s.id}`}>Manage topics and papers</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onClick={() => setDeleting(s)}>
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
@@ -175,7 +158,7 @@ export function SubjectsManager({ subjects }: { subjects: SubjectListItem[] }) {
         confirmLabel={deleting && deleting._count.questions > 0 ? "Delete subject and questions" : "Delete subject"}
         onConfirm={() => deleting && remove(deleting)}
       />
-    </>
+    </SettingsScreen>
   );
 }
 
@@ -270,7 +253,7 @@ function SubjectForm({
                 <input
                   type="color"
                   aria-label="Pick colour"
-                  className="h-8 w-10 cursor-pointer rounded-md border bg-transparent p-0.5"
+                  className="h-[42px] w-12 cursor-pointer rounded-lg border border-input bg-popover p-1"
                   value={field.value || "#2563eb"}
                   onChange={field.onChange}
                 />

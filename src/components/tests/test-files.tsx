@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { Section } from "@/components/section";
 import { SparklesIcon } from "lucide-react";
 import { FileList } from "@/components/files/file-list";
 import { Button } from "@/components/ui/button";
 import { UploadButton } from "@/components/files/upload-button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { listFiles } from "@/server/services/files";
 import { storageConfig } from "@/server/storage";
 
@@ -12,24 +12,17 @@ export async function TestFiles({ testId, userId, timeZone }: { testId: string; 
   if (!storageConfig()) return null;
   const files = await listFiles(userId, { testId });
   return (
-    <Card className="mt-6">
-      <CardHeader>
-        <CardTitle>Files</CardTitle>
-        <CardDescription>The question paper, mark scheme and your answers, kept for revision.</CardDescription>
-        <CardAction>
-          <div className="flex gap-2">
-            <Button asChild size="sm">
-              <Link href={`/inbox/new?testId=${testId}&kind=MARK_TEST`}>
-                <SparklesIcon /> Mark with Claude
-              </Link>
-            </Button>
-            <UploadButton testId={testId} size="sm" variant="outline" />
-          </div>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <FileList files={files} timeZone={timeZone} showTest={false} empty="No files attached." />
-      </CardContent>
-    </Card>
+    <Section
+      title="Files"
+      note="The question paper, mark scheme and your answers, kept for revision."
+      action={<UploadButton testId={testId} size="sm" variant="outline" />}
+    >
+      <FileList files={files} timeZone={timeZone} showTest={false} empty="No files attached." />
+      <Button asChild variant="outline" className="mt-3">
+        <Link href={`/inbox/new?testId=${testId}&kind=MARK_TEST`}>
+          <SparklesIcon /> Mark with Claude
+        </Link>
+      </Button>
+    </Section>
   );
 }

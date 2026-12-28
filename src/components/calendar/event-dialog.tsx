@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useUser } from "@/components/user-context";
 import { BLOCK_STATUS_LABELS, type CalendarEvent } from "@/lib/calendar-ui";
 import { api } from "@/lib/client-api";
@@ -18,7 +18,7 @@ import { formatDuration } from "@/lib/timer";
 import { formatDate } from "@/lib/timezone";
 import { BlockDialog } from "./block-dialog";
 
-export function EventSheet({ event, onClose, onChanged }: { event: CalendarEvent | null; onClose: () => void; onChanged: () => void }) {
+export function EventDialog({ event, onClose, onChanged }: { event: CalendarEvent | null; onClose: () => void; onChanged: () => void }) {
   const { timeZone: tz } = useUser();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -44,21 +44,21 @@ export function EventSheet({ event, onClose, onChanged }: { event: CalendarEvent
 
   return (
     <>
-      <Sheet open={!!event && !editing} onOpenChange={(o) => !o && onClose()}>
-        <SheetContent className="w-full sm:max-w-md">
+      <Dialog open={!!event && !editing} onOpenChange={(o) => !o && onClose()}>
+        <DialogContent>
           {event && (
             <>
-              <SheetHeader>
-                <SheetTitle>{b ? `${b.subject.name}${b.topic ? ` · ${b.topic.name}` : ""}` : t?.title}</SheetTitle>
-                <SheetDescription>
-                  {formatDate(event.startsAt, tz)}, {formatTime(event.startsAt, tz)}–{formatTime(event.endsAt, tz)}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="grid gap-4 px-4 pb-4 text-sm">
+              <DialogHeader>
+                <DialogTitle>{b ? (b.topic?.name ?? b.subject.name) : t?.title}</DialogTitle>
+                <DialogDescription>
+                  {b ? b.subject.name : t?.subject.name}, {formatDate(event.startsAt, tz)}, {formatTime(event.startsAt, tz)} to {formatTime(event.endsAt, tz)}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-5">
                 {b && (
                   <>
                     <div className="flex flex-wrap gap-2">
-                      <Badge variant={b.status === "DONE" ? "default" : "outline"}>{BLOCK_STATUS_LABELS[b.status]}</Badge>
+                      <Badge variant={b.status === "DONE" ? "accent" : "outline"}>{BLOCK_STATUS_LABELS[b.status]}</Badge>
                       {b.manualStatus && <Badge variant="outline">Set by hand</Badge>}
                       {b.seriesId && <Badge variant="outline">Weekly</Badge>}
                       {b.test && <Badge variant="outline">For {b.test.title}</Badge>}
@@ -69,7 +69,7 @@ export function EventSheet({ event, onClose, onChanged }: { event: CalendarEvent
                           <span>Studied {formatDuration(b.actualSeconds)}</span>
                           <span>Planned {formatDuration(b.plannedSeconds)}</span>
                         </div>
-                        <Progress value={Math.min(100, (b.actualSeconds / Math.max(1, b.plannedSeconds)) * 100)} aria-label="Planned vs actual" />
+                        <Progress value={Math.min(100, (b.actualSeconds / Math.max(1, b.plannedSeconds)) * 100)} aria-label="Planned and actual" />
                       </div>
                     )}
                     {b.notes && <p className="whitespace-pre-wrap">{b.notes}</p>}
@@ -99,7 +99,9 @@ export function EventSheet({ event, onClose, onChanged }: { event: CalendarEvent
                           <Button
                             key={s}
                             size="sm"
-                            variant={b.manualStatus === s ? "default" : "outline"}
+                            aria-pressed={b.manualStatus === s}
+                            className="aria-pressed:ring-2 aria-pressed:ring-primary"
+                            variant="outline"
                             disabled={busy}
                             onClick={() => act(() => api(`/api/blocks/${b.id}`, { method: "PATCH", body: { status: s } }), `Marked ${BLOCK_STATUS_LABELS[s].toLowerCase()}`)}
                           >
@@ -131,14 +133,13 @@ export function EventSheet({ event, onClose, onChanged }: { event: CalendarEvent
                   <>
                     <div className="flex flex-wrap gap-2">
                       <Badge variant="outline">{TEST_KIND_LABELS[t.kind]}</Badge>
-                      <Badge variant="outline">{t.subject.name}</Badge>
-                      <Badge>{t.status === "completed" ? `${Math.round(t.totals.percent ?? 0)}%${t.totals.grade ? ` · ${t.totals.grade}` : ""}` : countdown(t.startsAt)}</Badge>
+                      <Badge variant="accent">{t.status === "completed" ? `${Math.round(t.totals.percent ?? 0)}%${t.totals.grade ? `, ${t.totals.grade}` : ""}` : countdown(t.startsAt)}</Badge>
                     </div>
-                    {t.location && <p>📍 {t.location}</p>}
+                    {t.location && <p>{t.location}</p>}
                     {(t.papers.length > 0 || t.topics.length > 0) && (
                       <p className="text-muted-foreground">
                         {t.papers.map((p) => p.code).join(", ")}
-                        {t.papers.length > 0 && t.topics.length > 0 && " · "}
+                        {t.papers.length > 0 && t.topics.length > 0 && ", "}
                         {t.topics.map((x) => x.name).join(", ")}
                       </p>
                     )}
@@ -150,8 +151,8 @@ export function EventSheet({ event, onClose, onChanged }: { event: CalendarEvent
               </div>
             </>
           )}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
       {editing && b && (
         <BlockDialog
           open

@@ -15,6 +15,6 @@ export async function todayBlockOptions(user: { id: string; timeZone: string }) 
     id: b.id,
     subjectId: b.subjectId,
     topicId: b.topicId,
-    label: `${formatTime(b.startsAt, user.timeZone)} ${b.subject.name}${b.topic ? ` · ${b.topic.name}` : ""} (${b.durationMinutes} min)`,
+    label: `${formatTime(b.startsAt, user.timeZone)} ${b.subject.name}${b.topic ? `, ${b.topic.name}` : ""} (${b.durationMinutes} min)`,
   }));
 }

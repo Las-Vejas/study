@@ -3,12 +3,17 @@ import { expect, type Page } from "@playwright/test";
 export const ADMIN_EMAIL = process.env.SUPERADMIN_EMAIL ?? "";
 export const ADMIN_PASSWORD = process.env.SUPERADMIN_PASSWORD || process.env.APP_PASSWORD || "";
 
+/** Today's title is what comes next, so look at the open page in the navigation instead. */
+export async function expectToday(page: Page) {
+  await expect(page.getByRole("link", { name: "Today", exact: true }).filter({ visible: true }).first()).toHaveAttribute("aria-current", "page");
+}
+
 export async function login(page: Page, email = ADMIN_EMAIL, password = ADMIN_PASSWORD) {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  await expectToday(page);
 }
 
 export async function mcpCall(
