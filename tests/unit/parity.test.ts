@@ -12,6 +12,7 @@ const ALLOWLIST: Record<string, string> = {
   // data.ts
   "data.assertQuestionRelations": "Validation helper used by createQuestion/updateQuestion.",
   "data.findQuestionPage": "One page of the question log for the web UI; question_list returns the same questions.",
+  "data.topicScores": "Summary figures of the topic page; topic_get returns the same average and most common mistake.",
   // services/common.ts
   "common.assertSubjectTopic": "Validation helper.",
   "common.assertStudyBlock": "Validation helper.",

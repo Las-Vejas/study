@@ -8,7 +8,7 @@ import { NewQuestionButton } from "@/components/question-dialog";
 import { Pager } from "@/components/pager";
 import { QuestionFilters } from "@/components/questions/question-filters";
 import { QuestionsTable } from "@/components/questions/questions-table";
-import { QUESTIONS_PER_PAGE } from "@/lib/paging";
+import { pageParam, QUESTIONS_PER_PAGE } from "@/lib/paging";
 import { questionFiltersSchema } from "@/lib/validation";
 import { requireUser } from "@/server/auth";
 import { findQuestionPage, loadCatalog } from "@/server/data";
@@ -30,10 +30,9 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
     lostMarks: first(sp.lost),
     sort: first(sp.sort),
   });
-  const wanted = Math.trunc(Number(first(sp.page))) || 1;
   const [catalog, { questions, total, page, pages, skip }, bracket] = await Promise.all([
     loadCatalog(user.id),
-    findQuestionPage(user.id, filters, sort, wanted, QUESTIONS_PER_PAGE),
+    findQuestionPage(user.id, filters, sort, pageParam(sp.page), QUESTIONS_PER_PAGE),
     getBracket(user.id),
   ]);
   const filtered = Object.values(filters).some((v) => v !== undefined);

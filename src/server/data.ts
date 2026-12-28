@@ -5,6 +5,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
 import { PREFIX } from "@/lib/bracket";
+import { missingTopics } from "@/lib/bracket-topics";
 import type { QuestionSourceValue } from "@/lib/constants";
 import { computeInsights } from "@/lib/insights";
 import { pageOf } from "@/lib/paging";
@@ -21,6 +22,7 @@ import type {
 } from "@/lib/validation";
 import { ApiError } from "./api";
 import { db } from "./db";
+import { isUniqueViolation } from "./services/common";
 
 // ---------- Subjects ----------
 
@@ -85,6 +87,27 @@ export async function createTopic(userId: string, data: z.output<typeof topicSch
   const subject = await db.subject.findFirst({ where: { id: data.subjectId, userId } });
   if (!subject) throw new ApiError(400, "Validation failed", { subjectId: "Subject not found" });
   return db.topic.create({ data });
+}
+
+/** Adds the topics Bracket has for the subject's syllabus code that it does not have yet, after its own. */
+export async function addBracketTopics(userId: string, subjectId: string) {
+  const subject = await db.subject.findFirst({
+    where: { id: subjectId, userId },
+    select: { code: true, topics: { select: { id: true, name: true, number: true } } },
+  });
+  if (!subject) throw new ApiError(404, "Subject not found");
+  const last = Math.max(0, ...subject.topics.map((t) => t.number));
+  const missing = missingTopics(subject.code, subject.topics);
+  try {
+    const { count } = await db.topic.createMany({
+      data: missing.map((t, i) => ({ subjectId, number: last + i + 1, name: t.name, level: t.level })),
+    });
+    return { added: count };
+  } catch (err) {
+    // Topic numbers are unique, so two of these at once cannot both succeed.
+    if (isUniqueViolation(err)) throw new ApiError(409, "The topics just changed. Try again.");
+    throw err;
+  }
 }
 
 // A topic's subject cannot be changed: its questions would end up in the wrong subject.
@@ -234,6 +257,15 @@ export async function findQuestions(
   const inRange = scoreFilter(filters);
   const filtered = inRange ? rows.filter(inRange) : rows;
   return limit ? filtered.slice(0, limit) : filtered;
+}
+
+/** Marks and mistakes of every question on a topic, newest first, for its summary. */
+export function topicScores(userId: string, topicId: string) {
+  return db.questionLog.findMany({
+    where: questionWhere(userId, { topicId }),
+    select: { marks: true, scoreGained: true, mistakeType: true },
+    orderBy: questionOrder("newest"),
+  });
 }
 
 /** One page of the matching questions, and how many match in total. */

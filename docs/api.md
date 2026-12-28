@@ -54,6 +54,7 @@ The tables below are generated from the code. The OpenAPI document has every par
 | `GET /api/topics` | read | List topics (MCP `topic_list`) |
 | `GET /api/topics/:id` | read | Topic detail (MCP `topic_get`) |
 | `POST /api/topics` | write | Add a topic (MCP `topic_create`) |
+| `POST /api/topics/bracket` | write | Add Bracket's topics (MCP `topic_add_bracket`) |
 | `PATCH /api/topics/:id` | write | Edit a topic (MCP `topic_update`) |
 | `DELETE /api/topics/:id` | write | Delete a topic (MCP `topic_delete`) |
 | `POST /api/topics/reorder` | write | Reorder topics (MCP `topic_reorder`) |

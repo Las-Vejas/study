@@ -86,7 +86,7 @@ Every tool calls the same code as the app and the HTTP API, so the same rules ap
 | `subject_create` | write | Create a subject (name, optional syllabus code, level, colour, target grade and percentage). |
 | `subject_update` | write | Change a subject's name, code, level, colour or target. |
 | `subject_delete` | write (destructive) | Delete a subject with its topics, papers, tests, blocks and sessions. Refused (409) while it has logged questions unless deleteQuestions is true. Confirm with the user first. |
-| `subject_presets` | read (read-only) | Ready-made subjects (Cambridge A Level syllabuses) that subject_setup can add in one go. Physics comes with its topics and papers. |
+| `subject_presets` | read (read-only) | Ready-made subjects (Cambridge A Level syllabuses) that subject_setup can add in one go. Most come with their topics, and Physics also with its papers. |
 | `subject_setup` | write | Adds several subjects at once: preset keys from subject_presets and/or typed-in subjects. Names the user already has are skipped. This is what the welcome picker calls; it also stops the picker showing again. |
 | `subject_catalog` | read (read-only) | Every subject with all its topics and papers in one call. |
 
@@ -97,6 +97,7 @@ Every tool calls the same code as the app and the HTTP API, so the same rules ap
 | `topic_list` | read (read-only) | A subject's topics in syllabus order, with question counts. |
 | `topic_get` | read (read-only) | One topic with its average score, most common mistake and most recent logged questions. Name it by number or name with its subject. |
 | `topic_create` | write | Add a topic to a subject. number defaults to the next free number. |
+| `topic_add_bracket` | write | Add every topic that Bracket (past papers) has for the subject's syllabus code and the subject does not have yet. Nothing is changed or removed. Needs no Bracket account. Adds none when Bracket does not have the syllabus. |
 | `topic_update` | write | Rename or renumber a topic. Its subject cannot change. |
 | `topic_delete` | write (destructive) | Delete a topic. Refused (409) while it has logged questions unless deleteQuestions is true. Confirm with the user first. |
 | `topic_reorder` | write | Renumber a subject's topics 1..n in the given order (every topic id exactly once). |

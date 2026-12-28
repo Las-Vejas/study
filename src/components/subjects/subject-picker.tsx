@@ -92,7 +92,7 @@ export function SubjectPicker({ firstName, presets }: { firstName: string; prese
       <Card>
         <CardHeader>
           <CardTitle>Cambridge A Level</CardTitle>
-          <CardDescription>Tick the ones you take. Physics comes with its syllabus topics and papers.</CardDescription>
+          <CardDescription>Tick the ones you take. Most come with their syllabus topics.</CardDescription>
         </CardHeader>
         <CardContent>
           <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3" aria-label="Preset subjects">

@@ -4,25 +4,31 @@ import { Stat } from "@/components/section";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlusIcon } from "lucide-react";
+import { Pager } from "@/components/pager";
 import { EmptyState } from "@/components/empty-state";
 import { NewQuestionButton } from "@/components/question-dialog";
 import { QuestionsTable } from "@/components/questions/questions-table";
 import { MISTAKE_LABELS } from "@/lib/constants";
 import { formatPercent, scoreTone } from "@/lib/format";
+import { pageParam, QUESTIONS_PER_PAGE } from "@/lib/paging";
 import { aggregate, mostCommonMistake } from "@/lib/stats";
 import { requireUser } from "@/server/auth";
-import { findQuestions, getTopic } from "@/server/data";
+import { findQuestionPage, getTopic, topicScores } from "@/server/data";
 
 export const metadata: Metadata = { title: "Topic" };
 
-export default async function TopicDetailPage({ params }: PageProps<"/topics/[id]">) {
+export default async function TopicDetailPage({ params, searchParams }: PageProps<"/topics/[id]">) {
   const user = await requireUser();
   const { id } = await params;
   const topic = await getTopic(user.id, id).catch(() => null);
   if (!topic) notFound();
-  const questions = await findQuestions(user.id, { topicId: id });
-  const stats = aggregate(questions);
-  const mistake = mostCommonMistake(questions);
+  // The figures at the top cover every question, the table shows one page of them.
+  const [scores, { questions, total, page, pages, skip }] = await Promise.all([
+    topicScores(user.id, id),
+    findQuestionPage(user.id, { topicId: id }, "newest", pageParam((await searchParams).page), QUESTIONS_PER_PAGE),
+  ]);
+  const stats = aggregate(scores);
+  const mistake = mostCommonMistake(scores);
 
   return (
     <Screen
@@ -55,6 +61,7 @@ export default async function TopicDetailPage({ params }: PageProps<"/topics/[id
             </Stat>
           </div>
           <QuestionsTable questions={questions} showSubject={false} />
+          <Pager page={page} pages={pages} from={skip + 1} to={skip + questions.length} total={total} href={(n) => (n > 1 ? `/topics/${id}?page=${n}` : `/topics/${id}`)} />
         </>
       )}
     </Screen>

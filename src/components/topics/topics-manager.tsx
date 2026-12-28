@@ -41,7 +41,8 @@ interface TopicFormValues {
   level: string;
 }
 
-export function TopicsManager({ subjectId, topics }: { subjectId: string; topics: TopicListItem[] }) {
+/** `fromBracket`: how many topics Bracket has for this syllabus that are not here yet. */
+export function TopicsManager({ subjectId, topics, fromBracket }: { subjectId: string; topics: TopicListItem[]; fromBracket: number }) {
   const router = useRouter();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<TopicListItem | null>(null);
@@ -70,6 +71,19 @@ export function TopicsManager({ subjectId, topics }: { subjectId: string; topics
     }
   }
 
+  async function addFromBracket() {
+    setBusy(true);
+    try {
+      const { added } = await api<{ added: number }>("/api/topics/bracket", { body: { subjectId } });
+      toast.success(`Added ${added} topic${added === 1 ? "" : "s"}`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not add the topics");
+    } finally {
+      setBusy(false);
+      router.refresh();
+    }
+  }
+
   async function remove(topic: TopicListItem) {
     try {
       const force = topic._count.questions > 0;
@@ -84,13 +98,20 @@ export function TopicsManager({ subjectId, topics }: { subjectId: string; topics
 
   return (
     <>
-      <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           Use the arrows to reorder. Reordering renumbers topics from 1.
         </p>
-        <Button onClick={openNew}>
-          <PlusIcon /> Add topic
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {fromBracket > 0 && (
+            <Button variant="outline" onClick={addFromBracket} disabled={busy}>
+              Add {fromBracket} from Bracket
+            </Button>
+          )}
+          <Button onClick={openNew}>
+            <PlusIcon /> Add topic
+          </Button>
+        </div>
       </div>
 
       {topics.length === 0 ? (

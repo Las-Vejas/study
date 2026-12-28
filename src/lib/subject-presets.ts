@@ -1,3 +1,4 @@
+import { bracketTopics } from "./bracket-topics";
 import { SEED_SUBJECTS, type SeedSubject } from "./seed-data";
 
 /** A subject a new user can tick on /welcome instead of typing it in. */
@@ -13,12 +14,12 @@ const plain = (name: string, code: string, colour: string): SeedSubject => ({
   code,
   level: "A Level",
   colour,
-  topics: [],
+  topics: bracketTopics(code),
   papers: [],
 });
 
-// Cambridge International AS & A Level syllabuses. Only Physics comes with its
-// topics and papers; the rest start empty and can be filled in on Topics or by CSV.
+// Cambridge International AS & A Level syllabuses. Physics comes with its
+// topics and papers, the others with Bracket's topics where it has the syllabus.
 const subjects: SeedSubject[] = [
   plain("Accounting", "9706", "#0f766e"),
   plain("Biology", "9700", "#d97706"),

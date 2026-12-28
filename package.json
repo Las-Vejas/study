@@ -16,6 +16,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "build:seed": "esbuild prisma/seed.ts --bundle --platform=node --format=cjs --external:@prisma/client --outfile=dist/seed.js",
     "postinstall": "prisma generate",
+    "topics:bracket": "tsx scripts/bracket-topics.ts",
     "docs:gen": "tsx --tsconfig scripts/tsconfig.json scripts/gen-docs.ts"
   },
   "dependencies": {

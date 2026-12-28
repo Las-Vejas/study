@@ -7,3 +7,8 @@ export function pageOf(total: number, page: number, size: number) {
   const current = Math.min(Math.max(1, page), pages);
   return { page: current, pages, skip: (current - 1) * size };
 }
+
+/** The page number in a "?page=" parameter; 1 when it is missing or not a number. */
+export function pageParam(value: string | string[] | undefined): number {
+  return Math.trunc(Number(Array.isArray(value) ? value[0] : value)) || 1;
+}

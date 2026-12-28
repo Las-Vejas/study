@@ -128,7 +128,7 @@ export const catalogOps = [
   defineOp({
     name: "subject_presets",
     title: "List subject presets",
-    description: "Ready-made subjects (Cambridge A Level syllabuses) that subject_setup can add in one go. Physics comes with its topics and papers.",
+    description: "Ready-made subjects (Cambridge A Level syllabuses) that subject_setup can add in one go. Most come with their topics, and Physics also with its papers.",
     scope: "read",
     input: z.object({}),
     http: { method: "GET", path: "/api/subjects/presets" },
@@ -207,6 +207,17 @@ export const catalogOps = [
       const last = await db.topic.findFirst({ where: { subjectId: input.subjectId, subject: { userId: ctx.user.id } }, orderBy: { number: "desc" } });
       return data.createTopic(ctx.user.id, { ...input, number: input.number ?? (last?.number ?? 0) + 1 });
     },
+  }),
+  defineOp({
+    name: "topic_add_bracket",
+    title: "Add Bracket's topics",
+    description: "Add every topic that Bracket (past papers) has for the subject's syllabus code and the subject does not have yet. Nothing is changed or removed. Needs no Bracket account. Adds none when Bracket does not have the syllabus.",
+    scope: "write",
+    input: z.object({ subjectId: subjectRef }),
+    http: { method: "POST", path: "/api/topics/bracket" },
+    idempotent: true,
+    uses: [data.addBracketTopics],
+    run: (ctx, input) => data.addBracketTopics(ctx.user.id, input.subjectId),
   }),
   defineOp({
     name: "topic_update",

@@ -7,6 +7,7 @@ import { PapersManager } from "@/components/topics/papers-manager";
 import { TopicsManager } from "@/components/topics/topics-manager";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { missingTopics } from "@/lib/bracket-topics";
 import { requireUser } from "@/server/auth";
 import { listPapers, listTopics } from "@/server/data";
 import { db } from "@/server/db";
@@ -19,7 +20,7 @@ export default async function TopicsPage({ searchParams }: PageProps<"/topics">)
   const subjects = await db.subject.findMany({
     where: { userId: user.id },
     orderBy: { name: "asc" },
-    select: { id: true, name: true },
+    select: { id: true, name: true, code: true },
   });
   if (subjects.length === 0) {
     return (
@@ -50,7 +51,7 @@ export default async function TopicsPage({ searchParams }: PageProps<"/topics">)
           <SubjectSwitcher subjects={subjects} value={subject.id} />
         </div>
         <TabsContent value="topics">
-          <TopicsManager key={subject.id} subjectId={subject.id} topics={topics} />
+          <TopicsManager key={subject.id} subjectId={subject.id} topics={topics} fromBracket={missingTopics(subject.code, topics).length} />
         </TabsContent>
         <TabsContent value="papers">
           <PapersManager key={subject.id} subjectId={subject.id} papers={papers} />

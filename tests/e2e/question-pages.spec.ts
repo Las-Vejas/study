@@ -55,6 +55,14 @@ test("the question log shows 100 at a time and filters across all of them", asyn
     // A page past the end shows the last one.
     await page.goto(`/questions?subject=${subject.id}&page=99`);
     await expect(pager).toContainText("201–205 of 205");
+
+    // The topic's own page does the same, with figures for all of its questions.
+    await page.goto(`/topics/${topic.id}`);
+    await expect(rows).toHaveCount(100);
+    await expect(page.getByText("308 of 410 marks")).toBeVisible();
+    await pager.getByRole("link", { name: "Next" }).click();
+    await expect(pager).toContainText("101–200 of 205");
+    await expect(page.getByText("308 of 410 marks")).toBeVisible();
   } finally {
     await page.request.delete(`/api/subjects/${subject.id}?deleteQuestions=true`);
   }

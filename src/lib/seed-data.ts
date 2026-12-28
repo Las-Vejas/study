@@ -1,9 +1,11 @@
+import { bracketTopics } from "./bracket-topics";
+
 export interface SeedSubject {
   name: string;
   code: string;
   level: string;
   colour: string;
-  topics: { number: number; name: string; level: string }[];
+  topics: { number: number; name: string; level: string | null }[];
   papers: { code: string; name: string }[];
 }
 
@@ -58,7 +60,7 @@ export const SEED_SUBJECTS: SeedSubject[] = [
     code: "9608",
     level: "A Level",
     colour: "#059669",
-    topics: [],
+    topics: bracketTopics("9608"),
     papers: [],
   },
   {
@@ -66,7 +68,7 @@ export const SEED_SUBJECTS: SeedSubject[] = [
     code: "9700",
     level: "AS Level",
     colour: "#d97706",
-    topics: [],
+    topics: bracketTopics("9700"),
     papers: [],
   },
 ];

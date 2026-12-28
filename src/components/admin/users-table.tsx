@@ -266,7 +266,7 @@ function CreateUserDialog({
               checked={form.starterSubjects}
               onChange={(e) => setForm({ ...form, starterSubjects: e.target.checked })}
             />
-            Give them the starting subjects (Physics with topics and papers, Computer Science, Biology) instead of letting them pick on first sign-in
+            Give them the starting subjects (Physics, Computer Science and Biology, with their topics) instead of letting them pick on first sign-in
           </label>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
