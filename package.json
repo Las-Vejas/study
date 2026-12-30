@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
-    "@las-vejas/field": "^0.3.0",
+    "@las-vejas/field": "^0.4.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@prisma/client": "^6.19.3",
     "aws4fetch": "^1.0.20",
